@@ -1,0 +1,57 @@
+/* Reset default margins and paddings */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* Define basic styling variables */
+:root {
+    --primary-color: #3498db;
+    --secondary-color: #2ecc71;
+    --background-color: #ecf0f1;
+    --text-color: #2c3e50;
+    --font-family: 'Arial, sans-serif';
+    --font-size-small: 12px;
+    --font-size-medium: 16px;
+    --font-size-large: 24px;
+    --margin-small: 8px;
+    --margin-medium: 16px;
+    --margin-large: 24px;
+    --padding-small: 8px;
+    --padding-medium: 16px;
+    --padding-large: 24px;
+}
+
+/* Apply basic styles */
+body {
+    font-family: var(--font-family);
+    font-size: var(--font-size-medium);
+    color: var(--text-color);
+    background-color: var(--background-color);
+}
+
+#main {
+    padding: var(--padding-large);
+    width: 100vw;
+    height: 100vh;
+}
+
+#loading {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+    text-align: center;
+}
+
+#loading h2 {
+    margin-top: var(--margin-medium);
+    margin-bottom: var(--margin-medium);
+}
+
+#loading img {
+    width: 64px;
+    height: 64px;
+}
