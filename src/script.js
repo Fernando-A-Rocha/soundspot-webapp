@@ -1,7 +1,6 @@
 
 document.addEventListener('DOMContentLoaded', function() {
-    // const webComponentsSupported = 'customElements' in window;
-    const webComponentsSupported = false;
+    const webComponentsSupported = 'customElements' in window;
 
     if (!webComponentsSupported) {
         var loadingDiv = document.getElementById('loading');
