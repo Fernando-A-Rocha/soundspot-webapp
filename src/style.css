@@ -1,29 +1,27 @@
-/* Reset default margins and paddings */
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
 }
 
-/* Define basic styling variables */
 :root {
     --primary-color: #3498db;
     --secondary-color: #2ecc71;
     --background-color: #ecf0f1;
     --text-color: #2c3e50;
-    --font-family: 'Arial, sans-serif';
+    --font-family: 'Roboto', sans-serif;
     --font-size-small: 12px;
     --font-size-medium: 16px;
     --font-size-large: 24px;
     --margin-small: 8px;
     --margin-medium: 16px;
     --margin-large: 24px;
+    --margin-xlarge: 64px;
     --padding-small: 8px;
     --padding-medium: 16px;
     --padding-large: 24px;
 }
 
-/* Apply basic styles */
 body {
     font-family: var(--font-family);
     font-size: var(--font-size-medium);
@@ -32,10 +30,12 @@ body {
 }
 
 #main {
-    padding: var(--padding-large);
+    padding: var(--padding-medium);
     width: 100vw;
     height: 100vh;
 }
+
+/* --- */
 
 #loading {
     display: flex;
@@ -54,4 +54,27 @@ body {
 #loading img {
     width: 64px;
     height: 64px;
+}
+
+/* --- */
+
+#app {
+    display: none; /* Hide the app until it's loaded */
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+    width: 100%;
+}
+
+#action_bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    margin-bottom: var(--margin-medium);
+}
+
+#map {
+    height: 100%;
 }
