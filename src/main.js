@@ -51,7 +51,8 @@ function updatePlayerMarker() {
     gameInfo.playerMarker.setLatLng(userCoords);
     gameInfo.playerCircle.setLatLng(userCoords);
     gameInfo.playerCircle.setRadius(gameInfo.currentLocation.coords.accuracy);
-    gameInfo.playerCircle.setPopupContent(transl('Location accuracy: ') + gameInfo.currentLocation.coords.accuracy + 'm');
+    gameInfo.playerCircle.setPopupContent(transl('Location accuracy: ')
+        + (gameInfo.currentLocation.coords.accuracy).toFixed(2) + 'm');
 }
 
 // Function to get the user's preferred language
@@ -338,8 +339,11 @@ function userPositionSuccess(position) {
 
 function togControllableLocation() {
     controllableLocation = !controllableLocation;
+    localStorage.setItem('DEBUG_controllableLocation', controllableLocation ? 'enabled' : 'disabled');
+
     let textSpan = document.getElementById('controllableLocation_text');
     textSpan.textContent = controllableLocation ? 'ON' : 'OFF';
+
     let fakeLocation = DEFAULT_FAKE_LOCATION;
     gameInfo.currentLocation = {
         coords: {
@@ -355,6 +359,9 @@ function togControllableLocation() {
 }
 
 function startWatchingLocation() {
+    if (localStorage.getItem('DEBUG_controllableLocation') === 'enabled') {
+        togControllableLocation();
+    }
     if (navigator.geolocation) {
         gameInfo.watchId = navigator.geolocation.watchPosition(userPositionSuccess, userPositionError, GEOLOCATION_OPTIONS);
     } else {
@@ -390,9 +397,6 @@ document.addEventListener('DOMContentLoaded', function() {
         initMap();
     
         startWatchingLocation();
-    
-        // TEMP: DEBUG ON
-        togControllableLocation();
 
     // }, 2000);
     }, 50);
