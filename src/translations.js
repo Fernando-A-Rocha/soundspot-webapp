@@ -2,6 +2,7 @@
 const translations = {
     en: {
         'CurrLanguageName': "English",
+        'Error': "Error",
         'Close': "Close",
         'Start': "Start",
         'unable-to-get-location': "The web browser was unable to get your location. Please allow geolocation and refresh the page.",
@@ -14,9 +15,24 @@ const translations = {
         'credits-text_html': "This web application is a work-in-progress prototype developed by <a href=\"https://frocha.net\" target=\"_blank\">Fernando Rocha</a> (final year student of the <strong>Master in Informatics and Computing Engineering</strong> at the <a href=\"https://www.up.pt/feup/pt/\" target=\"_blank\">Faculty of Engineering of the University of Porto</a>) in the context of his Master's thesis.",
         'How To Play': "How To Play",
         'tutorial-text_html': "Insert tutorial here.",
+        'Stop': "Stop",
+        'Stop Playing': "Stop Playing",
+        'Back': "Back",
+        'Confirmation': "Confirmation",
+        'stop_playing_confirm_html': "You are about to cancel the current game. Are you sure you want to stop playing?",
+        'FailedToLoad': "An error occured while loading the game. Please try again later.",
+        'GameIntroText_html': `
+            <h5>Welcome to SoundSpot!</h5>
+            <p>This game will take you on a sound walk through the Faculty of Engineering of Porto.
+            You will hear a story as you walk around the campus, moving from one spot to another.</p>
+            <p><i class="fa-solid fa-headphones me-2"></i>Make sure you can hear audio by pressing the <strong>Test Audio</strong> button.</p>
+            <p>To start this adventure, press the <strong>Start</strong> button.</p>
+        `,
+        'Test Audio': "Test Audio",
     },
     pt: {
         'CurrLanguageName': "Português",
+        'Error': "Erro",
         'Close': "Fechar",
         'Start': "Começar",
         'unable-to-get-location': "O navegador web não conseguiu obter a sua localização. Por favor permita a geolocalização e atualize a página.",
@@ -29,6 +45,14 @@ const translations = {
         // 'credits-text_html': "traduzir",
         'How To Play': "Como Jogar",
         // 'tutorial-text_html': "traduzir",
+        'Stop': "Parar",
+        'Stop Playing': "Parar de Jogar",
+        'Back': "Voltar",
+        'Confirmation': "Confirmação",
+        // 'stop_playing_confirm_html': "traduzir",
+        'FailedToLoad': "Ocorreu um erro ao carregar o jogo. Por favor tente novamente mais tarde.",
+        // 'GameIntroText_html': "traduzir",
+        'Test Audio': "Testar Áudio",
     }
 };
 
