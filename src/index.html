@@ -37,7 +37,8 @@
                 <button id="link_about" class="btn btn-secondary" data-key="About"></button>
                 <button id="link_chg_lang" class="btn btn-dark"><i class="fas fa-language"></i><span class="ms-2" data-key="CurrLanguageName"></span></button>
             </div>
-            <div id="map" style="width: 100%"></div>
+            <div id="map"></div>
+            <div id="info_bar"></div>
         </div>
     </div>
 
@@ -52,6 +53,7 @@
                 </div>
                 <!-- Modal Body -->
                 <div class="modal-body">
+                    <p><button id="button_togControlLoc" type="button" class="btn btn-dark"><strong>Debug</strong>: Control Location <span id="controllableLocation_text">OFF</span></button></p>
                     <h5 data-key="How To Play"></h5>
                     <p data-key="tutorial-text_html"></p>
 
@@ -60,30 +62,8 @@
                 </div>
                 <!-- Modal Footer with Flex Buttons -->
                 <div class="modal-footer d-flex justify-content-between">
-                    <a href="mailto:hello@frocha.net" class="btn btn-primary">Contact:<i class="fas fa-envelope ms-2 me-2"></i>hello@frocha.net</a>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Modal: Stop Playing -->
-    <div class="modal fade" id="stopGameModal" tabindex="-1" aria-labelledby="stopGameModalLabel" aria-hidden="true">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <!-- Modal Header -->
-                <div class="modal-header">
-                    <h4 class="modal-title text-danger" id="stopGameModalLabel" data-key="Stop Playing"></h4>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <!-- Modal Body -->
-                <div class="modal-body">
-                    <h5 data-key="Confirmation"></h5>
-                    <p data-key="stop_playing_confirm_html"></p>
-                </div>
-                <!-- Modal Footer with Flex Buttons -->
-                <div class="modal-footer d-flex justify-content-between">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" data-key="Back"></button>
-                    <button id="button_stopPlaying" type="button" class="btn btn-danger" data-key="Stop Playing"></button>
+                    <a href="mailto:hello@frocha.net" class="btn btn-primary">Contact:<i class="fas fa-envelope ms-2 me-2"></i>hello@frocha.net</a>
                 </div>
             </div>
         </div>

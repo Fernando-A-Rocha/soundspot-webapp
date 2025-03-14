@@ -24,8 +24,10 @@ const translations = {
         'Stop': "Stop",
         'Stop Playing': "Stop Playing",
         'Back': "Back",
-        'Confirmation': "Confirmation",
-        'stop_playing_confirm_html': "You are about to cancel the current game. Are you sure you want to stop playing?",
+        'stop_playing_confirm_html': `
+            <h5>Confirmation</h5>
+            <p>You are about to cancel the current game. Are you sure you want to stop playing?</p>
+        `,
         'FailedToLoad': "An error occured while loading the game. Please try again later.",
         'GameIntroText_html': `
             <h5>Welcome to SoundSpot!</h5>
@@ -55,7 +57,6 @@ const translations = {
         'Stop': "Parar",
         'Stop Playing': "Parar de Jogar",
         'Back': "Voltar",
-        'Confirmation': "Confirmação",
         // 'stop_playing_confirm_html': "traduzir",
         'FailedToLoad': "Ocorreu um erro ao carregar o jogo. Por favor tente novamente mais tarde.",
         // 'GameIntroText_html': "traduzir",

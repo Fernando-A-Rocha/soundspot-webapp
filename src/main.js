@@ -1,5 +1,5 @@
 import translations from './translations.js';
-import loadSoundWalk from './soundwalks.js';
+import { loadSoundWalk } from './soundwalks.js';
 
 const GEOLOCATION_OPTIONS = {
     enableHighAccuracy: true,
@@ -7,7 +7,15 @@ const GEOLOCATION_OPTIONS = {
     maximumAge: 30000
 };
 
+const audioElements = {
+    'test': new Audio('audio/test_guitar.mp3')
+};
+
 const webComponentsSupported = 'customElements' in window;
+
+let controllableLocation = false;
+// FEUP Parque de estacionamento para visitas junto à secretaria
+const DEFAULT_FAKE_LOCATION = [41.177821, -8.598202];
 
 let loadingDiv = document.getElementById('loading');
 let appDiv = document.getElementById('app');
@@ -18,7 +26,7 @@ let gameInfo = {
     map: null,
     playerMarker: null,
     playerCircle: null,
-    playing: false,
+    playing: null,
 
     // Geolocation
     watchId: null,
@@ -28,11 +36,6 @@ let gameInfo = {
     
 };
 function initGameAssetsAndProgress() {
-    // Clear existing
-    stopTestAudio();
-
-    gameInfo.testAudio = null;
-    gameInfo.sounds = [];
     gameInfo.markers = [];
     gameInfo.points = [];
 
@@ -48,8 +51,7 @@ function updatePlayerMarker() {
     gameInfo.playerMarker.setLatLng(userCoords);
     gameInfo.playerCircle.setLatLng(userCoords);
     gameInfo.playerCircle.setRadius(gameInfo.currentLocation.coords.accuracy);
-    gameInfo.playerCircle.setPopupContent(getTranslatedString('Location accuracy: ') + gameInfo.currentLocation.coords.accuracy + 'm');
-    gameInfo.map.panTo(userCoords);
+    gameInfo.playerCircle.setPopupContent(transl('Location accuracy: ') + gameInfo.currentLocation.coords.accuracy + 'm');
 }
 
 // Function to get the user's preferred language
@@ -67,9 +69,8 @@ function getPreferredLanguage() {
     }
 }
 let currentLanguage = getPreferredLanguage();
-console.log("Langauge loaded:", currentLanguage);
 
-function getTranslatedString(key, language) {
+function transl(key, language) {
     const lang = language || currentLanguage;
     if (translations[lang] && translations[lang][key]) {
         return translations[lang][key];
@@ -93,7 +94,7 @@ function applyTranslations(language, onlyThisElement) {
     elements.forEach(element => {
         const key = element.getAttribute('data-key');
         if (key) {
-            const str = getTranslatedString(key, language);
+            const str = transl(key, language);
             if (key.endsWith('_html')) {
                 element.innerHTML = str;
             } else {
@@ -103,6 +104,23 @@ function applyTranslations(language, onlyThisElement) {
     });
 
     updatePlayerMarker();
+}
+
+function getInfoBarString() {
+    let str = "";
+    if (!gameInfo.playing) {
+        str += `<span class="text-danger">[<strong>${transl('Not Playing')}</strong>]</span>`;
+    }
+    else {
+        str += `<span class="text-success">[<strong>${transl('Playing')}</strong>: ${gameInfo.playing.name}]</span>`;
+    }
+    let currDateStr = new Date().toLocaleString();
+    str += `<span class="text-muted">[<strong>${currDateStr}</strong>]</span>`;
+    return str;
+}
+function updateInfoBar() {
+    let infoBar = document.getElementById('info_bar');
+    infoBar.innerHTML = getInfoBarString();
 }
 
 // Toggle language on button click
@@ -115,29 +133,33 @@ if (languageToggleButton) {
     });
 }
 
-function initGame() {
-    if (loadingDiv) {
-        loadingDiv.innerHTML = '';
-        loadingDiv.style.display = 'none';
-    }
-    if (appDiv) {
-        appDiv.style.display = 'flex';
-    }
-    const userCoords = [gameInfo.currentLocation.coords.latitude, gameInfo.currentLocation.coords.longitude];
-    gameInfo.map = L.map('map').setView(userCoords, 22);
+function onMapClick(e) {
+    if (!controllableLocation)
+        return;
+    let coords = e.latlng;
+    alert(`[Debug] Moved to: ${coords.lat}, ${coords.lng}`);
+    gameInfo.currentLocation.coords.latitude = coords.lat;
+    gameInfo.currentLocation.coords.longitude = coords.lng;
+    gameInfo.locationIsOutdated = false;
+    updatePlayerMarker();
+}
+
+function initMap() {
+    gameInfo.map = L.map('map').setView(DEFAULT_FAKE_LOCATION, 22);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 19,
+        maxZoom: 26,
         attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
     }).addTo(gameInfo.map);
 
-    gameInfo.playerMarker = L.marker(userCoords).addTo(gameInfo.map);
-    gameInfo.playerCircle = L.circle(userCoords).bindPopup(' ').addTo(gameInfo.map);
-    updatePlayerMarker(); // Immediately set the appropriate attributes
+    gameInfo.playerMarker = L.marker(DEFAULT_FAKE_LOCATION).addTo(gameInfo.map);
+    gameInfo.playerCircle = L.circle(DEFAULT_FAKE_LOCATION, {
+        opacity: 0.1,
+    }).bindPopup(' ').addTo(gameInfo.map);
 
     // Ensure the map recalculates its size
     gameInfo.map.invalidateSize();
 
-    console.log('Game initialized');
+    gameInfo.map.on('click', onMapClick)
 }
 
 function createModalPopup(type, title, content, buttons) {
@@ -203,16 +225,12 @@ function createModalPopup(type, title, content, buttons) {
 }
 
 function stopTestAudio() {
-    if (gameInfo.testAudio) {
-        gameInfo.testAudio.pause();
-        gameInfo.testAudio.remove();
-        gameInfo.testAudio = null;
-    }
+    audioElements['test'].pause();
+    audioElements['test'].currentTime = 0;
 }
-function testAudio() {
+function playTestAudio() {
     stopTestAudio();
-    gameInfo.testAudio = new Audio('audio/test_guitar.mp3');
-    gameInfo.testAudio.play();
+    audioElements['test'].play();
 }
 
 function beginGame() {
@@ -221,15 +239,17 @@ function beginGame() {
     }
 
     initGameAssetsAndProgress();
+    stopTestAudio();
 
+    let soundwalkLoaded;
     try {
-        loadSoundWalk('test1', gameInfo);
+        soundwalkLoaded = loadSoundWalk('test1', gameInfo);
     } catch (error) {
         console.error(error);
-        createModalPopup('danger', getTranslatedString('Error'), getTranslatedString('FailedToLoad'));
+        createModalPopup('danger', transl('Error'), transl('FailedToLoad'));
         return;
     }
-    gameInfo.playing = true;
+    gameInfo.playing = soundwalkLoaded;
     console.log('Game started');
 
     updateStartStopButton();
@@ -239,20 +259,15 @@ function endGame() {
         return;
     }
 
-    
-    // Hide stop game modal
-    let modal = bootstrap.Modal.getInstance(document.getElementById('stopGameModal'));
-    modal.hide();
-
-    gameInfo.playing = false;
+    gameInfo.playing = null;
 
     updateStartStopButton();
 }
 
 function userPositionError(err) {
-    console.error(`ERROR(${err.code}): ${err.message}`);
 
-    if (gameInfo.currentLocation) {
+    // Mark the location as outdated if loaded and not DEBUG controllable
+    if (gameInfo.currentLocation && !controllableLocation) {
         gameInfo.locationIsOutdated = true;
         console.log('Location cached is outdated');
         return;
@@ -267,7 +282,7 @@ function userPositionError(err) {
         h2.style.color = '#ff0000';
         h2.textContent = 'Error';
         var p = document.createElement('p');
-        p.innerHTML = getTranslatedString('unable-to-get-location');
+        p.innerHTML = transl('unable-to-get-location');
         loadingDiv.appendChild(errorImage);
         loadingDiv.appendChild(h2);
         loadingDiv.appendChild(p);
@@ -279,33 +294,67 @@ function userPositionError(err) {
     }
 }
 
-function userPositionSuccess(position) {
-    if (gameInfo.lastLocationReceivedAt) {
-        let diff = new Date() - gameInfo.lastLocationReceivedAt;
-        console.log('Time since last location received:', diff);
-    }
-    gameInfo.lastLocationReceivedAt = new Date();
-
-    if (gameInfo.currentLocation &&
-        gameInfo.currentLocation.coords.latitude === position.coords.latitude
-        && gameInfo.currentLocation.coords.longitude === position.coords.longitude
-        && gameInfo.currentLocation.coords.accuracy === position.coords.accuracy
-    ) {
-        return;
-    }
-        
-    console.log('Location changed');
-    gameInfo.currentLocation = position;
-
+function finishLoading() {
     if (gameInfo.waitingInit) {
         gameInfo.waitingInit = false;
-        initGame();
-    } else {
-        updatePlayerMarker();
+        
+        if (loadingDiv) {
+            loadingDiv.innerHTML = '';
+            loadingDiv.style.display = 'none';
+        }
+        if (appDiv) {
+            appDiv.style.display = 'flex';
+        }
     }
 }
 
-function loadGame() {
+function userPositionSuccess(position) {
+    // Ignore if DEBUG controllable location is enabled
+    if (!controllableLocation) {
+
+        // if (gameInfo.lastLocationReceivedAt) {
+        //     let diff = new Date() - gameInfo.lastLocationReceivedAt;
+        //     console.log('Time since last location received:', diff);
+        // }
+        gameInfo.lastLocationReceivedAt = new Date();
+
+        if (gameInfo.currentLocation &&
+            gameInfo.currentLocation.coords.latitude === position.coords.latitude
+            && gameInfo.currentLocation.coords.longitude === position.coords.longitude
+            && gameInfo.currentLocation.coords.accuracy === position.coords.accuracy
+        ) {
+            return;
+        }
+            
+        // console.log('Location changed');
+
+        gameInfo.currentLocation = position;
+
+        updatePlayerMarker();
+
+        finishLoading();
+    }
+}
+
+function togControllableLocation() {
+    controllableLocation = !controllableLocation;
+    let textSpan = document.getElementById('controllableLocation_text');
+    textSpan.textContent = controllableLocation ? 'ON' : 'OFF';
+    let fakeLocation = DEFAULT_FAKE_LOCATION;
+    gameInfo.currentLocation = {
+        coords: {
+            latitude: fakeLocation[0],
+            longitude: fakeLocation[1],
+            accuracy: 5
+        },
+        timestamp : new Date().getTime()
+    };
+    gameInfo.locationIsOutdated = controllableLocation ? false : true;
+    updatePlayerMarker();
+    gameInfo.map.panTo(fakeLocation);
+}
+
+function startWatchingLocation() {
     if (navigator.geolocation) {
         gameInfo.watchId = navigator.geolocation.watchPosition(userPositionSuccess, userPositionError, GEOLOCATION_OPTIONS);
     } else {
@@ -315,6 +364,7 @@ function loadGame() {
 
 document.addEventListener('DOMContentLoaded', function() {
     applyTranslations(currentLanguage);
+    setInterval(updateInfoBar, 1000);
 
     if (!webComponentsSupported) {
         if (loadingDiv) {
@@ -326,7 +376,7 @@ document.addEventListener('DOMContentLoaded', function() {
             h2.style.color = '#ff0000';
             h2.textContent = 'Incompatible Web Browser';
             var p = document.createElement('p');
-            p.innerHTML = getTranslatedString('browser-not-supported_html');
+            p.innerHTML = transl('browser-not-supported_html');
             loadingDiv.appendChild(errorImage);
             loadingDiv.appendChild(h2);
             loadingDiv.appendChild(p);
@@ -334,7 +384,18 @@ document.addEventListener('DOMContentLoaded', function() {
         return;
     }
 
-    loadGame();
+    setTimeout(() => {
+        finishLoading();
+    
+        initMap();
+    
+        startWatchingLocation();
+    
+        // TEMP: DEBUG ON
+        togControllableLocation();
+
+    // }, 2000);
+    }, 50);
 
 });
 
@@ -368,20 +429,24 @@ function updateStartStopButton() {
 // Start/Stop button
 document.getElementById('link_startstop').addEventListener('click', function() {
     if (gameInfo.playing) {
-        // Show stop game modal
-        let stopGameModal = document.getElementById('stopGameModal');
-        let modal = bootstrap.Modal.getInstance(stopGameModal) || new bootstrap.Modal(stopGameModal);
-        modal.show();
+        createModalPopup('danger', transl('Stop Playing'), transl('stop_playing_confirm_html'), [
+            {
+                type: 'danger',
+                key: 'Stop Playing',
+                id: 'button_stopPlaying',
+                shouldClose: true,
+                onclick_func: endGame
+            }
+        ]);
     }
     else {
-        // Ask Start game
-        createModalPopup('success', getTranslatedString('Start'), getTranslatedString('GameIntroText_html'), [
+        createModalPopup('success', transl('Start'), transl('GameIntroText_html'), [
             {
                 type: 'info',
                 key: 'Test Audio',
                 id: 'button_testAudio',
                 shouldClose: false,
-                onclick_func: testAudio
+                onclick_func: playTestAudio
             },
             {
                 type: 'success',
@@ -394,8 +459,5 @@ document.getElementById('link_startstop').addEventListener('click', function() {
     }
 });
 
-// Stop playing button
-document.getElementById('button_stopPlaying').addEventListener('click', function() {
-    endGame();
-});
-
+// Tog controllable location [DEBUG]
+document.getElementById('button_togControlLoc').addEventListener('click', togControllableLocation);
