@@ -12,7 +12,13 @@ const translations = {
         'About SoundSpot': "About SoundSpot",
         'Credits': "Credits",
         'Contact Us': "Contact Us",
-        'credits-text_html': "This web application is a work-in-progress prototype developed by <a href=\"https://frocha.net\" target=\"_blank\">Fernando Rocha</a> (final year student of the <strong>Master in Informatics and Computing Engineering</strong> at the <a href=\"https://www.up.pt/feup/pt/\" target=\"_blank\">Faculty of Engineering of the University of Porto</a>) in the context of his Master's thesis.",
+        'credits-text_html': `
+            This web application is a work-in-progress prototype developed by <a href=\"https://frocha.net\" target=\"_blank\">Fernando Rocha</a>
+            (final year student of the <strong>Master in Informatics and Computing Engineering</strong>
+            at the <a href=\"https://www.up.pt/feup/pt/\" target=\"_blank\">Faculty of Engineering of the
+            University of Porto</a>) in the context of his Master's thesis with the help of the
+            <a href=\"https://web.fe.up.pt/~gig/site/\" target=\"_blank\">Graphics, Interaction and Games (GIG) Group</a>.
+        `,
         'How To Play': "How To Play",
         'tutorial-text_html': "Insert tutorial here.",
         'Stop': "Stop",
@@ -23,10 +29,11 @@ const translations = {
         'FailedToLoad': "An error occured while loading the game. Please try again later.",
         'GameIntroText_html': `
             <h5>Welcome to SoundSpot!</h5>
-            <p>This game will take you on a sound walk through the Faculty of Engineering of Porto.
+            <p>This game will take you on a <em>sound walk</em> through the Faculty of Engineering of Porto.
             You will hear a story as you walk around the campus, moving from one spot to another.</p>
             <p><i class="fa-solid fa-headphones me-2"></i>Make sure you can hear audio by pressing the <strong>Test Audio</strong> button.</p>
             <p>To start this adventure, press the <strong>Start</strong> button.</p>
+            <p><i class="fa-solid fa-life-ring me-2"></i>Later, if you get stuck or lost during the experience, click the <strong>About</strong> button to find the Tutorial and other Help instructions.</p>
         `,
         'Test Audio': "Test Audio",
     },

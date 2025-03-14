@@ -160,7 +160,7 @@ function createModalPopup(type, title, content, buttons) {
                     ${content}
                 </div>
                 <div class="modal-footer d-flex justify-content-between">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" data-key="Close"></button>`;
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" data-key="Back"></button>`;
     if (buttons) {
         buttons.forEach(btn => {
             modalHTML += `<button type="button" class="btn btn-${btn.type}" data-key="${btn.key}" id="${btn.id}"></button>`;

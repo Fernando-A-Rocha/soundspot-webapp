@@ -22,13 +22,19 @@
     --padding-large: 24px;
 }
 
+html {
+    height: 100%;
+}
+
 body {
+    height: 100%;
     font-family: var(--font-family);
     font-size: var(--font-size-medium);
     color: var(--text-color);
     background-color: var(--background-color);
 }
 
+/* This takes up the whole screen */
 #main {
     padding: var(--padding-medium);
     width: 100vw;
