@@ -194,7 +194,7 @@ function onMapClick(e) {
     if (!controllableLocation)
         return;
     let coords = e.latlng;
-    alert(`[Test] Moved to: ${coords.lat}, ${coords.lng}`);
+    // alert(`[Test] Moved to: ${coords.lat}, ${coords.lng}`);
     gameInfo.currentLocation.coords.latitude = coords.lat;
     gameInfo.currentLocation.coords.longitude = coords.lng;
     gameInfo.locationIsOutdated = false;
