@@ -370,6 +370,7 @@ function userPositionSuccess(position) {
         //     console.log('Time since last location received:', diff);
         // }
         gameInfo.lastLocationReceivedAt = new Date();
+        gameInfo.locationIsOutdated = false;
 
         if (gameInfo.currentLocation &&
             gameInfo.currentLocation.coords.latitude === position.coords.latitude
