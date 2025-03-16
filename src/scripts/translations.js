@@ -1,7 +1,7 @@
 // Strings containing _html will be rendered as HTML, otherwise they will be rendered as textContent.
 const translations = {
     en: {
-        'CurrLanguageName': "English",
+        'CurrLanguageName': "EN",
         'Error': "Error",
         'Close': "Close",
         'Start': "Start",
@@ -43,7 +43,7 @@ const translations = {
         'Not Playing': "Not Playing",
     },
     pt: {
-        'CurrLanguageName': "Português",
+        'CurrLanguageName': "PT",
         'Error': "Erro",
         'Close': "Fechar",
         'Start': "Começar",
