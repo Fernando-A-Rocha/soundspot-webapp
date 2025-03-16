@@ -1,4 +1,5 @@
 const DISTANCE_WITHIN_POINT = 6; // meters
+const DISTANCE_TOO_FAR_WARNING = 250; // meters
 
 const SOUND_WALKS = [
     {
@@ -248,6 +249,22 @@ function checkPlayerPosition() {
     }
 }
 
+function isFarFromNextPoints() {
+    if (!soundWalkInfo) return false;
+    let playerPosition = gameInfoRef.currentLocation.coords;
+    let playerCoords = [playerPosition.latitude, playerPosition.longitude];
+
+    for (let pointId of soundWalkInfo.currentPointIds) {
+        const point = soundWalkInfo.sw.points.find(p => p.id === pointId);
+        const distance = L.latLng(point.coords).distanceTo(playerCoords);
+        
+        if (distance > DISTANCE_TOO_FAR_WARNING)
+            return true;
+    }
+
+    return false;
+}
+
 function loadSoundWalk(id) {
     if (checkLocationTimer) {
         throw new Error('A sound walk is already loaded');
@@ -292,4 +309,4 @@ function finishedSoundWalk() {
     gameInfoRef.endGame(true);
 }
 
-export { prepareSoundWalks, loadSoundWalk, isSoundWalkAudioPlaying, unloadSoundWalk };
+export { prepareSoundWalks, loadSoundWalk, isSoundWalkAudioPlaying, isFarFromNextPoints, unloadSoundWalk };

@@ -1,5 +1,6 @@
 import translations from './translations.js';
-import { prepareSoundWalks, loadSoundWalk, isSoundWalkAudioPlaying, unloadSoundWalk } from './soundwalks.js';
+import { prepareSoundWalks, loadSoundWalk, unloadSoundWalk,
+    isSoundWalkAudioPlaying, isFarFromNextPoints } from './soundwalks.js';
 
 // -------- CONSTANTS --------
 
@@ -131,21 +132,42 @@ function applyTranslations(language, onlyThisElement) {
 function getInfoBarString() {
     let str = "";
     if (!gameInfo.playing) {
-        str += `<span class="text-danger">[<strong>${transl('Not Playing')}</strong>]</span>`;
+        str += `<span class="text-danger"><strong>${transl('Not Playing')}</strong></span>`;
     }
     else {
-        str += `<span class="text-success">[<strong>${transl('Playing')}</strong>: ${gameInfo.playing.name}]</span>`;
+        str += `<span class="text-success"><strong>${transl('Playing')}</strong>: ${gameInfo.playing.name}</span>`;
         if (isSoundWalkAudioPlaying()) {
-            str += `<span class="text-info">[<strong>🔊</strong>]</span>`;
+            str += `<span class="text-info"><strong>🔊</strong></span>`;
         }
     }
     let currDateStr = new Date().toLocaleString();
-    str += `<span class="text-muted">[<strong>${currDateStr}</strong>]</span>`;
+    str += `<span class="text-muted"><strong>${currDateStr}</strong></span>`;
+    return str;
+}
+function getWarningBarString() {
+    let str = "";
+    if (!gameInfo.playing) {
+        str += `<span class="text-success"><strong>${transl('click_start_text')}</strong></span>`;
+    } else {
+        if (gameInfo.locationIsOutdated) {
+            str += `<span class="text-danger"><strong>${transl('Location outdated')}</strong></span>`;
+        } else {
+            // Check if too far from the next point
+            if (isFarFromNextPoints()) {
+                str += `<span class="text-danger"><strong>${transl('Too far from next point')}</strong></span>`;
+            } else {
+                str += `<span class="text-success"><strong>${transl('Proceed to a point')}</strong></span>`;
+            }
+        }
+    }
     return str;
 }
 function updateInfoBar() {
     let infoBar = document.getElementById('info_bar');
     infoBar.innerHTML = getInfoBarString();
+
+    let warningBar = document.getElementById('warning_bar');
+    warningBar.innerHTML = getWarningBarString();
 }
 
 // Toggle language on button click
@@ -208,7 +230,7 @@ function createModalPopup(type, title, content, buttons) {
                 <div class="modal-body">
                     ${content}
                 </div>
-                <div class="modal-footer d-flex justify-content-between">
+                <div class="modal-footer d-flex justify-content-center text-center">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" data-key="Back"></button>`;
     if (buttons) {
         buttons.forEach(btn => {
@@ -365,6 +387,9 @@ function userPositionSuccess(position) {
 
         if (finishLoading()) {
             gameInfo.map.panTo([position.coords.latitude, position.coords.longitude]);
+
+            // Click the start button
+            document.getElementById('link_startstop').click();
         }
     }
 }
@@ -404,41 +429,6 @@ function startWatchingLocation() {
         userPositionError({ code: 0, message: 'Geolocation is not supported by this web browser.' });
     }
 }
-
-// INITIAL EVENT
-document.addEventListener('DOMContentLoaded', function() {
-    currentLanguage = getPreferredLanguage();
-    applyTranslations(currentLanguage);
-
-    if (!('customElements' in window)) {
-        if (loadingDiv) {
-            loadingDiv.innerHTML = '';
-            var errorImage = document.createElement('img');
-            errorImage.src = 'images/error-x.png';
-            errorImage.alt = 'Error';
-            var h2 = document.createElement('h2');
-            h2.style.color = '#ff0000';
-            h2.textContent = transl('Incompatible Web Browser');
-            var p = document.createElement('p');
-            p.innerHTML = transl('browser-not-supported_html');
-            loadingDiv.appendChild(errorImage);
-            loadingDiv.appendChild(h2);
-            loadingDiv.appendChild(p);
-        }
-        return;
-    }
-
-    initMap();
-
-    setInterval(updateInfoBar, 1000);
-
-    prepareSoundWalks({
-        pointMapIcon: MAP_ICONS.point
-    }, gameInfo);
-    gameInfo.endGame = endGame;
-
-    startWatchingLocation();
-});
 
 // Change language button
 document.getElementById('link_chg_lang').addEventListener('click', function() {
@@ -502,3 +492,40 @@ document.getElementById('link_startstop').addEventListener('click', function() {
 
 // Tog controllable location [Test]
 document.getElementById('button_togControlLoc').addEventListener('click', togControllableLocation);
+
+
+
+// INITIAL EVENT
+document.addEventListener('DOMContentLoaded', function() {
+    currentLanguage = getPreferredLanguage();
+    applyTranslations(currentLanguage);
+
+    if (!('customElements' in window)) {
+        if (loadingDiv) {
+            loadingDiv.innerHTML = '';
+            var errorImage = document.createElement('img');
+            errorImage.src = 'images/error-x.png';
+            errorImage.alt = 'Error';
+            var h2 = document.createElement('h2');
+            h2.style.color = '#ff0000';
+            h2.textContent = transl('Incompatible Web Browser');
+            var p = document.createElement('p');
+            p.innerHTML = transl('browser-not-supported_html');
+            loadingDiv.appendChild(errorImage);
+            loadingDiv.appendChild(h2);
+            loadingDiv.appendChild(p);
+        }
+        return;
+    }
+
+    initMap();
+
+    setInterval(updateInfoBar, 1000);
+
+    prepareSoundWalks({
+        pointMapIcon: MAP_ICONS.point
+    }, gameInfo);
+    gameInfo.endGame = endGame;
+
+    startWatchingLocation();
+});
