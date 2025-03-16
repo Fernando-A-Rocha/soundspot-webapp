@@ -7,6 +7,10 @@ const SOUND_WALKS = [
         audioExt: '.m4a',
         hasStartAudio: true,
         hasEndAudio: true,
+        // hasBgMusic: true,
+        // bgMusicFileName: 'bg.wav',
+        // bgMusicVolume: 0.5,
+        pointVolume: 1.0,
         points: [
             {
                 id: 'a1',
@@ -60,6 +64,7 @@ let swAudios;
 let checkLocationTimer;
 let soundWalkInfo;
 
+// Init
 function prepareSoundWalks(settings, gameInfo) {
     swSettings = settings;
     gameInfoRef = gameInfo;
@@ -69,12 +74,23 @@ function prepareSoundWalks(settings, gameInfo) {
     for (let sw of SOUND_WALKS) {
         for (let point of sw.points) {
             swAudios[point.id] = new Audio('audio/soundwalks/' + sw.id + '/' + point.id + sw.audioExt);
+            swAudios[point.id].volume = sw.pointVolume;
         }
         if (sw.hasStartAudio) {
             swAudios[sw.id + '_start'] = new Audio('audio/soundwalks/' + sw.id + '/start' + sw.audioExt);
+            swAudios[sw.id + '_start'].volume = sw.pointVolume;
         }
         if (sw.hasEndAudio) {
             swAudios[sw.id + '_end'] = new Audio('audio/soundwalks/' + sw.id + '/end' + sw.audioExt);
+            swAudios[sw.id + '_end'].volume = sw.pointVolume;
+        }
+        if (sw.hasBgMusic) {
+            swAudios[sw.id + '_bg'] = new Audio('audio/soundwalks/' + sw.id + '/' + sw.bgMusicFileName);
+            swAudios[sw.id + '_bg'].addEventListener('ended', function() {
+                this.currentTime = 0;
+                this.play();
+            }, false);
+            swAudios[sw.id + '_bg'].volume = sw.bgMusicVolume;
         }
     }
 }
@@ -113,6 +129,29 @@ function stopPlayingSoundWalkAudio() {
         soundWalkInfo.currentAudio = null;
         soundWalkInfo.audioStartedAt = null;
         soundWalkInfo.audioEndsAt = null;
+    }
+}
+
+function startBgMusicIfNotPlaying() {
+    if (!soundWalkInfo) return;
+    if (soundWalkInfo.sw.hasBgMusic) {
+        if (soundWalkInfo.playingBgMusic) return;
+        let audio = swAudios[soundWalkInfo.sw.id + '_bg'];
+        if (audio) {
+            audio.play();
+            soundWalkInfo.playingBgMusic = true;
+        }
+    }
+}
+function stopBgMusicIfPlaying() {
+    if (!soundWalkInfo) return;
+    if (soundWalkInfo.sw.hasBgMusic) {
+        if (!soundWalkInfo.playingBgMusic) return;
+        let audio = swAudios[soundWalkInfo.sw.id + '_bg'];
+        if (audio) {
+            audio.pause();
+            soundWalkInfo.playingBgMusic = false;
+        }
     }
 }
 

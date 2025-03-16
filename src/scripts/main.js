@@ -162,7 +162,7 @@ function onMapClick(e) {
     if (!controllableLocation)
         return;
     let coords = e.latlng;
-    alert(`[Debug] Moved to: ${coords.lat}, ${coords.lng}`);
+    alert(`[Test] Moved to: ${coords.lat}, ${coords.lng}`);
     gameInfo.currentLocation.coords.latitude = coords.lat;
     gameInfo.currentLocation.coords.longitude = coords.lng;
     gameInfo.locationIsOutdated = false;
@@ -298,7 +298,7 @@ function endGame(reachedTheEnd) {
 function userPositionError(err) {
     console.error('Geolocation error:', err);
 
-    // Mark the location as outdated if loaded and not DEBUG controllable
+    // Mark the location as outdated if loaded and not controllable
     if (gameInfo.currentLocation && !controllableLocation) {
         gameInfo.locationIsOutdated = true;
         console.log('Location cached is outdated');
@@ -340,7 +340,7 @@ function finishLoading() {
 }
 
 function userPositionSuccess(position) {
-    // Ignore if DEBUG controllable location is enabled
+    // Ignore if controllable location is enabled
     if (!controllableLocation) {
 
         // if (gameInfo.lastLocationReceivedAt) {
@@ -371,7 +371,7 @@ function userPositionSuccess(position) {
 
 function togControllableLocation() {
     controllableLocation = !controllableLocation;
-    localStorage.setItem('DEBUG_controllableLocation', controllableLocation ? 'enabled' : 'disabled');
+    localStorage.setItem('TEST_controllableLocation', controllableLocation ? 'enabled' : 'disabled');
 
     let textSpan = document.getElementById('controllableLocation_text');
     textSpan.textContent = controllableLocation ? 'ON' : 'OFF';
@@ -389,13 +389,13 @@ function togControllableLocation() {
     updatePlayerMarker();
     gameInfo.map.panTo(fakeLocation);
 
-    // alert(`[Debug] Controllable location is now ${controllableLocation ? 'enabled' : 'disabled'}`);
+    // alert(`[Test] Controllable location is now ${controllableLocation ? 'enabled' : 'disabled'}`);
 
     finishLoading();
 }
 
 function startWatchingLocation() {
-    if (localStorage.getItem('DEBUG_controllableLocation') === 'enabled') {
+    if (localStorage.getItem('TEST_controllableLocation') === 'enabled') {
         togControllableLocation();
     }
     if (navigator.geolocation) {
@@ -500,5 +500,5 @@ document.getElementById('link_startstop').addEventListener('click', function() {
     }
 });
 
-// Tog controllable location [DEBUG]
+// Tog controllable location [Test]
 document.getElementById('button_togControlLoc').addEventListener('click', togControllableLocation);

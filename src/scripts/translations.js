@@ -14,14 +14,14 @@ const translations = {
         'Credits': "Credits",
         'Contact Us': "Contact Us",
         'credits-text_html': `
-            This web application is a work-in-progress prototype developed by <a href=\"https://frocha.net\" target=\"_blank\">Fernando Rocha</a>
+            <strong>SoundSpot</strong> (this web app) is a work-in-progress prototype developed by <a href=\"https://frocha.net\" target=\"_blank\">Fernando Rocha</a>
             (final year student of the <strong>Master in Informatics and Computing Engineering</strong>
             at the <a href=\"https://www.up.pt/feup/pt/\" target=\"_blank\">Faculty of Engineering of the
             University of Porto</a>) in the context of his Master's thesis with the help of the
             <a href=\"https://web.fe.up.pt/~gig/site/\" target=\"_blank\">Graphics, Interaction and Games (GIG) Group</a>.
         `,
         'How To Play': "How To Play",
-        'tutorial-text_html': "Insert tutorial here.",
+        'tutorial-text_html': "Coming soon...",
         'Stop': "Stop",
         'Stop Playing': "Stop Playing",
         'Back': "Back",
