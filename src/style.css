@@ -86,7 +86,6 @@ body {
     align-items: center;
     width: 100%;
     margin-bottom: var(--margin-medium);
-    gap: var(--margin-medium);
 }
 
 #map {
@@ -100,5 +99,4 @@ body {
     align-items: center;
     width: 100%;
     margin-top: var(--margin-medium);
-    gap: var(--margin-medium);
 }
