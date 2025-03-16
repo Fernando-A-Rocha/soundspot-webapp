@@ -1,6 +1,6 @@
 import translations from './translations.js';
 import { prepareSoundWalks, loadSoundWalk, unloadSoundWalk,
-    isSoundWalkAudioPlaying, isFarFromNextPoints, pauseUnpauseSoundWalkAudio, isSoundWalkAudioPaused } from './soundwalks.js';
+    isSoundWalkAudioPlaying, isFarFromNextPoints, pauseUnpauseSoundWalkAudio, isSoundWalkAudioPaused, getAudioProgressNice } from './soundwalks.js';
 
 // -------- CONSTANTS --------
 
@@ -154,15 +154,17 @@ function getWarningBarString() {
                 // Pause button
                 str += `<button class="btn btn-warning" onclick="pauseUnpauseSoundWalkAudio()"><i class="fa-solid fa-pause"></i></button>`;
             }
-        }
-        if (gameInfo.locationIsOutdated) {
-            str += `<span class="text-danger"><strong>${transl('Location outdated')}</strong></span>`;
+            str += `${getAudioProgressNice()}`;
         } else {
-            // Check if too far from the next point
-            if (isFarFromNextPoints()) {
-                str += `<span class="text-danger"><strong>${transl('Too far from next point')}</strong></span>`;
+            if (gameInfo.locationIsOutdated) {
+                str += `<span class="text-danger"><strong>${transl('Location outdated')}</strong></span>`;
             } else {
-                str += `<span class="text-success"><strong>${transl('Proceed to a point')}</strong></span>`;
+                // Check if too far from the next point
+                if (isFarFromNextPoints()) {
+                    str += `<span class="text-danger"><strong>${transl('Too far from next point')}</strong></span>`;
+                } else {
+                    str += `<span class="text-success"><strong>${transl('Proceed to a point')}</strong></span>`;
+                }
             }
         }
     }

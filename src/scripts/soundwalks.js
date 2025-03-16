@@ -132,6 +132,21 @@ function isSoundWalkAudioPaused() {
     return soundWalkInfo.manuallyPaused;
 }
 
+function formatTime(seconds) {
+    let minutes = Math.floor(seconds / 60);
+    let secs = Math.floor(seconds % 60);
+    return `${minutes}:${secs.toString().padStart(2, '0')}`;
+}
+function getAudioProgressNice() {
+    if (!soundWalkInfo.currentAudio) return '0:00 / 0:00';
+    let currentAudioTime = soundWalkInfo.currentAudio.currentTime;
+    let duration = soundWalkInfo.currentAudio.duration;
+    return `<div>
+        <span>${formatTime(currentAudioTime)} / ${formatTime(duration)}</span>
+        <br><progress value="${currentAudioTime}" max="${duration}"></progress>
+    </div>`;
+}
+
 function playSoundWalkAudio(pointId) {
     // stopPlayingSoundWalkAudio(); // TEMP cancel prev. one
     let audio = swAudios[pointId];
@@ -330,4 +345,4 @@ function finishedSoundWalk() {
 }
 
 export { prepareSoundWalks, loadSoundWalk, unloadSoundWalk,
-    isSoundWalkAudioPlaying, isFarFromNextPoints, pauseUnpauseSoundWalkAudio, isSoundWalkAudioPaused };
+    isSoundWalkAudioPlaying, isFarFromNextPoints, pauseUnpauseSoundWalkAudio, isSoundWalkAudioPaused, getAudioProgressNice };
