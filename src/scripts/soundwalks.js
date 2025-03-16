@@ -107,7 +107,29 @@ function isSoundWalkAudioPlaying() {
     if (!soundWalkInfo.audioEndsAt) {
         return false;
     }
+    if (soundWalkInfo.manuallyPaused) {
+        return true;
+    }
     return Date.now() < soundWalkInfo.audioEndsAt;
+}
+
+function pauseUnpauseSoundWalkAudio() {
+    if (!isSoundWalkAudioPlaying()) return;
+
+    if (soundWalkInfo.manuallyPaused) {
+        // Reset audio end time
+        let currentAudioTime = soundWalkInfo.currentAudio.currentTime;
+        soundWalkInfo.audioEndsAt = Date.now() + (soundWalkInfo.currentAudio.duration - currentAudioTime) * 1000;
+
+        soundWalkInfo.manuallyPaused = false;
+        soundWalkInfo.currentAudio.play();
+    } else {
+        soundWalkInfo.currentAudio.pause();
+        soundWalkInfo.manuallyPaused = true;
+    }
+}
+function isSoundWalkAudioPaused() {
+    return soundWalkInfo.manuallyPaused;
 }
 
 function playSoundWalkAudio(pointId) {
@@ -118,8 +140,7 @@ function playSoundWalkAudio(pointId) {
         audio.currentTime = 0;
 
         audio.play();
-        soundWalkInfo.audioStartedAt = Date.now();
-        soundWalkInfo.audioEndsAt = soundWalkInfo.audioStartedAt + audio.duration * 1000;
+        soundWalkInfo.audioEndsAt = Date.now() + audio.duration * 1000;
         soundWalkInfo.currentAudio = audio;
     }
 }
@@ -128,7 +149,6 @@ function stopPlayingSoundWalkAudio() {
     if (soundWalkInfo.currentAudio) {
         soundWalkInfo.currentAudio.pause();
         soundWalkInfo.currentAudio = null;
-        soundWalkInfo.audioStartedAt = null;
         soundWalkInfo.audioEndsAt = null;
     }
 }
@@ -309,4 +329,5 @@ function finishedSoundWalk() {
     gameInfoRef.endGame(true);
 }
 
-export { prepareSoundWalks, loadSoundWalk, isSoundWalkAudioPlaying, isFarFromNextPoints, unloadSoundWalk };
+export { prepareSoundWalks, loadSoundWalk, unloadSoundWalk,
+    isSoundWalkAudioPlaying, isFarFromNextPoints, pauseUnpauseSoundWalkAudio, isSoundWalkAudioPaused };

@@ -100,7 +100,7 @@ body {
     align-items: center;
     width: 100%;
     margin-top: var(--margin-medium);
-    gap: var(--margin-small);
+    gap: var(--margin-medium);
 }
 
 #info_bar {

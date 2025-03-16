@@ -1,6 +1,6 @@
 import translations from './translations.js';
 import { prepareSoundWalks, loadSoundWalk, unloadSoundWalk,
-    isSoundWalkAudioPlaying, isFarFromNextPoints } from './soundwalks.js';
+    isSoundWalkAudioPlaying, isFarFromNextPoints, pauseUnpauseSoundWalkAudio, isSoundWalkAudioPaused } from './soundwalks.js';
 
 // -------- CONSTANTS --------
 
@@ -136,9 +136,6 @@ function getInfoBarString() {
     }
     else {
         str += `<span class="text-success"><strong>${transl('Playing')}</strong>: ${gameInfo.playing.name}</span>`;
-        if (isSoundWalkAudioPlaying()) {
-            str += `<span class="text-info"><strong>🔊</strong></span>`;
-        }
     }
     let currDateStr = new Date().toLocaleString();
     str += `<span class="text-muted"><strong>${currDateStr}</strong></span>`;
@@ -149,6 +146,15 @@ function getWarningBarString() {
     if (!gameInfo.playing) {
         str += `<span class="text-success"><strong>${transl('click_start_text')}</strong></span>`;
     } else {
+        if (isSoundWalkAudioPlaying()) {
+            if (isSoundWalkAudioPaused()) {
+                // Play button to unpause audio
+                str += `<button class="btn btn-info" onclick="pauseUnpauseSoundWalkAudio()"><i class="fa-solid fa-play"></i></button>`;
+            } else {
+                // Pause button
+                str += `<button class="btn btn-warning" onclick="pauseUnpauseSoundWalkAudio()"><i class="fa-solid fa-pause"></i></button>`;
+            }
+        }
         if (gameInfo.locationIsOutdated) {
             str += `<span class="text-danger"><strong>${transl('Location outdated')}</strong></span>`;
         } else {
@@ -521,8 +527,10 @@ document.addEventListener('DOMContentLoaded', function() {
 
     initMap();
 
-    setInterval(updateInfoBar, 1000);
+    setInterval(updateInfoBar, 500);
 
+    window.pauseUnpauseSoundWalkAudio = pauseUnpauseSoundWalkAudio;
+    
     prepareSoundWalks({
         pointMapIcon: MAP_ICONS.point
     }, gameInfo);
