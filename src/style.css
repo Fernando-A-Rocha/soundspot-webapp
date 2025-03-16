@@ -94,6 +94,19 @@ body {
     height: 100%;
 }
 
+#goto_player {
+    /* Fixed position top-right of map */
+    position: absolute;
+    top: var(--margin-medium);
+    right: var(--margin-medium);
+    z-index: 900;
+    background-color: var(--background-color);
+    padding: var(--padding-small);
+    border-radius: 4px;
+    box-shadow: 0 0 4px rgba(0, 0, 0, 0.1);
+    cursor: pointer;
+}
+
 #warning_bar {
     display: flex;
     justify-content: center;
