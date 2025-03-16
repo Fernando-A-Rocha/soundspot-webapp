@@ -3,7 +3,7 @@ const DISTANCE_WITHIN_POINT = 6; // meters
 const SOUND_WALKS = [
     {
         id: 'test1',
-        name: 'FEUP #1',
+        name: 'FEUP-1',
         audioExt: '.m4a',
         hasStartAudio: true,
         hasEndAudio: true,
@@ -55,7 +55,6 @@ const SOUND_WALKS = [
 
 let swSettings;
 let gameInfoRef;
-
 let swAudios;
 
 let checkLocationTimer;
@@ -87,7 +86,7 @@ function clearSoundWalkMarkers() {
     soundWalkInfo.markers = [];
 }
 
-function isSoundWalkAudioStillPlaying() {
+function isSoundWalkAudioPlaying() {
     if (!soundWalkInfo.audioEndsAt) {
         return false;
     }
@@ -95,8 +94,8 @@ function isSoundWalkAudioStillPlaying() {
 }
 
 function playSoundWalkAudio(pointId) {
+    // stopPlayingSoundWalkAudio(); // TEMP cancel prev. one
     let audio = swAudios[pointId];
-    console.log('Playing audio for point', pointId, audio);
     if (audio) {
         audio.pause();
         audio.currentTime = 0;
@@ -104,6 +103,16 @@ function playSoundWalkAudio(pointId) {
         audio.play();
         soundWalkInfo.audioStartedAt = Date.now();
         soundWalkInfo.audioEndsAt = soundWalkInfo.audioStartedAt + audio.duration * 1000;
+        soundWalkInfo.currentAudio = audio;
+    }
+}
+
+function stopPlayingSoundWalkAudio() {
+    if (soundWalkInfo.currentAudio) {
+        soundWalkInfo.currentAudio.pause();
+        soundWalkInfo.currentAudio = null;
+        soundWalkInfo.audioStartedAt = null;
+        soundWalkInfo.audioEndsAt = null;
     }
 }
 
@@ -135,15 +144,35 @@ function checkPlayerPosition() {
     let playerPosition = gameInfoRef.currentLocation.coords;
     let playerCoords = [playerPosition.latitude, playerPosition.longitude];
 
-    // Check if within x m of a point, advance to next point
-    let currentPointIds = soundWalkInfo.currentPointIds;
-    let nextPointIds = [];
-    let withinPointId;
-    for (let pointId of currentPointIds) {
-        let point = soundWalkInfo.sw.points.find(p => p.id === pointId);
-        let distance = L.latLng(point.coords).distanceTo(playerCoords);
+    const anyAudioPlaying = isSoundWalkAudioPlaying();
+
+    if (soundWalkInfo.listeningLastPoint && !anyAudioPlaying) {
+        // Already listened to last point's audio
+        if (soundWalkInfo.sw.hasEndAudio) {
+            // SW has end audio, listen to it before ending
+            if (soundWalkInfo.listeningEndAudio) {
+                // Already listened to end audio
+                // End the sound walk
+                finishedSoundWalk();
+            } else {
+                // Start listening to end audio
+                soundWalkInfo.listeningEndAudio = true;
+                playSoundWalkAudio(soundWalkInfo.sw.id + '_end');
+            }
+        } else {
+            // End the sound walk
+            finishedSoundWalk();
+        }
+        return;
+    }
+
+    for (let pointId of soundWalkInfo.currentPointIds) {
+        const point = soundWalkInfo.sw.points.find(p => p.id === pointId);
+        const distance = L.latLng(point.coords).distanceTo(playerCoords);
         if (distance <= DISTANCE_WITHIN_POINT) {
-            withinPointId = pointId;
+            const withinPointId = pointId;
+            let nextPointIds = [];
+
             if (Array.isArray(point.next)) {
                 nextPointIds.push(...point.next);
             } else {
@@ -151,27 +180,31 @@ function checkPlayerPosition() {
                     nextPointIds.push(point.next);
                 }
                 else {
-                    // End of sound walk
-                    finishedSoundWalk();
+                    // No next point, try to end the sound walk
+                    if (!anyAudioPlaying) {
+                        // Proceed only if audio is not playing
+                        if (!soundWalkInfo.listeningLastPoint) {
+                            // Clear markers and start listening to last point's audio
+                            clearSoundWalkMarkers();
+                            soundWalkInfo.listeningLastPoint = true;
+                            playSoundWalkAudio(withinPointId);
+                        }
+                    }
+                    return;
                 }
             }
-            break;
-        }
-    }
 
-    if (withinPointId) {
-        if (isSoundWalkAudioStillPlaying()) {
-            // Do not advance if audio is still playing
+            if (nextPointIds.length > 0) {
+                if (anyAudioPlaying) {
+                    // Do not advance if audio is still playing
+                    return;
+                }
+                // Advance to next point
+                soundWalkInfo.currentPointIds = nextPointIds;
+                playSoundWalkAudio(withinPointId);
+                createSoundWalkPoints();
+            }
             return;
-        }
-        if (nextPointIds.length > 0) {
-            // Advance to next point
-            soundWalkInfo.currentPointIds = nextPointIds;
-            playSoundWalkAudio(withinPointId);
-            createSoundWalkPoints();
-        } else {
-            // End of sound walk
-            finishedSoundWalk();
         }
     }
 }
@@ -210,14 +243,14 @@ function unloadSoundWalk() {
     if (checkLocationTimer) {
         clearInterval(checkLocationTimer);
     }
-    clearSoundWalkMarkers();
     checkLocationTimer = null;
+    clearSoundWalkMarkers();
+    stopPlayingSoundWalkAudio();
     soundWalkInfo = null;
 }
 
 function finishedSoundWalk() {
-    unloadSoundWalk();
-    alert('Sound walk finished');
+    gameInfoRef.endGame(true);
 }
 
-export { prepareSoundWalks, loadSoundWalk, unloadSoundWalk };
+export { prepareSoundWalks, loadSoundWalk, isSoundWalkAudioPlaying, unloadSoundWalk };

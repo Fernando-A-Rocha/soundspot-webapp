@@ -1,5 +1,5 @@
 import translations from './translations.js';
-import { prepareSoundWalks, loadSoundWalk, unloadSoundWalk } from './soundwalks.js';
+import { prepareSoundWalks, loadSoundWalk, isSoundWalkAudioPlaying, unloadSoundWalk } from './soundwalks.js';
 
 // -------- CONSTANTS --------
 
@@ -135,6 +135,9 @@ function getInfoBarString() {
     }
     else {
         str += `<span class="text-success">[<strong>${transl('Playing')}</strong>: ${gameInfo.playing.name}]</span>`;
+        if (isSoundWalkAudioPlaying()) {
+            str += `<span class="text-info">[<strong>🔊</strong>]</span>`;
+        }
     }
     let currDateStr = new Date().toLocaleString();
     str += `<span class="text-muted">[<strong>${currDateStr}</strong>]</span>`;
@@ -278,7 +281,7 @@ function beginGame() {
 
     updateStartStopButton();
 }
-function endGame() {
+function endGame(reachedTheEnd) {
     if (!gameInfo.playing) {
         return;
     }
@@ -286,6 +289,8 @@ function endGame() {
     unloadSoundWalk();
 
     gameInfo.playing = null;
+
+    console.log("Game ended", reachedTheEnd ? "reached the end" : "stopped");
 
     updateStartStopButton();
 }
@@ -430,6 +435,7 @@ document.addEventListener('DOMContentLoaded', function() {
     prepareSoundWalks({
         pointMapIcon: MAP_ICONS.point
     }, gameInfo);
+    gameInfo.endGame = endGame;
 
     startWatchingLocation();
 });

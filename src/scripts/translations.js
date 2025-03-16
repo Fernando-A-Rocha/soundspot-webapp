@@ -39,6 +39,8 @@ const translations = {
             <p><i class="fa-solid fa-life-ring me-2"></i>Later, if you get stuck or lost during the experience, click the <strong>About</strong> button to find the Tutorial and other Help instructions.</p>
         `,
         'Test Audio': "Test Audio",
+        'Playing': "Playing",
+        'Not Playing': "Not Playing",
     },
     pt: {
         'CurrLanguageName': "Português",
@@ -63,6 +65,8 @@ const translations = {
         'FailedToLoad': "Ocorreu um erro ao carregar o jogo. Por favor tente novamente mais tarde.",
         // 'GameIntroText_html': "traduzir",
         'Test Audio': "Testar Áudio",
+        'Playing': "A Jogar",
+        'Not Playing': "Em Espera",
     }
 };
 
