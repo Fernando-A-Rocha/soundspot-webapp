@@ -44,12 +44,19 @@ body {
 /* --- */
 
 #loading {
+    position: fixed; /* Fixed position to cover the entire screen */
+    top: 0;
+    left: 0;
+    width: 100vw; /* Full viewport width */
+    height: 100vh; /* Full viewport height */
+    z-index: 9999; /* High z-index to ensure it's above everything */
+    background-color: var(--background-color);
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    height: 100%;
     text-align: center;
+    gap: var(--margin-medium);
 }
 
 #loading h2 {
@@ -65,7 +72,7 @@ body {
 /* --- */
 
 #app {
-    display: none; /* Hide the app until it's loaded */
+    display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;

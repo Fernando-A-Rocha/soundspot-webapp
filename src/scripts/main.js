@@ -1,5 +1,7 @@
 import translations from './translations.js';
-import { loadSoundWalk } from './soundwalks.js';
+import { prepareSoundWalks, loadSoundWalk, unloadSoundWalk } from './soundwalks.js';
+
+// -------- CONSTANTS --------
 
 const GEOLOCATION_OPTIONS = {
     enableHighAccuracy: true,
@@ -7,18 +9,34 @@ const GEOLOCATION_OPTIONS = {
     maximumAge: 30000
 };
 
-const audioElements = {
-    'test': new Audio('audio/test_guitar.mp3')
-};
+const MAP_ICONS = {
+    'player': L.icon({
+        iconUrl: 'images/mapicons/player.png',
+        iconSize: [32, 64],
+        iconAnchor: [16, 60],
+    }),
+    'point': L.icon({
+        iconUrl: 'images/mapicons/pin.png',
+        iconSize: [32, 32],
+        iconAnchor: [16, 32],
+    }),
+}
 
-const webComponentsSupported = 'customElements' in window;
-
-let controllableLocation = false;
 // FEUP Parque de estacionamento para visitas junto à secretaria
 const DEFAULT_FAKE_LOCATION = [41.177821, -8.598202];
 
+
+// --------VARIABLES --------
+
+let currentLanguage;
+
+let controllableLocation = false;
+
 let loadingDiv = document.getElementById('loading');
-let appDiv = document.getElementById('app');
+
+let audioElements = {
+    'test': new Audio('audio/test_guitar.mp3')
+};
 
 let gameInfo = {
     // Game status
@@ -35,6 +53,10 @@ let gameInfo = {
     locationIsOutdated: false,
     
 };
+
+
+// -------- FUNCTIONS --------
+
 function initGameAssetsAndProgress() {
     gameInfo.markers = [];
     gameInfo.points = [];
@@ -69,7 +91,6 @@ function getPreferredLanguage() {
         return 'en'; // Default to English
     }
 }
-let currentLanguage = getPreferredLanguage();
 
 function transl(key, language) {
     const lang = language || currentLanguage;
@@ -146,13 +167,15 @@ function onMapClick(e) {
 }
 
 function initMap() {
-    gameInfo.map = L.map('map').setView(DEFAULT_FAKE_LOCATION, 22);
+    gameInfo.map = L.map('map').setView(DEFAULT_FAKE_LOCATION, 18);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 26,
+        maxZoom: 22,
         attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
     }).addTo(gameInfo.map);
 
-    gameInfo.playerMarker = L.marker(DEFAULT_FAKE_LOCATION).addTo(gameInfo.map);
+    gameInfo.playerMarker = L.marker(DEFAULT_FAKE_LOCATION, {
+        icon: MAP_ICONS.player
+    }).addTo(gameInfo.map);
     gameInfo.playerCircle = L.circle(DEFAULT_FAKE_LOCATION, {
         opacity: 0.1,
     }).bindPopup(' ').addTo(gameInfo.map);
@@ -244,7 +267,7 @@ function beginGame() {
 
     let soundwalkLoaded;
     try {
-        soundwalkLoaded = loadSoundWalk('test1', gameInfo);
+        soundwalkLoaded = loadSoundWalk('test1');
     } catch (error) {
         console.error(error);
         createModalPopup('danger', transl('Error'), transl('FailedToLoad'));
@@ -260,12 +283,15 @@ function endGame() {
         return;
     }
 
+    unloadSoundWalk();
+
     gameInfo.playing = null;
 
     updateStartStopButton();
 }
 
 function userPositionError(err) {
+    console.error('Geolocation error:', err);
 
     // Mark the location as outdated if loaded and not DEBUG controllable
     if (gameInfo.currentLocation && !controllableLocation) {
@@ -281,7 +307,7 @@ function userPositionError(err) {
         errorImage.alt = 'Error';
         var h2 = document.createElement('h2');
         h2.style.color = '#ff0000';
-        h2.textContent = 'Error';
+        h2.textContent = transl('Error');
         var p = document.createElement('p');
         p.innerHTML = transl('unable-to-get-location');
         loadingDiv.appendChild(errorImage);
@@ -302,11 +328,10 @@ function finishLoading() {
         if (loadingDiv) {
             loadingDiv.innerHTML = '';
             loadingDiv.style.display = 'none';
-        }
-        if (appDiv) {
-            appDiv.style.display = 'flex';
+            return true;
         }
     }
+    return false;
 }
 
 function userPositionSuccess(position) {
@@ -333,7 +358,9 @@ function userPositionSuccess(position) {
 
         updatePlayerMarker();
 
-        finishLoading();
+        if (finishLoading()) {
+            gameInfo.map.panTo([position.coords.latitude, position.coords.longitude]);
+        }
     }
 }
 
@@ -356,6 +383,10 @@ function togControllableLocation() {
     gameInfo.locationIsOutdated = controllableLocation ? false : true;
     updatePlayerMarker();
     gameInfo.map.panTo(fakeLocation);
+
+    // alert(`[Debug] Controllable location is now ${controllableLocation ? 'enabled' : 'disabled'}`);
+
+    finishLoading();
 }
 
 function startWatchingLocation() {
@@ -369,11 +400,12 @@ function startWatchingLocation() {
     }
 }
 
+// INITIAL EVENT
 document.addEventListener('DOMContentLoaded', function() {
+    currentLanguage = getPreferredLanguage();
     applyTranslations(currentLanguage);
-    setInterval(updateInfoBar, 1000);
 
-    if (!webComponentsSupported) {
+    if (!('customElements' in window)) {
         if (loadingDiv) {
             loadingDiv.innerHTML = '';
             var errorImage = document.createElement('img');
@@ -381,7 +413,7 @@ document.addEventListener('DOMContentLoaded', function() {
             errorImage.alt = 'Error';
             var h2 = document.createElement('h2');
             h2.style.color = '#ff0000';
-            h2.textContent = 'Incompatible Web Browser';
+            h2.textContent = transl('Incompatible Web Browser');
             var p = document.createElement('p');
             p.innerHTML = transl('browser-not-supported_html');
             loadingDiv.appendChild(errorImage);
@@ -391,16 +423,15 @@ document.addEventListener('DOMContentLoaded', function() {
         return;
     }
 
-    setTimeout(() => {
-        finishLoading();
-    
-        initMap();
-    
-        startWatchingLocation();
+    initMap();
 
-    // }, 2000);
-    }, 50);
+    setInterval(updateInfoBar, 1000);
 
+    prepareSoundWalks({
+        pointMapIcon: MAP_ICONS.point
+    }, gameInfo);
+
+    startWatchingLocation();
 });
 
 // Change language button
