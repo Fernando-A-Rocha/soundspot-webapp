@@ -6,7 +6,7 @@ import { prepareSoundWalks, loadSoundWalk, unloadSoundWalk,
 
 const GEOLOCATION_OPTIONS = {
     enableHighAccuracy: true,
-    timeout: 30000,
+    timeout: 60000,
     maximumAge: 30000
 };
 
