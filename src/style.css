@@ -115,6 +115,7 @@ h5, h6 {
     display: flex;
     justify-content: center;
     align-items: center;
+    text-align: center;
     width: 100%;
     margin-top: var(--margin-medium);
     gap: var(--margin-medium);

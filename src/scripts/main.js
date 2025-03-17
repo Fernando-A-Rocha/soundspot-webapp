@@ -162,7 +162,7 @@ function getWarningBarString() {
             str += `${getAudioProgressNice()}`;
         } else {
             if (gameInfo.locationIsOutdated) {
-                str += `<span class="text-danger"><strong>${transl('Location outdated')}</strong></span>`;
+                str += `<span class="text-secondary"><strong>${transl('Location outdated')}</strong></span>`;
             } else {
                 if (hasPointsToGo()) {
                     // Check if too far from the next point
@@ -407,7 +407,17 @@ function userPositionSuccess(position) {
             return;
         }
             
-        // console.log('Location changed');
+        
+        let panToNewLocation = false;
+        if (gameInfo.currentLocation) {
+            // Meters
+            const distanceToNewLocation = L.latLng(gameInfo.currentLocation.coords.latitude, gameInfo.currentLocation.coords.longitude)
+                .distanceTo(L.latLng(position.coords.latitude, position.coords.longitude));
+            // If far, pan map to new location
+            if (distanceToNewLocation > 20) {
+                panToNewLocation = true;
+            }
+        }
 
         gameInfo.currentLocation = position;
 
@@ -418,6 +428,8 @@ function userPositionSuccess(position) {
 
             // Click the start button
             document.getElementById('link_startstop').click();
+        } else if (panToNewLocation) {
+            gameInfo.map.panTo([position.coords.latitude, position.coords.longitude]);
         }
     }
 }
