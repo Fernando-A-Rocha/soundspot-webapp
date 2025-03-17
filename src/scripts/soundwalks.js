@@ -331,6 +331,37 @@ function hasPointsToGo() {
     return soundWalkInfo.currentPointIds.length > 0;
 }
 
+function getSoundWalkDuration(swId) {
+    let sw = SOUND_WALKS.find(sw => sw.id === swId);
+    if (!sw) {
+        return 0;
+    }
+    let totalDuration = 0;
+    // Sum audio durations of one of the expected paths
+    let pointId = sw.points[0].id;
+    while (pointId) {
+        let point = sw.points.find(p => p.id === pointId);
+        let audio = swAudios[point.id];
+        totalDuration += audio.duration;
+        if (Array.isArray(point.next)) {
+            pointId = point.next[0];
+        } else {
+            pointId = point.next;
+        }
+    }
+    // Add start and end audio durations
+    if (sw.hasStartAudio) {
+        totalDuration += swAudios[sw.id + '_start'].duration;
+    }
+    if (sw.hasEndAudio) {
+        totalDuration += swAudios[sw.id + '_end'].duration;
+    }
+    totalDuration = Math.ceil(totalDuration / 60);
+    // Round to nearest 5 minutes
+    totalDuration = Math.ceil(totalDuration / 5) * 5;
+    return totalDuration;
+}
+
 function loadSoundWalk(id) {
     if (checkLocationTimer) {
         throw new Error('A sound walk is already loaded');
@@ -376,4 +407,4 @@ function finishedSoundWalk() {
 }
 
 export { prepareSoundWalks, loadSoundWalk, unloadSoundWalk,
-    isSoundWalkAudioPlaying, hasPointsToGo, isFarFromNextPoints, pauseUnpauseSoundWalkAudio, isSoundWalkAudioPaused, getAudioProgressNice };
+    isSoundWalkAudioPlaying, getSoundWalkDuration, hasPointsToGo, isFarFromNextPoints, pauseUnpauseSoundWalkAudio, isSoundWalkAudioPaused, getAudioProgressNice };

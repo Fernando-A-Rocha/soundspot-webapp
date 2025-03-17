@@ -14,14 +14,14 @@ const translations = {
         'Credits': "Credits",
         'Contact Us': "Contact Us",
         'credits-text_html': `
-            <strong>SoundSpot</strong> (this web app) is a work-in-progress prototype developed by <a href=\"https://frocha.net\" target=\"_blank\">Fernando Rocha</a>
+            <strong>SoundSpot</strong> (this <em>web app</em>) is a work-in-progress prototype developed by <a href=\"https://frocha.net\" target=\"_blank\">Fernando Rocha</a>
             (final year student of the <strong>Master in Informatics and Computing Engineering</strong>
-            at the <a href=\"https://www.up.pt/feup/pt/\" target=\"_blank\">Faculty of Engineering of the
+            at the <a href=\"https://www.up.pt/feup/en/\" target=\"_blank\">Faculty of Engineering of the
             University of Porto</a>) in the context of his Master's thesis with the help of the
             <a href=\"https://web.fe.up.pt/~gig/site/\" target=\"_blank\">Graphics, Interaction and Games (GIG) Group</a>.
         `,
-        'How To Play': "How To Play",
-        'tutorial-text_html': "Coming soon...",
+        'Tutorial': "Tutorial",
+        'tutorial-text_html': "<em>Coming soon...</em>",
         'Stop': "Stop",
         'Stop Playing': "Stop Playing",
         'Back': "Back",
@@ -34,9 +34,10 @@ const translations = {
             <h5>Welcome to SoundSpot!</h5>
             <p>This game will take you on a <em>sound walk</em> through the Faculty of Engineering of Porto.
             You will hear a story as you walk around the campus, moving from one spot to another.</p>
+            <p><i class="fa-solid fa-clock me-2"></i>Duration: approx. <strong>{DURATION} minutes</strong>.</p>
             <p><i class="fa-solid fa-headphones me-2"></i>Make sure you can hear audio by pressing the <strong>Test Audio</strong> button.</p>
-            <p>To start this adventure, press the <strong>Start</strong> button.</p>
             <p><i class="fa-solid fa-life-ring me-2"></i>Later, if you get stuck or lost during the experience, click the <strong>About</strong> button to find the Tutorial and other Help instructions.</p>
+            <p><i class="fa-solid fa-circle-play me-2"></i>To start this adventure, press the <strong>Start</strong> button.</p>
         `,
         'Test Audio': "Test Audio",
         'Playing': "Playing",
@@ -50,28 +51,46 @@ const translations = {
         'CurrLanguageName': "PT",
         'Error': "Erro",
         'Close': "Fechar",
-        'Start': "Começar",
+        'Start': "Iniciar",
         'unable-to-get-location': "O navegador web não conseguiu obter a sua localização. Por favor permita a geolocalização e atualize a página.",
         'Incompatible Web Browser': "Navegador Web Incompatível",
         'browser-not-supported_html': "Este navegador web não é suportado. <strong>Por favor utilize uma versão recente do Chrome, Firefox ou Safari.</strong>",
         'Location accuracy: ': "Precisão da sua geolocalização: ",
         'About': "Sobre",
-        'About SoundSpot': "Sobre a SoundSpot",
+        'About SoundSpot': "Sobre o SoundSpot",
         'Credits': "Créditos",
         'Contact Us': "Contacte-nos",
-        // 'credits-text_html': "traduzir",
-        'How To Play': "Como Jogar",
+        'credits-text_html': `
+            <strong>SoundSpot</strong> (esta <em>web app</em>) é um protótipo em desenvolvimento criado por <a href=\"https://frocha.net\" target=\"_blank\">Fernando Rocha</a>
+            (estudante do último ano do <strong>Mestrado em Engenharia Informática e Computação</strong>
+            na <a href=\"https://www.up.pt/feup/pt/\" target=\"_blank\">Faculdade de Engenharia da
+            Universidade do Porto</a>) no contexto da sua dissertação de mestrado com a ajuda do
+            <a href=\"https://web.fe.up.pt/~gig/site/\" target=\"_blank\">Grupo de Gráficos, Interação e Jogos (GIG)</a>.
+        `,
+        'Tutorial': "Tutorial",
         // 'tutorial-text_html': "traduzir",
         'Stop': "Parar",
         'Stop Playing': "Parar de Jogar",
         'Back': "Voltar",
-        // 'stop_playing_confirm_html': "traduzir",
+        
+        'stop_playing_confirm_html': `
+            <h5>Confirmação</h5>
+            <p>Está prestes a cancelar o jogo atual. Tem a certeza de que deseja parar de jogar?</p>
+        `,
         'FailedToLoad': "Ocorreu um erro ao carregar o jogo. Por favor tente novamente mais tarde.",
-        // 'GameIntroText_html': "traduzir",
+        'GameIntroText_html': `
+            <h5>Bem-vindo ao SoundSpot!</h5>
+            <p>Este jogo leva-o numa <em>sound walk</em> pela Faculdade de Engenharia do Porto.
+            Irá ouvir uma história enquanto caminha pelo campus, passando de um ponto para outro.</p>
+            <p><i class="fa-solid fa-clock me-2"></i>Duração: aprox. <strong>{DURATION} minutos</strong>.</p>
+            <p><i class="fa-solid fa-headphones me-2"></i>Certifique-se de que consegue ouvir som carregando no botão <strong>Testar Áudio</strong>.</p>
+            <p><i class="fa-solid fa-life-ring me-2"></i>Mais tarde, se precisar de ajuda durante a experiência, clique no botão <strong>Sobre</strong> para encontrar o Tutorial.</p>
+            <p><i class="fa-solid fa-circle-play me-2"></i>Para começar esta aventura, carregue no botão <strong>Iniciar</strong>.</p>
+        `,
         'Test Audio': "Testar Áudio",
         'Playing': "A Jogar",
         'Not Playing': "Fora de Jogo",
-        'click_start_text': "Carregue em Começar para jogar!",
+        'click_start_text': "Carregue em Iniciar para jogar!",
         'Location outdated': "A sua geolocalização está desatualizada...",
         'Too far from next point': "Está longe do(s) próximo(s) ponto(s)!",
         'Proceed to a point': "Dirija-se a um ponto para prosseguir!",

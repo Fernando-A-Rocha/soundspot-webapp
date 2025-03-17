@@ -1,6 +1,6 @@
 import translations from './translations.js';
 import { prepareSoundWalks, loadSoundWalk, unloadSoundWalk,
-    isSoundWalkAudioPlaying, hasPointsToGo, isFarFromNextPoints, pauseUnpauseSoundWalkAudio, isSoundWalkAudioPaused, getAudioProgressNice } from './soundwalks.js';
+    isSoundWalkAudioPlaying, getSoundWalkDuration, hasPointsToGo, isFarFromNextPoints, pauseUnpauseSoundWalkAudio, isSoundWalkAudioPaused, getAudioProgressNice } from './soundwalks.js';
 
 // -------- CONSTANTS --------
 
@@ -236,7 +236,7 @@ function createModalPopup(type, title, content, buttons) {
     modal.setAttribute('aria-labelledby', 'modalTitle');
     modal.setAttribute('aria-hidden', 'true');
     let modalHTML = `
-        <div class="modal-dialog" role="document">
+        <div class="modal-dialog modal-fullscreen" role="document">
             <div class="modal-content">
                 <div class="modal-header">
                     <h2 class="modal-title text-${type}" id="modalTitle">${title}</h2>
@@ -245,7 +245,7 @@ function createModalPopup(type, title, content, buttons) {
                 <div class="modal-body">
                     ${content}
                 </div>
-                <div class="modal-footer d-flex justify-content-center text-center">
+                <div class="modal-footer d-flex justify-content-between text-center">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" data-key="Back"></button>`;
     if (buttons) {
         buttons.forEach(btn => {
@@ -327,7 +327,7 @@ function endGame(reachedTheEnd) {
 
     gameInfo.playing = null;
 
-    console.log("Game ended", reachedTheEnd ? "reached the end" : "stopped");
+    console.log("Game ended:", reachedTheEnd ? "reached the end" : "manually stopped");
 
     updateStartStopButton();
 }
@@ -487,7 +487,9 @@ document.getElementById('link_startstop').addEventListener('click', function() {
         ]);
     }
     else {
-        createModalPopup('success', transl('Start'), transl('GameIntroText_html'), [
+        let text = transl('GameIntroText_html');
+        text = text.replace('{DURATION}', getSoundWalkDuration('test1'));
+        createModalPopup('success', transl('Start'), text, [
             {
                 type: 'info',
                 key: 'Test Audio',
