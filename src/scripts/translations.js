@@ -30,14 +30,15 @@ const translations = {
             <p>You are about to cancel the current game. Are you sure you want to stop playing?</p>
         `,
         'FailedToLoad': "An error occured while loading the game. Please try again later.",
+        'Welcome to SoundSpot!': "Welcome to SoundSpot!",
         'GameIntroText_html': `
-            <h5>Welcome to SoundSpot!</h5>
             <p>This game will take you on a <em>sound walk</em> through the Faculty of Engineering of Porto.
-            You will hear a story as you walk around the campus, moving from one spot to another.</p>
+            You will hear a story as you walk around the campus, moving from one spot to another.
+            <em>Only available in Portuguese 🇵🇹.</em></p>
             <p><i class="fa-solid fa-clock me-2"></i>Duration: approx. <strong>{DURATION} minutes</strong>.</p>
             <p><i class="fa-solid fa-headphones me-2"></i>Make sure you can hear audio by pressing the <strong>Test Audio</strong> button.</p>
             <p><i class="fa-solid fa-life-ring me-2"></i>Later, if you get stuck or lost during the experience, click the <strong>About</strong> button to find the Tutorial and other Help instructions.</p>
-            <p><i class="fa-solid fa-circle-play me-2"></i>To start this adventure, press the <strong>Start</strong> button.</p>
+            <p>To start this adventure, press the <strong>Start</strong> button.</p>
         `,
         'Test Audio': "Test Audio",
         'Playing': "Playing",
@@ -78,14 +79,15 @@ const translations = {
             <p>Está prestes a cancelar o jogo atual. Tem a certeza de que deseja parar de jogar?</p>
         `,
         'FailedToLoad': "Ocorreu um erro ao carregar o jogo. Por favor tente novamente mais tarde.",
+        'Welcome to SoundSpot!': "Bem-vindo ao SoundSpot!",
         'GameIntroText_html': `
-            <h5>Bem-vindo ao SoundSpot!</h5>
             <p>Este jogo leva-o numa <em>sound walk</em> pela Faculdade de Engenharia do Porto.
-            Irá ouvir uma história enquanto caminha pelo campus, passando de um ponto para outro.</p>
+            Irá ouvir uma história enquanto caminha pelo campus, passando de um ponto para outro.
+            <em>Disponível apenas em português 🇵🇹.</em></p>
             <p><i class="fa-solid fa-clock me-2"></i>Duração: aprox. <strong>{DURATION} minutos</strong>.</p>
             <p><i class="fa-solid fa-headphones me-2"></i>Certifique-se de que consegue ouvir som carregando no botão <strong>Testar Áudio</strong>.</p>
             <p><i class="fa-solid fa-life-ring me-2"></i>Mais tarde, se precisar de ajuda durante a experiência, clique no botão <strong>Sobre</strong> para encontrar o Tutorial.</p>
-            <p><i class="fa-solid fa-circle-play me-2"></i>Para começar esta aventura, carregue no botão <strong>Iniciar</strong>.</p>
+            <p>Para começar esta aventura, carregue no botão <strong>Iniciar</strong>.</p>
         `,
         'Test Audio': "Testar Áudio",
         'Playing': "A Jogar",

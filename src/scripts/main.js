@@ -515,7 +515,7 @@ document.getElementById('link_startstop').addEventListener('click', function() {
     else {
         let text = transl('GameIntroText_html');
         text = text.replace('{DURATION}', getSoundWalkDuration('test1'));
-        createModalPopup('success', transl('Start'), text, [
+        createModalPopup('success', transl('Welcome to SoundSpot!'), text, [
             {
                 type: 'info',
                 key: 'Test Audio',
