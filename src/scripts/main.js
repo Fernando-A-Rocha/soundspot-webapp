@@ -215,6 +215,7 @@ function initMap() {
         maxZoom: 19,
         attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
     }).addTo(gameInfo.map);
+    gameInfo.map.attributionControl.setPrefix(''); // Remove 'Leaflet' from attribution
 
     gameInfo.playerMarker = L.marker(DEFAULT_FAKE_LOCATION, {
         icon: MAP_ICONS.player
@@ -440,6 +441,8 @@ function togControllableLocation() {
 
     let textSpan = document.getElementById('controllableLocation_text');
     textSpan.textContent = controllableLocation ? 'ON' : 'OFF';
+    textSpan.classList.remove(controllableLocation ? 'text-secondary' : 'text-success');
+    textSpan.classList.add(controllableLocation ? 'text-success' : 'text-secondary');
 
     let fakeLocation = DEFAULT_FAKE_LOCATION;
     gameInfo.currentLocation = {

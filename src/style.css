@@ -39,7 +39,12 @@ h5, h6 {
     display: inline-block;
     padding-bottom: 2px;
     margin-bottom: var(--margin-medium);
-  }
+}
+
+ul {
+    padding-left: var(--margin-medium);
+    margin-left: 0;
+}
 
 /* This takes up the whole screen */
 #main {

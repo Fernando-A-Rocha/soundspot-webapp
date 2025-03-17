@@ -54,6 +54,7 @@ const translations = {
             <p>For more information about this project, please visit the <strong>About</strong> section.</p>
             <p>Feel free to contact us if you have any questions or feedback. Have a great day!</p>
         `,
+        'Control Location': "Control Location",
     },
     pt: {
         'CurrLanguageName': "PT",
@@ -110,6 +111,7 @@ const translations = {
             <p>Para mais informações sobre este projeto, por favor visite a secção <strong>Sobre</strong>.</p>
             <p>Se tiver alguma questão ou feedback, não hesite em contactar-nos. Tenha um ótimo dia!</p>
         `,
+        'Control Location': "Controlar Localização",
     }
 };
 
