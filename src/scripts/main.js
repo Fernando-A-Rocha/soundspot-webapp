@@ -1,10 +1,10 @@
 import translations from './translations.js';
 import { prepareSoundWalks, loadSoundWalk, unloadSoundWalk,
-    isSoundWalkAudioPlaying, isFarFromNextPoints, pauseUnpauseSoundWalkAudio, isSoundWalkAudioPaused, getAudioProgressNice } from './soundwalks.js';
+    isSoundWalkAudioPlaying, hasPointsToGo, isFarFromNextPoints, pauseUnpauseSoundWalkAudio, isSoundWalkAudioPaused, getAudioProgressNice } from './soundwalks.js';
 
 // -------- CONSTANTS --------
 
-const VERSION = '0.1.0';
+const VERSION = 'v0.1.0';
 
 const GEOLOCATION_OPTIONS = {
     enableHighAccuracy: true,
@@ -164,11 +164,13 @@ function getWarningBarString() {
             if (gameInfo.locationIsOutdated) {
                 str += `<span class="text-danger"><strong>${transl('Location outdated')}</strong></span>`;
             } else {
-                // Check if too far from the next point
-                if (isFarFromNextPoints()) {
-                    str += `<span class="text-danger"><strong>${transl('Too far from next point')}</strong></span>`;
-                } else {
-                    str += `<span class="text-success"><strong>${transl('Proceed to a point')}</strong></span>`;
+                if (hasPointsToGo()) {
+                    // Check if too far from the next point
+                    if (isFarFromNextPoints()) {
+                        str += `<span class="text-danger"><strong>${transl('Too far from next point')}</strong></span>`;
+                    } else {
+                        str += `<span class="text-success"><strong>${transl('Proceed to a point')}</strong></span>`;
+                    }
                 }
             }
         }
