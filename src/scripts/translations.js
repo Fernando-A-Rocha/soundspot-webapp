@@ -70,7 +70,7 @@ const translations = {
         // 'GameIntroText_html': "traduzir",
         'Test Audio': "Testar Áudio",
         'Playing': "A Jogar",
-        'Not Playing': "Em Espera",
+        'Not Playing': "Fora de Jogo",
         'click_start_text': "Carregue em Começar para jogar!",
         'Location outdated': "A sua geolocalização está desatualizada...",
         'Too far from next point': "Está longe do(s) próximo(s) ponto(s)!",

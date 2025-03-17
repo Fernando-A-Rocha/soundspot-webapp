@@ -4,6 +4,8 @@ import { prepareSoundWalks, loadSoundWalk, unloadSoundWalk,
 
 // -------- CONSTANTS --------
 
+const VERSION = '0.1.0';
+
 const GEOLOCATION_OPTIONS = {
     enableHighAccuracy: true,
     timeout: 60000,
@@ -139,6 +141,7 @@ function getInfoBarString() {
     else {
         str += `<span class="text-success"><strong>${transl('Playing')}</strong>: ${gameInfo.playing.name}</span>`;
     }
+    str += `<span>${VERSION}</span>`;
     let currDateStr = new Date().toLocaleString();
     str += `<span class="text-muted"><strong>${currDateStr}</strong></span>`;
     return str;
