@@ -154,10 +154,10 @@ function getWarningBarString() {
         if (isSoundWalkAudioPlaying()) {
             if (isSoundWalkAudioPaused()) {
                 // Play button to unpause audio
-                str += `<button class="btn btn-info" onclick="pauseUnpauseSoundWalkAudio()"><i class="fa-solid fa-play"></i></button>`;
+                str += `<button class="btn btn-primary" onclick="pauseUnpauseSoundWalkAudio()"><i class="fa-solid fa-play"></i></button>`;
             } else {
                 // Pause button
-                str += `<button class="btn btn-warning" onclick="pauseUnpauseSoundWalkAudio()"><i class="fa-solid fa-pause"></i></button>`;
+                str += `<button class="btn btn-primary" onclick="pauseUnpauseSoundWalkAudio()"><i class="fa-solid fa-pause"></i></button>`;
             }
             str += `${getAudioProgressNice()}`;
         } else {
