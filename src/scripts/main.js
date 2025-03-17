@@ -12,8 +12,6 @@ const GEOLOCATION_OPTIONS = {
     maximumAge: 30000
 };
 
-const DEFAULT_ZOOM = 18;
-
 const MAP_ICONS = {
     'player': L.icon({
         iconUrl: 'images/mapicons/player.png',
@@ -207,9 +205,9 @@ function onMapClick(e) {
 }
 
 function initMap() {
-    gameInfo.map = L.map('map').setView(DEFAULT_FAKE_LOCATION, DEFAULT_ZOOM);
+    gameInfo.map = L.map('map').setView(DEFAULT_FAKE_LOCATION, 18);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 22,
+        maxZoom: 20,
         attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
     }).addTo(gameInfo.map);
 
@@ -512,9 +510,10 @@ document.getElementById('link_startstop').addEventListener('click', function() {
 document.getElementById('button_togControlLoc').addEventListener('click', togControllableLocation);
 
 // Click goto_player button
-document.getElementById('goto_player').addEventListener('click', function() {
+document.getElementById('goto_player').addEventListener('click', function(evt) {
     if (gameInfo.currentLocation) {
         gameInfo.map.panTo([gameInfo.currentLocation.coords.latitude, gameInfo.currentLocation.coords.longitude]);
+        evt.stopImmediatePropagation();
     }
 });
 
