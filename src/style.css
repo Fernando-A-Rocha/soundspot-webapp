@@ -103,6 +103,7 @@ h5, h6 {
 
 #goto_player {
     /* Fixed position top-right of map */
+    font-size: var(--font-size-medium);
     position: absolute;
     top: var(--margin-medium);
     right: var(--margin-medium);

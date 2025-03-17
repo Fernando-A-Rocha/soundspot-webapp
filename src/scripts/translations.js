@@ -44,7 +44,7 @@ const translations = {
         'Not Playing': "Not Playing",
         'click_start_text': "Press Start to begin playing!",
         'Location outdated': "Your geolocation is outdated...",
-        'Too far from next point': "You are far from the next point(s)!",
+        'Too far from next point': "You are {DISTANCE} away from the next point(s)!",
         'Proceed to a point': "Go to a point to proceed!",
     },
     pt: {
@@ -92,7 +92,7 @@ const translations = {
         'Not Playing': "Fora de Jogo",
         'click_start_text': "Carregue em Iniciar para jogar!",
         'Location outdated': "A sua geolocalização está desatualizada...",
-        'Too far from next point': "Está longe do(s) próximo(s) ponto(s)!",
+        'Too far from next point': "Está a {DISTANCE} do(s) próximo(s) ponto(s)!",
         'Proceed to a point': "Dirija-se a um ponto para prosseguir!",
     }
 };

@@ -4,13 +4,15 @@ import { prepareSoundWalks, loadSoundWalk, unloadSoundWalk,
 
 // -------- CONSTANTS --------
 
-const VERSION = 'v0.1.0';
+const VERSION = 'v0.1.1';
 
 const GEOLOCATION_OPTIONS = {
     enableHighAccuracy: true,
     timeout: 60000,
     maximumAge: 30000
 };
+
+const ACCURACY_TOO_HIGH = 200; // meters
 
 const MAP_ICONS = {
     'player': L.icon({
@@ -164,8 +166,11 @@ function getWarningBarString() {
             } else {
                 if (hasPointsToGo()) {
                     // Check if too far from the next point
-                    if (isFarFromNextPoints()) {
-                        str += `<span class="text-danger"><strong>${transl('Too far from next point')}</strong></span>`;
+                    let isFar = isFarFromNextPoints();
+                    if (isFar) {
+                        let distanceText = transl('Too far from next point');
+                        distanceText = distanceText.replace('{DISTANCE}', isFar[1]);
+                        str += `<span class="text-danger"><strong>${distanceText}</strong></span>`;
                     } else {
                         str += `<span class="text-success"><strong>${transl('Proceed to a point')}</strong></span>`;
                     }
@@ -207,7 +212,7 @@ function onMapClick(e) {
 function initMap() {
     gameInfo.map = L.map('map').setView(DEFAULT_FAKE_LOCATION, 18);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 20,
+        maxZoom: 19,
         attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
     }).addTo(gameInfo.map);
 
@@ -378,6 +383,24 @@ function userPositionSuccess(position) {
     // Ignore if controllable location is enabled
     if (!controllableLocation) {
 
+        if (!gameInfo.currentLocation && position.coords.accuracy >= ACCURACY_TOO_HIGH) {
+            if (loadingDiv) {
+                loadingDiv.innerHTML = '';
+                var errorImage = document.createElement('img');
+                errorImage.src = 'images/error-x.png';
+                errorImage.alt = 'Error';
+                var h2 = document.createElement('h2');
+                h2.style.color = '#ff0000';
+                h2.textContent = transl('Error');
+                var p = document.createElement('p');
+                p.innerHTML = transl('unable-to-get-location');
+                loadingDiv.appendChild(errorImage);
+                loadingDiv.appendChild(h2);
+                loadingDiv.appendChild(p);
+            }
+            return;
+        }
+
         // if (gameInfo.lastLocationReceivedAt) {
         //     let diff = new Date() - gameInfo.lastLocationReceivedAt;
         //     console.log('Time since last location received:', diff);
@@ -427,10 +450,15 @@ function togControllableLocation() {
     gameInfo.locationIsOutdated = controllableLocation ? false : true;
     updatePlayerMarker();
     gameInfo.map.panTo(fakeLocation);
-
-    // alert(`[Test] Controllable location is now ${controllableLocation ? 'enabled' : 'disabled'}`);
+    obtainLocation();
 
     finishLoading();
+}
+
+function obtainLocation() {
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(userPositionSuccess, userPositionError, GEOLOCATION_OPTIONS);
+    }
 }
 
 function startWatchingLocation() {

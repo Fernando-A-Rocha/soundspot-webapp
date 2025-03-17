@@ -127,6 +127,8 @@ function prepareSoundWalks(settings, gameInfo) {
     for (let audio of Object.values(swAudios)) {
         audio.addEventListener('pause', handleSoundPaused);
         audio.addEventListener('play', handleSoundResumed);
+
+        audio.controls = false;
     }
 }
 
@@ -312,19 +314,24 @@ function checkPlayerPosition() {
 }
 
 function isFarFromNextPoints() {
-    if (!soundWalkInfo) return false;
+    if (!soundWalkInfo) return;
     let playerPosition = gameInfoRef.currentLocation.coords;
     let playerCoords = [playerPosition.latitude, playerPosition.longitude];
 
     for (let pointId of soundWalkInfo.currentPointIds) {
         const point = soundWalkInfo.sw.points.find(p => p.id === pointId);
         const distance = L.latLng(point.coords).distanceTo(playerCoords);
+
+        let formattedDistance = distance.toFixed(0);
+        if (distance > 1000) {
+            formattedDistance = (distance / 1000).toFixed(1) + ' km';
+        } else {
+            formattedDistance += ' m';
+        }
         
         if (distance > DISTANCE_TOO_FAR_WARNING)
-            return true;
+            return [true, formattedDistance];
     }
-
-    return false;
 }
 
 function hasPointsToGo() {
