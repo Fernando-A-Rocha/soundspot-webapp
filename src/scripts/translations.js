@@ -32,7 +32,7 @@ const translations = {
         'FailedToLoad': "An error occured while loading the game. Please try again later.",
         'Welcome to SoundSpot!': "Welcome to SoundSpot!",
         'GameIntroText_html': `
-            <p>This game will take you on a <em>sound walk</em> through the Faculty of Engineering of Porto.
+            <p>This game will take you on a <em>sound walk</em> through the Faculty of Engineering.
             You will hear a story as you walk around the campus, moving from one spot to another.
             <em>Only available in Portuguese 🇵🇹.</em></p>
             <p><i class="fa-solid fa-clock me-2"></i>Duration: approx. <strong>{DURATION} minutes</strong>.</p>
@@ -81,7 +81,7 @@ const translations = {
         'FailedToLoad': "Ocorreu um erro ao carregar o jogo. Por favor tente novamente mais tarde.",
         'Welcome to SoundSpot!': "Bem-vindo ao SoundSpot!",
         'GameIntroText_html': `
-            <p>Este jogo leva-o numa <em>sound walk</em> pela Faculdade de Engenharia do Porto.
+            <p>Este jogo leva-o numa <em>sound walk</em> pela Faculdade de Engenharia.
             Irá ouvir uma história enquanto caminha pelo campus, passando de um ponto para outro.
             <em>Disponível apenas em português 🇵🇹.</em></p>
             <p><i class="fa-solid fa-clock me-2"></i>Duração: aprox. <strong>{DURATION} minutos</strong>.</p>
