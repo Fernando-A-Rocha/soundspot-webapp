@@ -80,11 +80,13 @@ function updateSound(audio, action, isUserAction = false) {
 
 // Ignore if audio ended (pause event is triggered right before ended event)
 function handleSoundPaused(evt) {
+    if (!soundWalkInfo) return;
     if (evt.target === soundWalkInfo.currentAudio && !evt.target.ended && !audioSystemInteraction) {
         soundWalkInfo.manuallyPaused = true;
     }
 }
 function handleSoundResumed(evt) {
+    if (!soundWalkInfo) return;
     if (evt.target === soundWalkInfo.currentAudio && soundWalkInfo.manuallyPaused && !audioSystemInteraction) {
         soundWalkInfo.manuallyPaused = false;
         // Reset audio end time

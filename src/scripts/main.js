@@ -4,7 +4,7 @@ import { prepareSoundWalks, loadSoundWalk, unloadSoundWalk,
 
 // -------- CONSTANTS --------
 
-const VERSION = 'v0.1.1';
+const VERSION = 'SoundSpot v0.1.2';
 
 const GEOLOCATION_OPTIONS = {
     enableHighAccuracy: true,
@@ -136,14 +136,14 @@ function applyTranslations(language, onlyThisElement) {
 function getInfoBarString() {
     let str = "";
     if (!gameInfo.playing) {
-        str += `<span class="text-danger"><strong>${transl('Not Playing')}</strong></span>`;
+        str += `<span class="text-muted">${transl('Not Playing')}</span>`;
     }
     else {
-        str += `<span class="text-success"><strong>${transl('Playing')}</strong>: ${gameInfo.playing.name}</span>`;
+        str += `<span class="text-muted"><strong>${gameInfo.playing.name}</strong></span>`;
     }
     str += `<span>${VERSION}</span>`;
     let currDateStr = new Date().toLocaleString();
-    str += `<span class="text-muted"><strong>${currDateStr}</strong></span>`;
+    str += `<span class="text-muted">${currDateStr}</span>`;
     return str;
 }
 function getWarningBarString() {
@@ -330,6 +330,9 @@ function endGame(reachedTheEnd) {
 
     gameInfo.playing = null;
 
+    // Create ended info game modal
+    createModalPopup('success', transl('GameOver'), transl('GameOver_html'));
+
     console.log("Game ended:", reachedTheEnd ? "reached the end" : "manually stopped");
 
     updateStartStopButton();
@@ -384,21 +387,9 @@ function userPositionSuccess(position) {
     if (!controllableLocation) {
 
         if (!gameInfo.currentLocation && position.coords.accuracy >= ACCURACY_TOO_HIGH) {
-            if (loadingDiv) {
-                loadingDiv.innerHTML = '';
-                var errorImage = document.createElement('img');
-                errorImage.src = 'images/error-x.png';
-                errorImage.alt = 'Error';
-                var h2 = document.createElement('h2');
-                h2.style.color = '#ff0000';
-                h2.textContent = transl('Error');
-                var p = document.createElement('p');
-                p.innerHTML = transl('unable-to-get-location');
-                loadingDiv.appendChild(errorImage);
-                loadingDiv.appendChild(h2);
-                loadingDiv.appendChild(p);
-            }
-            return;
+            let warnText = transl('location-not-accurate');
+            warnText = warnText.replace('{ACCURACY}', position.coords.accuracy.toFixed(2));
+            alert(warnText);
         }
 
         // if (gameInfo.lastLocationReceivedAt) {
