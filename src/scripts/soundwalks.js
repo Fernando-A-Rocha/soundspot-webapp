@@ -136,7 +136,7 @@ function prepareSoundWalks(settings, gameInfo) {
 
 function clearSoundWalkMarkers() {
     for (let marker of Object.values(soundWalkInfo.markers)) {
-        marker.remove();
+        gameInfoRef.featureGroup.removeLayer(marker);
     }
     soundWalkInfo.markers = [];
 }
@@ -163,6 +163,7 @@ function getTextOfCurrentAudio() {
             text = soundWalkInfo.sw.startAudio.text;
         } else if (extra === '_end') {
             text = soundWalkInfo.sw.endAudio.text;
+            pointNiceName = extra;
         }
     } else {
         let point = soundWalkInfo.sw.points.find(p => p.id === pointId);

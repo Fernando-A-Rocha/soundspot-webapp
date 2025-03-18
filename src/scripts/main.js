@@ -6,7 +6,7 @@ import { prepareSoundWalks, loadSoundWalk, unloadSoundWalk,
 
 // -------- CONSTANTS --------
 
-const VERSION = 'SoundSpot v0.1.5';
+const VERSION = 'SoundSpot v0.1.6';
 
 const GEOLOCATION_OPTIONS = {
     enableHighAccuracy: true,
