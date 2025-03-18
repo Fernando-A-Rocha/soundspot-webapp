@@ -1,12 +1,12 @@
 import translations from './translations.js';
 import { prepareSoundWalks, loadSoundWalk, unloadSoundWalk,
     isSoundWalkAudioPlaying, isReadyToStart, getSoundWalkDuration,
-    hasPointsToGo, isFarFromNextPoints, pauseUnpauseSoundWalkAudio,
+    hasPointsToGo, isFarFromNextPoints,pauseUnpauseSoundWalkAudio,
     isSoundWalkAudioPaused, getAudioProgressNice } from './soundwalks.js';
 
 // -------- CONSTANTS --------
 
-const VERSION = 'SoundSpot v0.1.3';
+const VERSION = 'SoundSpot v0.1.4';
 
 const GEOLOCATION_OPTIONS = {
     enableHighAccuracy: true,
@@ -63,13 +63,6 @@ let gameInfo = {
 
 
 // -------- FUNCTIONS --------
-
-function initGameAssetsAndProgress() {
-    gameInfo.markers = [];
-    gameInfo.points = [];
-
-    gameInfo.currPoint = 0;
-}
 
 function updatePlayerMarker() {
     if (!(gameInfo.currentLocation && gameInfo.map)) {
@@ -219,12 +212,18 @@ function initMap() {
     }).addTo(gameInfo.map);
     gameInfo.map.attributionControl.setPrefix(''); // Remove 'Leaflet' from attribution
 
+    gameInfo.featureGroup = L.featureGroup();
+
     gameInfo.playerMarker = L.marker(DEFAULT_FAKE_LOCATION, {
         icon: MAP_ICONS.player
-    }).addTo(gameInfo.map);
+    }).addTo(gameInfo.featureGroup);
     gameInfo.playerCircle = L.circle(DEFAULT_FAKE_LOCATION, {
         opacity: 0.1,
-    }).bindPopup(' ').addTo(gameInfo.map);
+    }).bindPopup(' ').addTo(gameInfo.featureGroup);
+
+    // Fit the markers in the map view
+    // so the user sees even if far away
+    gameInfo.featureGroup.addTo(gameInfo.map);
 
     // Ensure the map recalculates its size
     gameInfo.map.invalidateSize();
@@ -351,7 +350,6 @@ function beginGame() {
         return;
     }
 
-    initGameAssetsAndProgress();
     stopTestAudio();
 
     let soundwalkLoaded;
@@ -363,6 +361,9 @@ function beginGame() {
         return;
     }
     gameInfo.playing = soundwalkLoaded;
+
+    gameInfo.map.fitBounds(gameInfo.featureGroup.getBounds());
+
     console.log('Game started');
 
     updateStartStopButton();
@@ -424,7 +425,7 @@ function finishLoading() {
     return false;
 }
 
-function onClickStartButton(showCloseButton = true) {
+function onClickStartButton(hideCloseButton = true) {
     if (gameInfo.playing) return;
 
     if (!isReadyToStart()) {
@@ -449,7 +450,7 @@ function onClickStartButton(showCloseButton = true) {
             shouldClose: true,
             onclick_func: beginGame
         },
-    ], showCloseButton && false || true);
+    ], hideCloseButton);
 }
 
 function userPositionSuccess(position) {
@@ -502,7 +503,7 @@ function userPositionSuccess(position) {
                     shouldClose: true,
                     onclick_func: function() {
                         if (isReadyToStart()) {
-                            onClickStartButton(false);
+                            onClickStartButton(true);
                         }
                     },
 
@@ -601,7 +602,7 @@ document.getElementById('link_startstop').addEventListener('click', function() {
         ]);
     }
     else {
-        onClickStartButton();
+        onClickStartButton(false);
     }
 });
 

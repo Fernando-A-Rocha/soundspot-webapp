@@ -40,13 +40,13 @@ const translations = {
             <p><strong>Enjoy!</strong></p>
         `,
         'GameIntroText_html': `
-            <p>This game will take you on a <em>sound walk</em> through the Faculty of Engineering.
+            <p>You will experience a <em>sound walk</em> through the Faculty of Engineering.
             You will hear a story as you walk around the campus, moving from one spot to another.
             <em>Audio in Portuguese 🇵🇹.</em></p>
             <p><i class="fa-solid fa-clock me-2"></i>Duration: approx. <strong>{DURATION} minutes</strong>.</p>
             <p><i class="fa-solid fa-headphones me-2"></i>Make sure you can hear audio by pressing the <strong>Test Audio</strong> button.</p>
-            <p><i class="fa-solid fa-life-ring me-2"></i>Later, if you get stuck or lost during the experience, click the <strong>About</strong> button to find the Tutorial and other Help instructions.</p>
             <p>To start this adventure, press the <strong>Start</strong> button.</p>
+            <p><i class="fa-solid fa-life-ring me-2"></i>Later, if you get stuck or lost during the experience, click the <strong>About</strong> button to find the Tutorial and other Help instructions.</p>
         `,
         'Test Audio': "Test Audio",
         'Not Playing': "Not Playing",
@@ -107,13 +107,13 @@ const translations = {
             <p><strong>Divirta-se!</strong></p>
         `,
         'GameIntroText_html': `
-            <p>Este jogo leva-o numa <em>sound walk</em> pela Faculdade de Engenharia.
+            <p>Vai experienciar uma <em>sound walk</em> pela Faculdade de Engenharia.
             Irá ouvir uma história enquanto caminha pelo campus, passando de um ponto para outro.
-            <em>Áudio português 🇵🇹.</em></p>
+            <em>Áudio em português 🇵🇹.</em></p>
             <p><i class="fa-solid fa-clock me-2"></i>Duração: aprox. <strong>{DURATION} minutos</strong>.</p>
             <p><i class="fa-solid fa-headphones me-2"></i>Certifique-se de que consegue ouvir som carregando no botão <strong>Testar Áudio</strong>.</p>
-            <p><i class="fa-solid fa-life-ring me-2"></i>Mais tarde, se precisar de ajuda durante a experiência, clique no botão <strong>Sobre</strong> para encontrar o Tutorial.</p>
             <p>Para começar esta aventura, carregue no botão <strong>Iniciar</strong>.</p>
+            <p><i class="fa-solid fa-life-ring me-2"></i>Mais tarde, se precisar de ajuda durante a experiência, clique no botão <strong>Sobre</strong> para encontrar o Tutorial.</p>
         `,
         'Test Audio': "Testar Áudio",
         'Not Playing': "Fora de Jogo",

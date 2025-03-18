@@ -231,14 +231,14 @@ function createSoundWalkPoints() {
     for (let point of currentPoints) {
         let marker = L.marker(point.coords, {
             icon: swSettings.pointMapIcon
-        }).addTo(gameInfoRef.map);
+        }).addTo(gameInfoRef.featureGroup);
         marker.bindPopup(point.name);
 
         let circle = L.circle(point.coords, {
             opacity: 0.1,
             radius: DISTANCE_WITHIN_POINT,
             color: 'red',
-        }).addTo(gameInfoRef.map);
+        }).addTo(gameInfoRef.featureGroup);
         
         soundWalkInfo.markers.push(marker);
         soundWalkInfo.markers.push(circle);
@@ -427,5 +427,5 @@ function finishedSoundWalk() {
 
 export { prepareSoundWalks, loadSoundWalk, unloadSoundWalk,
     isSoundWalkAudioPlaying, isReadyToStart, getSoundWalkDuration,
-    hasPointsToGo, isFarFromNextPoints, pauseUnpauseSoundWalkAudio,
-    isSoundWalkAudioPaused, getAudioProgressNice };
+    hasPointsToGo, isFarFromNextPoints,
+    pauseUnpauseSoundWalkAudio, isSoundWalkAudioPaused, getAudioProgressNice };
