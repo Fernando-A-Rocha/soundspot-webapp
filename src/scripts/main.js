@@ -1,12 +1,12 @@
 import translations from './translations.js';
 import { prepareSoundWalks, loadSoundWalk, unloadSoundWalk,
-    isSoundWalkAudioPlaying, isReadyToStart, getSoundWalkDuration,
+    getSoundWalkAudioPlaying, isReadyToStart, getSoundWalkDuration,
     hasPointsToGo, isFarFromNextPoints,pauseUnpauseSoundWalkAudio,
-    isSoundWalkAudioPaused, getAudioProgressNice, getTextOfCurrentAudio } from './soundwalks.js';
+    isSoundWalkAudioManuallyPaused, getAudioProgressNice, getTextOfCurrentAudio } from './soundwalks.js';
 
 // -------- CONSTANTS --------
 
-const VERSION = 'SoundSpot v0.1.7';
+const VERSION = 'SoundSpot v0.1.9';
 
 const GEOLOCATION_OPTIONS = {
     enableHighAccuracy: true,
@@ -128,63 +128,69 @@ function applyTranslations(language, onlyThisElement) {
     updatePlayerMarker();
 }
 
-function getInfoBarString() {
-    let str = "";
+function updateInfoBar() {
+    let warningBar = document.getElementById('warning_bar');
+    let additionalBar = document.getElementById('additional_bar');
+    let wrnStr = "";
     if (!gameInfo.playing) {
-        str += `<span class="text-muted">${transl('Not Playing')}</span>`;
-    }
-    else {
-        str += `<span class="text-muted"><strong>${gameInfo.playing.name}</strong></span>`;
-    }
-    str += `<span>${VERSION}</span>`;
-    let currDateStr = new Date().toLocaleString();
-    str += `<span class="text-muted">${currDateStr}</span>`;
-    return str;
-}
-function getWarningBarString() {
-    let str = "";
-    if (!gameInfo.playing) {
-        str += `<span class="text-success"><strong>${transl('click_start_text')}</strong></span>`;
+        wrnStr += `<span class="text-success"><strong>${transl('click_start_text')}</strong></span>`;
+        if (additionalBar.style.display !== 'none')
+            additionalBar.style.display = 'none';
     } else {
-        if (isSoundWalkAudioPlaying()) {
-            if (isSoundWalkAudioPaused()) {
+        let audioPlaying = getSoundWalkAudioPlaying(true);
+        let hasAudioEnded = audioPlaying && audioPlaying.ended;
+        if (audioPlaying) {
+            if (isSoundWalkAudioManuallyPaused() || hasAudioEnded) {
                 // Play button to unpause audio
-                str += `<button class="btn btn-primary" onclick="pauseUnpauseSoundWalkAudio()"><i class="fa-solid fa-play"></i></button>`;
+                if (hasAudioEnded)
+                    wrnStr += `<button class="btn btn-primary" onclick="pauseUnpauseSoundWalkAudio()"><i class="fa-solid fa-rotate-left"></i></button>`;
+                else
+                    wrnStr += `<button class="btn btn-primary" onclick="pauseUnpauseSoundWalkAudio()"><i class="fa-solid fa-play"></i></button>`;
             } else {
                 // Pause button
-                str += `<button class="btn btn-primary" onclick="pauseUnpauseSoundWalkAudio()"><i class="fa-solid fa-pause"></i></button>`;
+                wrnStr += `<button class="btn btn-primary" onclick="pauseUnpauseSoundWalkAudio()"><i class="fa-solid fa-pause"></i></button>`;
             }
-            str += `${getAudioProgressNice()}`;
+            wrnStr += `${getAudioProgressNice()}`;
             if (getTextOfCurrentAudio()) {
                 // Open text modal button
-                str += `<button class="btn btn-secondary" onclick="showAudioTextModal()"><i class="fa-solid fa-book-open"></i></button>`;
-            }
-        } else {
-            if (gameInfo.locationIsOutdated) {
-                str += `<span class="text-secondary"><strong>${transl('Location outdated')}</strong></span>`;
-            } else {
-                if (hasPointsToGo()) {
-                    // Check if too far from the next point
-                    let isFar = isFarFromNextPoints();
-                    if (isFar) {
-                        let distanceText = transl('Too far from next point');
-                        distanceText = distanceText.replace('{DISTANCE}', isFar[1]);
-                        str += `<span class="text-danger"><strong>${distanceText}</strong></span>`;
-                    } else {
-                        str += `<span class="text-success"><strong>${transl('Proceed to a point')}</strong></span>`;
-                    }
-                }
+                wrnStr += `<button class="btn btn-secondary" onclick="showAudioTextModal()"><i class="fa-solid fa-book-open"></i></button>`;
             }
         }
+        let additionalStr = "";
+        if (gameInfo.locationIsOutdated) {
+            additionalStr += `<span class="text-secondary"><strong>${transl('Location outdated')}</strong></span>`;
+        } else if (hasPointsToGo()) {
+            // Check if too far from the next point
+            let isFar = isFarFromNextPoints();
+            if (isFar) {
+                let distanceText = transl('Too far from next point');
+                distanceText = distanceText.replace('{DISTANCE}', isFar[1]);
+                additionalStr += `<span class="text-danger"><strong>${distanceText}</strong></span>`;
+            } else if (!audioPlaying || hasAudioEnded) {
+                additionalStr += `<span class="text-success"><strong>${transl('Proceed to a point')}</strong></span>`;
+            }
+        }
+        if (additionalBar.innerHTML !== additionalStr) {
+            additionalBar.innerHTML = additionalStr;
+            additionalBar.style.display = 'flex';
+        }
     }
-    return str;
-}
-function updateInfoBar() {
-    let infoBar = document.getElementById('info_bar');
-    infoBar.innerHTML = getInfoBarString();
+    if (warningBar.innerHTML !== wrnStr)
+        warningBar.innerHTML = wrnStr;
 
-    let warningBar = document.getElementById('warning_bar');
-    warningBar.innerHTML = getWarningBarString();
+    let infoBar = document.getElementById('info_bar');
+    let infoStr = "";
+    if (!gameInfo.playing) {
+        infoStr += `<span class="text-muted">${transl('Not Playing')}</span>`;
+    }
+    else {
+        infoStr += `<span class="text-muted"><strong>${gameInfo.playing.name}</strong></span>`;
+    }
+    infoStr += `<span>${VERSION}</span>`;
+    let currDateStr = new Date().toLocaleString();
+    infoStr += `<span class="text-muted">${currDateStr}</span>`;
+    if (infoBar.innerHTML !== infoStr)
+        infoBar.innerHTML = infoStr;
 }
 
 // Toggle language on button click
@@ -351,7 +357,7 @@ function showAudioTextModal() {
     if (audioTextModal) {
         audioTextModal.remove();
     }
-    if (!isSoundWalkAudioPlaying()) return;
+    if (!getSoundWalkAudioPlaying(true)) return;
 
     let textInfo = getTextOfCurrentAudio();
     if (!textInfo) return;

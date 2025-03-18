@@ -124,23 +124,23 @@ ul {
     cursor: pointer;
 }
 
-#warning_bar {
+.custom-horizontal-bar {
     display: flex;
+    flex-direction: row;
     justify-content: center;
     align-items: center;
     text-align: center;
     width: 100%;
-    margin-top: var(--margin-medium);
     gap: var(--margin-medium);
 }
 
 #info_bar {
     display: flex;
+    flex-direction: row;
     justify-content: space-between;
     align-items: center;
     text-align: center;
     font-size: var(--font-size-small);
     width: 100%;
-    margin-top: var(--margin-medium);
     gap: var(--margin-small);
 }
