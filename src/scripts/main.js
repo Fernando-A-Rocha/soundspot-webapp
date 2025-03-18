@@ -372,7 +372,8 @@ function showAudioTextModal() {
 }
 
 function stopTestAudio() {
-    testAudio.stop();
+    if (testAudio)
+        testAudio.stop();
 }
 function playTestAudio() {
     if (!testAudio)
