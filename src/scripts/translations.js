@@ -65,8 +65,8 @@ const translations = {
         'NotReadyToStart_html': `
             <p>Please wait while the application loads. Try again in a few seconds...</p>
         `,
-        'Initial Point': "Initial Point",
-        'Final Point': "Final Point",
+        'Initial Audio': "Initial Audio",
+        'Final Audio': "Final Audio",
     },
     pt: {
         'CurrLanguageName': "PT",
@@ -134,8 +134,8 @@ const translations = {
         'NotReadyToStart_html': `
             <p>Por favor aguarde enquanto a aplicação carrega. Tente novamente em alguns segundos...</p>
         `,
-        'Initial Point': "Ponto Inicial",
-        'Final Point': "Ponto Final",
+        'Initial Audio': "Áudio Inicial",
+        'Final Audio': "Áudio Final",
     }
 };
 

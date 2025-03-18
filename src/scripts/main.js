@@ -6,7 +6,7 @@ import { prepareSoundWalks, loadSoundWalk, unloadSoundWalk,
 
 // -------- CONSTANTS --------
 
-const VERSION = 'SoundSpot v0.1.6';
+const VERSION = 'SoundSpot v0.1.7';
 
 const GEOLOCATION_OPTIONS = {
     enableHighAccuracy: true,
@@ -358,9 +358,9 @@ function showAudioTextModal() {
 
     let title;
     if (textInfo[1] == '_start') {
-        title = transl('Initial Point');
+        title = transl('Initial Audio');
     } else if (textInfo[1] == '_end') {
-        title = transl('Final Point');
+        title = transl('Final Audio');
     } else {
         title = textInfo[1];
     }
