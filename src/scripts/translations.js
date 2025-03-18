@@ -51,7 +51,7 @@ const translations = {
         'Test Audio': "Test Audio",
         'Not Playing': "Not Playing",
         'click_start_text': "Press Start to begin playing!",
-        'Location outdated': "Your geolocation is outdated...",
+        'Location outdated': "Your geolocation may be outdated...",
         'Too far from next point': "You are {DISTANCE} away from the next point(s)!",
         'Proceed to a point': "Go to a point to proceed!",
         'GameOver': "Game Over!",
@@ -65,6 +65,8 @@ const translations = {
         'NotReadyToStart_html': `
             <p>Please wait while the application loads. Try again in a few seconds...</p>
         `,
+        'Initial Point': "Initial Point",
+        'Final Point': "Final Point",
     },
     pt: {
         'CurrLanguageName': "PT",
@@ -118,7 +120,7 @@ const translations = {
         'Test Audio': "Testar Áudio",
         'Not Playing': "Fora de Jogo",
         'click_start_text': "Carregue em Iniciar para jogar!",
-        'Location outdated': "A sua geolocalização está desatualizada...",
+        'Location outdated': "A sua geolocalização pode estar desatualizada...",
         'Too far from next point': "Está a {DISTANCE} do(s) próximo(s) ponto(s)!",
         'Proceed to a point': "Dirija-se a um ponto para prosseguir!",
         'GameOver': "Fim do Jogo!",
@@ -132,6 +134,8 @@ const translations = {
         'NotReadyToStart_html': `
             <p>Por favor aguarde enquanto a aplicação carrega. Tente novamente em alguns segundos...</p>
         `,
+        'Initial Point': "Ponto Inicial",
+        'Final Point': "Ponto Final",
     }
 };
 

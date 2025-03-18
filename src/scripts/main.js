@@ -2,11 +2,11 @@ import translations from './translations.js';
 import { prepareSoundWalks, loadSoundWalk, unloadSoundWalk,
     isSoundWalkAudioPlaying, isReadyToStart, getSoundWalkDuration,
     hasPointsToGo, isFarFromNextPoints,pauseUnpauseSoundWalkAudio,
-    isSoundWalkAudioPaused, getAudioProgressNice } from './soundwalks.js';
+    isSoundWalkAudioPaused, getAudioProgressNice, getTextOfCurrentAudio } from './soundwalks.js';
 
 // -------- CONSTANTS --------
 
-const VERSION = 'SoundSpot v0.1.4';
+const VERSION = 'SoundSpot v0.1.5';
 
 const GEOLOCATION_OPTIONS = {
     enableHighAccuracy: true,
@@ -155,6 +155,10 @@ function getWarningBarString() {
                 str += `<button class="btn btn-primary" onclick="pauseUnpauseSoundWalkAudio()"><i class="fa-solid fa-pause"></i></button>`;
             }
             str += `${getAudioProgressNice()}`;
+            if (getTextOfCurrentAudio()) {
+                // Open text modal button
+                str += `<button class="btn btn-secondary" onclick="showAudioTextModal()"><i class="fa-solid fa-book-open"></i></button>`;
+            }
         } else {
             if (gameInfo.locationIsOutdated) {
                 str += `<span class="text-secondary"><strong>${transl('Location outdated')}</strong></span>`;
@@ -267,17 +271,20 @@ function createToastNotif(type, title, content) {
     applyTranslations(currentLanguage, toast);
 }
 
-function createModalPopup(type, title, content, buttons, noCloseButton = false) {
+function createModalPopup(type, title, content, buttons, noCloseButton = false, notFullscreen = false, customId = null) {
     let modal = document.createElement('div');
     modal.classList.add('modal', 'fade');
-    const modalId = 'modalPopup-' + type + '-' + Math.floor(Math.random() * 1000);
+    const modalId = customId || 'modalPopup-' + type + '-' + Math.floor(Math.random() * 1000);
     modal.setAttribute('id', modalId);
     modal.setAttribute('tabindex', '-1');
     modal.setAttribute('role', 'dialog');
     modal.setAttribute('aria-labelledby', 'modalTitle');
     modal.setAttribute('aria-hidden', 'true');
-    let modalHTML = `
-        <div class="modal-dialog modal-fullscreen" role="document">
+    let modalHTML = `<div class="modal-dialog `;
+    if (!notFullscreen) {
+        modalHTML += `modal-fullscreen"`;
+    }
+    modalHTML += `role="document">
             <div class="modal-content">
                 <div class="modal-header">
                     <h2 class="modal-title text-${type}" id="modalTitle">${title}</h2>`;
@@ -334,6 +341,31 @@ function createModalPopup(type, title, content, buttons, noCloseButton = false) 
     let modalInstance = new bootstrap.Modal(modal);
     modalInstance.show();
     applyTranslations(currentLanguage, modal);
+}
+
+function showAudioTextModal() {
+    if (!gameInfo.playing) return;
+    let audioTextModalId = 'audioTextModal';
+    let audioTextModal = document.getElementById(audioTextModalId);
+    // Delete if already exists
+    if (audioTextModal) {
+        audioTextModal.remove();
+    }
+    if (!isSoundWalkAudioPlaying()) return;
+
+    let textInfo = getTextOfCurrentAudio();
+    if (!textInfo) return;
+
+    let title;
+    if (textInfo[1] == '_start') {
+        title = transl('Initial Point');
+    } else if (textInfo[1] == '_end') {
+        title = transl('Final Point');
+    } else {
+        title = textInfo[1];
+    }
+
+    createModalPopup('info', title, textInfo[0], [], false, true, audioTextModalId);
 }
 
 function stopTestAudio() {
@@ -643,6 +675,7 @@ document.addEventListener('DOMContentLoaded', function() {
     setInterval(updateInfoBar, 500);
 
     window.pauseUnpauseSoundWalkAudio = pauseUnpauseSoundWalkAudio;
+    window.showAudioTextModal = showAudioTextModal;
     
     prepareSoundWalks({
         pointMapIcon: MAP_ICONS.point
