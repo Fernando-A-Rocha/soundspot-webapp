@@ -126,8 +126,6 @@ function prepareSoundWalks(settings, gameInfo) {
     for (let audio of Object.values(swAudios)) {
         audio.addEventListener('pause', handleSoundPaused);
         audio.addEventListener('play', handleSoundResumed);
-
-        audio.controls = false;
     }
 }
 
