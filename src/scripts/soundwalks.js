@@ -122,8 +122,10 @@ function prepareSoundWalks(settings, gameInfo) {
         }
     }
 
-    // Event listeners
     for (let audio of Object.values(swAudios)) {
+        audio.preload = "auto";
+        audio.load();
+        
         audio.addEventListener('pause', handleSoundPaused);
         audio.addEventListener('play', handleSoundResumed);
     }

@@ -6,7 +6,7 @@ import { prepareSoundWalks, loadSoundWalk, unloadSoundWalk,
 
 // -------- CONSTANTS --------
 
-const VERSION = 'SoundSpot v0.1.10';
+const VERSION = 'SoundSpot v0.1.11';
 
 const GEOLOCATION_OPTIONS = {
     enableHighAccuracy: true,
@@ -41,9 +41,9 @@ let controllableLocation = false;
 
 let loadingDiv = document.getElementById('loading');
 
-let audioElements = {
-    'test': new Audio('audio/test_guitar.mp3')
-};
+let testAudio = new Audio('audio/test_guitar.mp3');
+testAudio.preload = "auto";
+testAudio.load();
 
 let gameInfo = {
     // Game status
@@ -375,12 +375,12 @@ function showAudioTextModal() {
 }
 
 function stopTestAudio() {
-    audioElements['test'].pause();
-    audioElements['test'].currentTime = 0;
+    testAudio.pause();
+    testAudio.currentTime = 0;
 }
 function playTestAudio() {
     stopTestAudio();
-    audioElements['test'].play();
+    testAudio.play();
 }
 
 function beginGame() {
