@@ -2,6 +2,7 @@
 const translations = {
     en: {
         'CurrLanguageName': "EN",
+        'Version': "Version",
         'Error': "Error",
         'Attention': "Attention",
         'Close': "Close",
@@ -22,7 +23,21 @@ const translations = {
             University of Porto</a>) in the context of his Master's thesis with the help of the
             <a href=\"https://web.fe.up.pt/~gig/site/\" target=\"_blank\">Graphics, Interaction and Games (GIG) Group</a>.
         `,
+        'Privacy & Data': "Privacy & Data",
+        'privacy-text_html': `
+            <p>This web application is an open-source prototype developed for research purposes. Your privacy is important, and we are committed to ensuring transparency regarding data handling.</p>
+            
+            <h6>What Data Do We Collect?</h6>
+            <p>None. This application does not collect, store, or process any personal data. It runs entirely on your device (client-side) and does not use cookies, trackers, or analytics.</p>
+
+            <h6>How Is Your Data Handled?</h6>
+            <p>Since all functionality is executed on your device, no information is sent to external servers. Any data you input or generate remains local to your session and disappears when you close the app unless explicitly stored by you.</p>
+            
+            <h6>Future Changes</h6>
+            <p>As this is a prototype, future versions may introduce additional features. If data collection is ever required, this policy will be updated accordingly, ensuring transparency and user control.</p>
+        `,
         'Tutorial': "Tutorial",
+        'Libraries Used': "Libraries Used",
         'tutorial-text_html': "<em>Coming soon...</em>",
         'Stop': "Stop",
         'Stop Playing': "Stop Playing",
@@ -70,6 +85,7 @@ const translations = {
     },
     pt: {
         'CurrLanguageName': "PT",
+        'Version': "Versão",
         'Error': "Erro",
         'Attention': "Atenção",
         'Close': "Fechar",
@@ -90,7 +106,21 @@ const translations = {
             Universidade do Porto</a>) no contexto da sua dissertação de mestrado com a ajuda do
             <a href=\"https://web.fe.up.pt/~gig/site/\" target=\"_blank\">Grupo de Gráficos, Interação e Jogos (GIG)</a>.
         `,
+        'Privacy & Data': "Privacidade & Dados",
+        'privacy-text_html': `
+            <p>Esta aplicação web é um protótipo de código aberto desenvolvido para fins de investigação. A privacidade dos utilizadores é uma prioridade, e comprometemo-nos a garantir total transparência no tratamento de dados.</p>
+
+            <h6>Que Dados São Recolhidos?</h6>
+            <p>Nenhum. Esta aplicação não recolhe, armazena ou processa quaisquer dados pessoais. Funciona inteiramente no dispositivo do utilizador (client-side) e não utiliza cookies, rastreadores ou ferramentas de análise.</p>
+
+            <h6>Como São Tratados os Dados?</h6>
+            <p>Como toda a funcionalidade é executada no dispositivo do utilizador, nenhuma informação é enviada para servidores externos. Qualquer dado introduzido ou gerado permanece local à sessão e desaparece quando a aplicação é encerrada, a menos que seja explicitamente guardado pelo utilizador.</p>
+
+            <h6>Alterações Futuras</h6>
+            <p>Uma vez que esta aplicação é um protótipo, futuras versões poderão introduzir funcionalidades adicionais. Caso a recolha de dados venha a ser necessária, esta política será atualizada em conformidade, garantindo transparência e controlo por parte do utilizador.</p>
+        `,
         'Tutorial': "Tutorial",
+        'Libraries Used': "Bibiliotecas Usadas",
         // 'tutorial-text_html': "traduzir",
         'Stop': "Parar",
         'Stop Playing': "Parar de Jogar",

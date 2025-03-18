@@ -658,6 +658,8 @@ document.getElementById('goto_player').addEventListener('click', function(evt) {
     }
 });
 
+document.getElementById('version-p').textContent = VERSION;
+
 // INITIAL EVENT
 document.addEventListener('DOMContentLoaded', function() {
     currentLanguage = getPreferredLanguage();
