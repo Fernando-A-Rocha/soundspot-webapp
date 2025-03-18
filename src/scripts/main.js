@@ -6,7 +6,7 @@ import { prepareSoundWalks, loadSoundWalk, unloadSoundWalk,
 
 // -------- CONSTANTS --------
 
-const VERSION = 'SoundSpot v0.1.11';
+const VERSION = 'SoundSpot v0.1.12';
 
 const GEOLOCATION_OPTIONS = {
     enableHighAccuracy: true,
@@ -14,7 +14,12 @@ const GEOLOCATION_OPTIONS = {
     maximumAge: 30000
 };
 
-const ACCURACY_TOO_HIGH = 200; // meters
+const ZOOM_OPTIONS = {
+    min: 18,
+    max: 19
+}
+
+const ACCURACY_TOO_HIGH = 150; // meters
 
 const MAP_ICONS = {
     'player': L.icon({
@@ -38,6 +43,8 @@ const DEFAULT_FAKE_LOCATION = [41.177821, -8.598202];
 let currentLanguage;
 
 let controllableLocation = false;
+
+let warnedAboutBadAccuracy = false;
 
 let loadingDiv = document.getElementById('loading');
 
@@ -179,18 +186,10 @@ function updateInfoBar() {
         warningBar.innerHTML = wrnStr;
 
     let infoBar = document.getElementById('info_bar');
-    let infoStr = "";
-    if (!gameInfo.playing) {
-        infoStr += `<span class="text-muted">${transl('Not Playing')}</span>`;
-    }
-    else {
-        infoStr += `<span class="text-muted"><strong>${gameInfo.playing.name}</strong></span>`;
-    }
-    infoStr += `<span>${VERSION}</span>`;
+    let infoStr = `<span>${VERSION}</span>`;
     let currDateStr = new Date().toLocaleString();
     infoStr += `<span class="text-muted">${currDateStr}</span>`;
-    if (infoBar.innerHTML !== infoStr)
-        infoBar.innerHTML = infoStr;
+    infoBar.innerHTML = infoStr;
 }
 
 // Toggle language on button click
@@ -215,9 +214,9 @@ function onMapClick(e) {
 }
 
 function initMap() {
-    gameInfo.map = L.map('map').setView(DEFAULT_FAKE_LOCATION, 18);
+    gameInfo.map = L.map('map').setView(DEFAULT_FAKE_LOCATION, ZOOM_OPTIONS.min);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 19,
+        maxZoom: ZOOM_OPTIONS.max,
         attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
     }).addTo(gameInfo.map);
     gameInfo.map.attributionControl.setPrefix(''); // Remove 'Leaflet' from attribution
@@ -400,7 +399,9 @@ function beginGame() {
     }
     gameInfo.playing = soundwalkLoaded;
 
-    gameInfo.map.fitBounds(gameInfo.featureGroup.getBounds());
+    gameInfo.map.fitBounds(gameInfo.featureGroup.getBounds(), {
+        maxZoom: ZOOM_OPTIONS.max
+    });
 
     console.log('Game started');
 
@@ -495,10 +496,12 @@ function userPositionSuccess(position) {
     // Ignore if controllable location is enabled
     if (!controllableLocation) {
 
-        if (!gameInfo.currentLocation && position.coords.accuracy >= ACCURACY_TOO_HIGH) {
+        if (!gameInfo.currentLocation && position.coords.accuracy >= ACCURACY_TOO_HIGH && !warnedAboutBadAccuracy) {
             let warnText = transl('location-not-accurate');
-            warnText = warnText.replace('{ACCURACY}', position.coords.accuracy.toFixed(2));
-            alert(warnText);
+            warnText = warnText.replace('{ACCURACY}', ACCURACY_TOO_HIGH);
+            
+            createToastNotif('danger', transl('Attention'), warnText);
+            warnedAboutBadAccuracy = true;
         }
 
         // if (gameInfo.lastLocationReceivedAt) {
