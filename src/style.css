@@ -53,6 +53,14 @@ ul {
     height: 90vh;
 }
 
+.custom-centered-notif {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 9950;
+}
+
 /* --- */
 
 #loading {
@@ -62,7 +70,7 @@ ul {
     width: 100vw; /* Full viewport width */
     height: 100vh; /* Full viewport height */
     padding: var(--padding-medium);
-    z-index: 9999; /* High z-index to ensure it's above everything */
+    z-index: 9900; /* High z-index to ensure it's above everything */
     background-color: var(--background-color);
     display: flex;
     flex-direction: column;

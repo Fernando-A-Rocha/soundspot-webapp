@@ -340,6 +340,16 @@ function hasPointsToGo() {
     return soundWalkInfo.currentPointIds.length > 0;
 }
 
+function isReadyToStart() {
+    // Check if all audios have loaded metadata
+    for (let audio of Object.values(swAudios)) {
+        if (audio.readyState < 1) { // HTMLMediaElement.HAVE_METADATA
+            return false;
+        }
+    }
+    return true;
+}
+
 function getSoundWalkDuration(swId) {
     let sw = SOUND_WALKS.find(sw => sw.id === swId);
     if (!sw) {
@@ -416,4 +426,6 @@ function finishedSoundWalk() {
 }
 
 export { prepareSoundWalks, loadSoundWalk, unloadSoundWalk,
-    isSoundWalkAudioPlaying, getSoundWalkDuration, hasPointsToGo, isFarFromNextPoints, pauseUnpauseSoundWalkAudio, isSoundWalkAudioPaused, getAudioProgressNice };
+    isSoundWalkAudioPlaying, isReadyToStart, getSoundWalkDuration,
+    hasPointsToGo, isFarFromNextPoints, pauseUnpauseSoundWalkAudio,
+    isSoundWalkAudioPaused, getAudioProgressNice };

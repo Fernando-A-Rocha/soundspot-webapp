@@ -1,10 +1,12 @@
 import translations from './translations.js';
 import { prepareSoundWalks, loadSoundWalk, unloadSoundWalk,
-    isSoundWalkAudioPlaying, getSoundWalkDuration, hasPointsToGo, isFarFromNextPoints, pauseUnpauseSoundWalkAudio, isSoundWalkAudioPaused, getAudioProgressNice } from './soundwalks.js';
+    isSoundWalkAudioPlaying, isReadyToStart, getSoundWalkDuration,
+    hasPointsToGo, isFarFromNextPoints, pauseUnpauseSoundWalkAudio,
+    isSoundWalkAudioPaused, getAudioProgressNice } from './soundwalks.js';
 
 // -------- CONSTANTS --------
 
-const VERSION = 'SoundSpot v0.1.2';
+const VERSION = 'SoundSpot v0.1.3';
 
 const GEOLOCATION_OPTIONS = {
     enableHighAccuracy: true,
@@ -230,7 +232,43 @@ function initMap() {
     gameInfo.map.on('click', onMapClick)
 }
 
-function createModalPopup(type, title, content, buttons) {
+function createToastNotif(type, title, content) {
+    const toastId = 'notif-' + type + '-' + title;
+    // Check in DOM if toast with the same id already exists, delete it if so
+    let existingToast = document.getElementById(toastId);
+    if (existingToast) {
+        existingToast.remove();
+    }
+    let toast = document.createElement('div');
+    toast.classList.add('toast', 'fade', 'show', 'custom-centered-notif');
+    toast.setAttribute('id', toastId);
+    toast.setAttribute('role', 'alert');
+    toast.setAttribute('aria-live', 'assertive');
+    toast.setAttribute('aria-atomic', 'true');
+    toast.setAttribute('data-bs-autohide', 'false');
+    let toastHTML = `
+        <div class="toast-header">
+            <strong class="me-auto text-${type}">${title}</strong>
+            <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Back"></button>
+        </div>
+        <div class="toast-body">
+            ${content}
+        </div>
+    `;
+    toast.innerHTML = toastHTML;
+    document.body.appendChild(toast);
+
+    // Delete toast when hidden
+    toast.addEventListener('hidden.bs.toast', function() {
+        toast.remove();
+    });
+
+    let toastInstance = new bootstrap.Toast(toast);
+    toastInstance.show();
+    applyTranslations(currentLanguage, toast);
+}
+
+function createModalPopup(type, title, content, buttons, noCloseButton = false) {
     let modal = document.createElement('div');
     modal.classList.add('modal', 'fade');
     const modalId = 'modalPopup-' + type + '-' + Math.floor(Math.random() * 1000);
@@ -243,14 +281,22 @@ function createModalPopup(type, title, content, buttons) {
         <div class="modal-dialog modal-fullscreen" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h2 class="modal-title text-${type}" id="modalTitle">${title}</h2>
+                    <h2 class="modal-title text-${type}" id="modalTitle">${title}</h2>`;
+    if (!noCloseButton) {
+        modalHTML += `
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        `;
+    }
+    modalHTML += `
                 </div>
                 <div class="modal-body">
                     ${content}
                 </div>
-                <div class="modal-footer d-flex justify-content-between text-center">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" data-key="Back"></button>`;
+                <div class="modal-footer d-flex justify-content-between text-center">`;
+    if (!noCloseButton) {
+        modalHTML += `
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" data-key="Close"></button>`;
+    }
     if (buttons) {
         buttons.forEach(btn => {
             modalHTML += `<button type="button" class="btn btn-${btn.type}" data-key="${btn.key}" id="${btn.id}"></button>`;
@@ -268,14 +314,13 @@ function createModalPopup(type, title, content, buttons) {
     if (buttons) {
         buttons.forEach(btn => {
             const buttonElement = modal.querySelector(`#${btn.id}`);
-            if (buttonElement && btn.onclick_func) {
+            if (buttonElement && (btn.onclick_func || btn.shouldClose)) {
                 buttonElement.addEventListener('click', () => {
-                    btn.onclick_func();
+                    if (btn.onclick_func) btn.onclick_func();
                     if (btn.shouldClose) {
                         const modalElement = document.getElementById(modalId);
                         const modalInstance = bootstrap.Modal.getInstance(modalElement);
                         modalInstance.hide();
-                        modalElement.remove();
                     }
                 });
             }
@@ -349,20 +394,18 @@ function userPositionError(err) {
         return;
     }
 
-    if (loadingDiv) {
-        loadingDiv.innerHTML = '';
-        var errorImage = document.createElement('img');
-        errorImage.src = 'images/error-x.png';
-        errorImage.alt = 'Error';
-        var h2 = document.createElement('h2');
-        h2.style.color = '#ff0000';
-        h2.textContent = transl('Error');
-        var p = document.createElement('p');
-        p.innerHTML = transl('unable-to-get-location');
-        loadingDiv.appendChild(errorImage);
-        loadingDiv.appendChild(h2);
-        loadingDiv.appendChild(p);
-    }
+    loadingDiv.innerHTML = '';
+    var errorImage = document.createElement('img');
+    errorImage.src = 'images/error-x.png';
+    errorImage.alt = 'Error';
+    var h2 = document.createElement('h2');
+    h2.style.color = '#ff0000';
+    h2.textContent = transl('Error');
+    var p = document.createElement('p');
+    p.innerHTML = transl('unable-to-get-location');
+    loadingDiv.appendChild(errorImage);
+    loadingDiv.appendChild(h2);
+    loadingDiv.appendChild(p);
 
     if (gameInfo.watchId) {
         navigator.geolocation.clearWatch(gameInfo.watchId);
@@ -374,13 +417,39 @@ function finishLoading() {
     if (gameInfo.waitingInit) {
         gameInfo.waitingInit = false;
         
-        if (loadingDiv) {
-            loadingDiv.innerHTML = '';
-            loadingDiv.style.display = 'none';
-            return true;
-        }
+        loadingDiv.innerHTML = '';
+        loadingDiv.style.display = 'none';
+        return true;
     }
     return false;
+}
+
+function onClickStartButton(showCloseButton = true) {
+    if (gameInfo.playing) return;
+
+    if (!isReadyToStart()) {
+        createToastNotif('danger', transl('Attention'), transl('NotReadyToStart_html'));
+        return;
+    }
+
+    let text = transl('GameIntroText_html');
+    text = text.replace('{DURATION}', getSoundWalkDuration('test1'));
+    createModalPopup('success', transl('Welcome to SoundSpot!'), text, [
+        {
+            type: 'info',
+            key: 'Test Audio',
+            id: 'button_testAudio',
+            shouldClose: false,
+            onclick_func: playTestAudio
+        },
+        {
+            type: 'success',
+            key: 'Start',
+            id: 'button_beginGame',
+            shouldClose: true,
+            onclick_func: beginGame
+        },
+    ], showCloseButton && false || true);
 }
 
 function userPositionSuccess(position) {
@@ -424,11 +493,24 @@ function userPositionSuccess(position) {
 
         updatePlayerMarker();
 
-        if (finishLoading()) {
+        if (gameInfo.waitingInit) {
+            createModalPopup('success', transl('Welcome to SoundSpot!'), transl('IntroNotif_html'), [
+                {
+                    type: 'success',
+                    key: 'Continue',
+                    id: 'button_continue',
+                    shouldClose: true,
+                    onclick_func: function() {
+                        if (isReadyToStart()) {
+                            onClickStartButton(false);
+                        }
+                    },
+
+                }
+            ], true);
             gameInfo.map.panTo([position.coords.latitude, position.coords.longitude]);
 
-            // Click the start button
-            document.getElementById('link_startstop').click();
+            finishLoading();
         } else if (panToNewLocation) {
             gameInfo.map.panTo([position.coords.latitude, position.coords.longitude]);
         }
@@ -519,24 +601,7 @@ document.getElementById('link_startstop').addEventListener('click', function() {
         ]);
     }
     else {
-        let text = transl('GameIntroText_html');
-        text = text.replace('{DURATION}', getSoundWalkDuration('test1'));
-        createModalPopup('success', transl('Welcome to SoundSpot!'), text, [
-            {
-                type: 'info',
-                key: 'Test Audio',
-                id: 'button_testAudio',
-                shouldClose: false,
-                onclick_func: playTestAudio
-            },
-            {
-                type: 'success',
-                key: 'Start',
-                id: 'button_beginGame',
-                shouldClose: true,
-                onclick_func: beginGame
-            },
-        ]);
+        onClickStartButton();
     }
 });
 
@@ -557,20 +622,18 @@ document.addEventListener('DOMContentLoaded', function() {
     applyTranslations(currentLanguage);
 
     if (!('customElements' in window)) {
-        if (loadingDiv) {
-            loadingDiv.innerHTML = '';
-            var errorImage = document.createElement('img');
-            errorImage.src = 'images/error-x.png';
-            errorImage.alt = 'Error';
-            var h2 = document.createElement('h2');
-            h2.style.color = '#ff0000';
-            h2.textContent = transl('Incompatible Web Browser');
-            var p = document.createElement('p');
-            p.innerHTML = transl('browser-not-supported_html');
-            loadingDiv.appendChild(errorImage);
-            loadingDiv.appendChild(h2);
-            loadingDiv.appendChild(p);
-        }
+        loadingDiv.innerHTML = '';
+        var errorImage = document.createElement('img');
+        errorImage.src = 'images/error-x.png';
+        errorImage.alt = 'Error';
+        var h2 = document.createElement('h2');
+        h2.style.color = '#ff0000';
+        h2.textContent = transl('Incompatible Web Browser');
+        var p = document.createElement('p');
+        p.innerHTML = transl('browser-not-supported_html');
+        loadingDiv.appendChild(errorImage);
+        loadingDiv.appendChild(h2);
+        loadingDiv.appendChild(p);
         return;
     }
 

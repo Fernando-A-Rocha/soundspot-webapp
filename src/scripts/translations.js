@@ -3,6 +3,7 @@ const translations = {
     en: {
         'CurrLanguageName': "EN",
         'Error': "Error",
+        'Attention': "Attention",
         'Close': "Close",
         'Start': "Start",
         'location-not-accurate': "WARNING: Your geolocation is not accurate enough ({ACCURACY}m), likely due to poor GPS signal.",
@@ -31,7 +32,13 @@ const translations = {
             <p>You are about to cancel the current game. Are you sure you want to stop playing?</p>
         `,
         'FailedToLoad': "An error occured while loading the game. Please try again later.",
+        'Continue': "Continue",
         'Welcome to SoundSpot!': "Welcome to SoundSpot!",
+        'IntroNotif_html': `
+            <p>This application uses your location to provide a sound-based experience.</p>
+            <p><i class="fas fa-language me-2"></i>You may switch the language at any time by clicking the flag icon in the top-right corner.</p>
+            <p><strong>Enjoy!</strong></p>
+        `,
         'GameIntroText_html': `
             <p>This game will take you on a <em>sound walk</em> through the Faculty of Engineering.
             You will hear a story as you walk around the campus, moving from one spot to another.
@@ -55,10 +62,14 @@ const translations = {
             <p>Feel free to contact us if you have any questions or feedback. Have a great day!</p>
         `,
         'Control Location': "Control Location",
+        'NotReadyToStart_html': `
+            <p>Please wait while the application loads. Try again in a few seconds...</p>
+        `,
     },
     pt: {
         'CurrLanguageName': "PT",
         'Error': "Erro",
+        'Attention': "Atenção",
         'Close': "Fechar",
         'Start': "Iniciar",
         'location-not-accurate': "ATENÇÃO: A sua geolocalização não é suficientemente precisa ({ACCURACY}m), provavelmente devido a um sinal GPS fraco.",
@@ -88,7 +99,13 @@ const translations = {
             <p>Está prestes a cancelar o jogo atual. Tem a certeza de que deseja parar de jogar?</p>
         `,
         'FailedToLoad': "Ocorreu um erro ao carregar o jogo. Por favor tente novamente mais tarde.",
+        'Continue': "Continuar",
         'Welcome to SoundSpot!': "Bem-vindo ao SoundSpot!",
+        'IntroNotif_html': `
+            <p><i class="fa-solid fa-location-dot me-1"></i><i class="fa-solid fa-volume-high me-2"></i>Esta aplicação utiliza a sua localização para proporcionar uma experiência baseada em som.</p>
+            <p><i class="fas fa-language me-2"></i>Pode mudar o idioma a qualquer momento clicando na bandeira no canto superior direito.</p>
+            <p><strong>Divirta-se!</strong></p>
+        `,
         'GameIntroText_html': `
             <p>Este jogo leva-o numa <em>sound walk</em> pela Faculdade de Engenharia.
             Irá ouvir uma história enquanto caminha pelo campus, passando de um ponto para outro.
@@ -112,6 +129,9 @@ const translations = {
             <p>Se tiver alguma questão ou feedback, não hesite em contactar-nos. Tenha um ótimo dia!</p>
         `,
         'Control Location': "Controlar Localização",
+        'NotReadyToStart_html': `
+            <p>Por favor aguarde enquanto a aplicação carrega. Tente novamente em alguns segundos...</p>
+        `,
     }
 };
 
