@@ -1,12 +1,12 @@
 import translations from './translations.js';
-import { prepareSoundWalks, loadSoundWalk, unloadSoundWalk,
+import { prepareSoundWalks, loadSoundWalk, unloadSoundWalk, getAvailableSoundWalks,
     getSoundWalkAudioPlaying, isReadyToStart, getSoundWalkDuration,
     hasPointsToGo, isFarFromNextPoints,pauseUnpauseSoundWalkAudio,
     isSoundWalkAudioManuallyPaused, getAudioProgressNice, getTextOfCurrentAudio } from './soundwalks.js';
 
 // -------- CONSTANTS --------
 
-const VERSION = 'SoundSpot v0.1.18';
+const VERSION = 'SoundSpot v0.1.20';
 
 const GEOLOCATION_OPTIONS = {
     enableHighAccuracy: true,
@@ -27,11 +27,6 @@ const MAP_ICONS = {
         iconSize: [64, 64],
         iconAnchor: [32, 60],
     }),
-    'point': L.icon({
-        iconUrl: 'images/mapicons/pin.png',
-        iconSize: [64, 64],
-        iconAnchor: [32, 42],
-    }),
 }
 
 // FEUP Parque de estacionamento para visitas junto à secretaria
@@ -40,11 +35,7 @@ const DEFAULT_FAKE_LOCATION = [41.177821, -8.598202];
 
 // --------VARIABLES --------
 
-let currentLanguage;
-
 let controllableLocation = false;
-
-let warnedAboutBadAccuracy = false;
 
 let loadingDiv = document.getElementById('loading');
 let startStopBtn = document.getElementById('btn_startstop');
@@ -54,8 +45,11 @@ let chgLangBtn = document.getElementById('btn_chg_lang');
 let testAudio;
 
 let gameInfo = {
-    // Game status
+    // General
+    currentLanguage: null,
     waitingInit: true,
+
+    // Sound walks
     map: null,
     playerMarker: null,
     playerCircle: null,
@@ -66,6 +60,7 @@ let gameInfo = {
     lastLocationReceivedAt: null,
     currentLocation: null,
     locationIsOutdated: false,
+    warnedAboutBadAccuracy: false,
     
 };
 
@@ -101,7 +96,7 @@ function getPreferredLanguage() {
 }
 
 function transl(key, language) {
-    const lang = language || currentLanguage;
+    const lang = language || gameInfo.currentLanguage;
     if (translations[lang] && translations[lang][key]) {
         return translations[lang][key];
     }
@@ -114,6 +109,7 @@ function transl(key, language) {
 
 // Function to apply translations
 function applyTranslations(language, onlyThisElement) {
+    const lang = language || gameInfo.currentLanguage;
     let elements = onlyThisElement ? [onlyThisElement] : document.querySelectorAll('[data-key]');
     if (onlyThisElement) {
         // Add any children that contain data-key
@@ -124,7 +120,7 @@ function applyTranslations(language, onlyThisElement) {
     elements.forEach(element => {
         const key = element.getAttribute('data-key');
         if (key) {
-            const str = transl(key, language);
+            const str = transl(key, lang);
             if (key.endsWith('_html')) {
                 element.innerHTML = str;
             } else {
@@ -197,9 +193,7 @@ function updateInfoBar() {
 const languageToggleButton = document.getElementById('language-toggle');
 if (languageToggleButton) {
     languageToggleButton.addEventListener('click', () => {
-        currentLanguage = currentLanguage === 'en' ? 'pt' : 'en';
-        applyTranslations(currentLanguage);
-        localStorage.setItem('language', currentLanguage); // Save preference
+        onClickChgLangBtn();
     });
 }
 
@@ -286,10 +280,10 @@ function createToastNotif(type, title, content) {
 
     let toastInstance = new bootstrap.Toast(toast);
     toastInstance.show();
-    applyTranslations(currentLanguage, toast);
+    applyTranslations(null, toast);
 }
 
-function createModalPopup(type, title, content, buttons, noCloseButton = false, notFullscreen = false, customId = null) {
+function createModalPopup(type, title, content, buttons = [], noCloseButton = false, notFullscreen = false, customId = null) {
     let modal = document.createElement('div');
     modal.classList.add('modal', 'fade');
     const modalId = customId || 'modalPopup-' + type + '-' + Math.floor(Math.random() * 1000);
@@ -352,7 +346,9 @@ function createModalPopup(type, title, content, buttons, noCloseButton = false, 
             const buttonElement = modal.querySelector(`#${btn.id}`);
             if (buttonElement && (btn.onclick_func || btn.shouldClose)) {
                 buttonElement.addEventListener('click', () => {
-                    if (btn.onclick_func) btn.onclick_func();
+                    if (btn.onclick_func) {
+                        btn.onclick_func(btn.onclick_func_data || null);
+                    }
                     if (btn.shouldClose) {
                         const modalElement = document.getElementById(modalId);
                         const modalInstance = bootstrap.Modal.getInstance(modalElement);
@@ -370,7 +366,9 @@ function createModalPopup(type, title, content, buttons, noCloseButton = false, 
     
     let modalInstance = new bootstrap.Modal(modal);
     modalInstance.show();
-    applyTranslations(currentLanguage, modal);
+    applyTranslations(null, modal);
+
+    return modalId;
 }
 
 function showAudioTextModal() {
@@ -407,22 +405,27 @@ function playTestAudio() {
         testAudio = new Howl({
             src: ['audio/test_guitar.mp3']
         });
-    else
-        stopTestAudio();
+    
+    if (testAudio.playing()) {
+        testAudio.stop();
+        return;
+    }
     
     testAudio.play();
 }
 
-function beginGame() {
+function beginGame(data) {
     if (gameInfo.playing) {
         return;
     }
 
     stopTestAudio();
 
+    let swID = data.swID;
+
     let soundwalkLoaded;
     try {
-        soundwalkLoaded = loadSoundWalk('test1');
+        soundwalkLoaded = loadSoundWalk(swID);
     } catch (error) {
         console.error(error);
         createModalPopup('danger', transl('Error'), transl('FailedToLoad'));
@@ -438,12 +441,12 @@ function beginGame() {
 
     updateStartStopButton();
 
-    if (gameInfo.currentLocation.coords.accuracy >= ACCURACY_TOO_HIGH && !warnedAboutBadAccuracy) {
+    if (!gameInfo.warnedAboutBadAccuracy && gameInfo.currentLocation.coords.accuracy >= ACCURACY_TOO_HIGH) {
         let warnText = transl('location-not-accurate');
         warnText = warnText.replace('{ACCURACY}', ACCURACY_TOO_HIGH);
         
         createToastNotif('danger', transl('Attention'), warnText);
-        warnedAboutBadAccuracy = true;
+        gameInfo.warnedAboutBadAccuracy = true;
     }
 }
 function endGame(reachedTheEnd) {
@@ -501,18 +504,16 @@ function userPositionError(err) {
     }
 }
 
-function finishLoading() {
+function hideLoadingScreen() {
     if (gameInfo.waitingInit) {
         gameInfo.waitingInit = false;
         
         loadingDiv.innerHTML = '';
         loadingDiv.style.display = 'none';
-        return true;
     }
-    return false;
 }
 
-function onClickStartButton(hideCloseButton = true) {
+function onSelectSoundWalk(swId, preventCloseButton = true) {
     if (gameInfo.playing) return;
 
     if (!isReadyToStart()) {
@@ -520,9 +521,28 @@ function onClickStartButton(hideCloseButton = true) {
         return;
     }
 
-    let text = transl('GameIntroText_html');
-    text = text.replace('{DURATION}', getSoundWalkDuration('test1'));
-    createModalPopup('success', transl('Welcome to SoundSpot!'), text, [
+    const soundwalks = getAvailableSoundWalks();
+    const swInfo = soundwalks.find(sw => sw.id === swId);
+    if (!swInfo) {
+        console.error('Soundwalk not found:', swId);
+        return;
+    }
+
+    const swID = swInfo.id;
+
+    let text = swInfo.introHtml[gameInfo.currentLanguage] || swInfo.introHtml['en'];
+    text += transl('GameIntroText_html');
+    text = text.replace('{DURATION}', getSoundWalkDuration(swID));
+
+    createModalPopup('success', swInfo.name, text, [
+        {
+            type: 'warning',
+            key: 'Back',
+            id: 'button_tgoBack',
+            shouldClose: true,
+            onclick_func: onClickStartButton,
+            onclick_func_data: preventCloseButton
+        },
         {
             type: 'info',
             key: 'Test Audio',
@@ -535,17 +555,54 @@ function onClickStartButton(hideCloseButton = true) {
             key: 'Start',
             id: 'button_beginGame',
             shouldClose: true,
-            onclick_func: beginGame
+            onclick_func: beginGame,
+            onclick_func_data: {
+                swID: swID
+            },
         },
-    ], hideCloseButton);
+    ], preventCloseButton);
+}
+
+function onClickStartButton(preventCloseButton = true) {
+    const soundwalks = getAvailableSoundWalks()
+
+    let contentHtml = transl('SelectorText_html');
+    contentHtml += `<div class="container mt-4"><div class="row g-3">`;
+    soundwalks.forEach(sw => {
+        const swDesc = sw.shortDescHtml[gameInfo.currentLanguage] || sw.shortDescHtml['en'];
+        const btnId = `btn-select-${sw.name}`;
+        contentHtml += `<div class="col-12 col-sm-6 col-lg-4">
+        <div class="card" style="width: 18rem;">
+            <img src="images/soundwalks/${sw.id}/${sw.previewImageFilename}" class="card-img-top" alt="${sw.name}">
+            <div class="card-body">
+                <h5 class="card-title">${sw.name}</h5>
+                <p class="card-text">${swDesc}</p>
+                <button type="button" id="${btnId}" class="btn btn-primary" data-key='Select'></a>
+            </div>
+        </div></div>`;
+    });
+    contentHtml += `</div></div>`;
+
+    const modalId = createModalPopup('success', transl('Welcome to SoundSpot!'), contentHtml, [], preventCloseButton);
+    
+    soundwalks.forEach(sw => {
+        const btnId = `btn-select-${sw.name}`;
+        document.getElementById(btnId).addEventListener('click', function() {
+            const modalElement = document.getElementById(modalId);
+            const modalInstance = bootstrap.Modal.getInstance(modalElement);
+            modalInstance.hide();
+            onSelectSoundWalk(sw.id, preventCloseButton);
+        });
+    });
 }
 
 function showChangelogPopupIfNewVersion() {
     const lastVersionSaved = localStorage.getItem('SoundSpot-lastVersion');
     if (lastVersionSaved && lastVersionSaved !== VERSION) {
-        localStorage.setItem('SoundSpot-lastVersion', VERSION);
-        createToastNotif('primary', 'transl_New Version', 'transl_HasBeenUpdated_html');
+        // Not fullscreen
+        createModalPopup('primary', transl('New Version'), transl('HasBeenUpdated_html'), [], false, true);
     }
+    localStorage.setItem('SoundSpot-lastVersion', VERSION);
 }
 
 
@@ -615,7 +672,7 @@ function userPositionSuccess(position) {
             
             gameInfo.map.panTo([position.coords.latitude, position.coords.longitude]);
 
-            finishLoading();
+            hideLoadingScreen();
         } else if (panToNewLocation) {
             gameInfo.map.panTo([position.coords.latitude, position.coords.longitude]);
         }
@@ -648,7 +705,7 @@ function togControllableLocation() {
     if (gameInfo.waitingInit)
         showIntroModal();
 
-    finishLoading();
+    hideLoadingScreen();
 }
 
 function obtainLocation() {
@@ -669,9 +726,9 @@ function startWatchingLocation() {
 }
 
 function onClickChgLangBtn() {
-    currentLanguage = currentLanguage === 'en' ? 'pt' : 'en';
-    applyTranslations(currentLanguage);
-    localStorage.setItem('language', currentLanguage); // Save preference
+    gameInfo.currentLanguage = gameInfo.currentLanguage === 'en' ? 'pt' : 'en';
+    localStorage.setItem('language', gameInfo.currentLanguage); // Save preference
+    applyTranslations();
 }
 
 // Change language button
@@ -699,7 +756,7 @@ function updateStartStopButton() {
         startStopBtn.classList.remove('btn-danger');
         startStopBtn.classList.add('btn-success');
     }
-    applyTranslations(currentLanguage, startStopBtn);
+    applyTranslations(null, startStopBtn);
 }
 
 // Start/Stop button
@@ -735,8 +792,8 @@ document.getElementById('version-p').textContent = VERSION;
 
 // INITIAL EVENT
 document.addEventListener('DOMContentLoaded', function() {
-    currentLanguage = getPreferredLanguage();
-    applyTranslations(currentLanguage);
+    gameInfo.currentLanguage = getPreferredLanguage();
+    applyTranslations();
 
     if (!('customElements' in window)) {
         loadingDiv.innerHTML = '';
@@ -760,11 +817,11 @@ document.addEventListener('DOMContentLoaded', function() {
 
     window.pauseUnpauseSoundWalkAudio = pauseUnpauseSoundWalkAudio;
     window.showAudioTextModal = showAudioTextModal;
+    window.onSelectSoundWalk = onSelectSoundWalk;
     
-    prepareSoundWalks({
-        pointMapIcon: MAP_ICONS.point
-    }, gameInfo);
+    prepareSoundWalks(gameInfo);
     gameInfo.endGame = endGame;
+    gameInfo.createModalPopup = createModalPopup;
 
     startWatchingLocation();
 });

@@ -7,6 +7,7 @@ const translations = {
         'Attention': "Attention",
         'Close': "Close",
         'Start': "Start",
+        'Select': "Select",
         'location-not-accurate': "Your geolocation is not accurate enough (> {ACCURACY}m), likely due to poor GPS signal.",
         'unable-to-get-location': "The web browser was unable to get your location. Please allow geolocation and reload the page.",
         'Incompatible Web Browser': "Incompatible Web Browser",
@@ -51,13 +52,11 @@ const translations = {
         'Welcome to SoundSpot!': "Welcome to SoundSpot!",
         'IntroNotif_html': `
             <p><i class="fa-solid fa-location-dot me-1"></i><i class="fa-solid fa-volume-high me-2"></i>This application uses your location to provide a sound-based experience.</p>
-            <p><i class="fas fa-language me-2"></i>You may switch the language at any time by clicking the flag icon.</p>
+            <p><i class="fas fa-language me-2"></i>You may switch the language by clicking the flag icon.</p>
             <p><strong>Enjoy!</strong></p>
         `,
+        'SelectorText_html': `<p>Choose one of the following location-based sound experiences, that are called <em>sound walks</em>.</p>`,
         'GameIntroText_html': `
-            <p>You will experience a <em>sound walk</em> through the Faculty of Engineering.
-            You will hear a story as you walk around the campus, moving from one spot to another.
-            <em>Audio in Portuguese 🇵🇹.</em></p>
             <p><i class="fa-solid fa-clock me-2"></i>Duration: approx. <strong>{DURATION} minutes</strong>.</p>
             <p><i class="fa-solid fa-headphones me-2"></i>Make sure you can hear audio by pressing the <strong>Test Audio</strong> button.</p>
             <p>To start this adventure, press the <strong>Start</strong> button.</p>
@@ -98,6 +97,7 @@ const translations = {
         'Attention': "Atenção",
         'Close': "Fechar",
         'Start': "Iniciar",
+        'Select': "Selecionar",
         'location-not-accurate': "A sua geolocalização não é suficientemente precisa (> {ACCURACY}m), provavelmente devido a um sinal GPS fraco.",
         'unable-to-get-location': "O navegador web não conseguiu obter a sua localização. Por favor permita a geolocalização e recarregue a página.",
         'Incompatible Web Browser': "Navegador Web Incompatível",
@@ -143,13 +143,11 @@ const translations = {
         'Welcome to SoundSpot!': "Bem-vindo ao SoundSpot!",
         'IntroNotif_html': `
             <p><i class="fa-solid fa-location-dot me-1"></i><i class="fa-solid fa-volume-high me-2"></i>Esta aplicação utiliza a sua localização para proporcionar uma experiência baseada em som.</p>
-            <p><i class="fas fa-language me-2"></i>Pode mudar o idioma a qualquer momento clicando na bandeira.</p>
+            <p><i class="fas fa-language me-2"></i>Pode mudar o idioma clicando na bandeira.</p>
             <p><strong>Divirta-se!</strong></p>
         `,
+        'SelectorText_html': `<p>Escolha uma das seguintes experiências sonoras baseadas em localização, chamadas <em>sound walks</em>.</p>`,
         'GameIntroText_html': `
-            <p>Vai experienciar uma <em>sound walk</em> pela Faculdade de Engenharia.
-            Irá ouvir uma história enquanto caminha pelo campus, passando de um ponto para outro.
-            <em>Áudio em português 🇵🇹.</em></p>
             <p><i class="fa-solid fa-clock me-2"></i>Duração: aprox. <strong>{DURATION} minutos</strong>.</p>
             <p><i class="fa-solid fa-headphones me-2"></i>Certifique-se de que consegue ouvir som carregando no botão <strong>Testar Áudio</strong>.</p>
             <p>Para começar esta aventura, carregue no botão <strong>Iniciar</strong>.</p>

@@ -1,72 +1,8 @@
+import SOUND_WALKS from './soundwalks_db.js';
+
 const DISTANCE_TOO_FAR_WARNING = 250; // meters
 const RADIUS_POINT_DEFAULT = 15; // meteres
 
-const SOUND_WALKS = [
-    {
-        id: 'test1',
-        name: 'FEUP-1',
-        audioExt: '.m4a',
-        startAudio: {
-            text: "Bem-vindo ao primeiro sound walk teste da FEUP. Dirige-te ao primeiro ponto indicado no mapa. Bom passeio!",
-        },
-        endAudio: {
-            text: "Obrigado por teres feito este passeio connosco. Até à próxima!",
-        },
-        pointVolume: 1.0,
-        points: [
-            {
-                id: 'a1',
-                coords: [41.177988, -8.597939],
-                name: 'Escadas secretaria',
-                text: "Bem-vindo à Faculdade de Engenharia da Universidade do Porto, o coração da inovação e da engenharia no Porto! Estás a começar a tua jornada nas escadas da secretaria, o ponto de partida para muitos estudantes. Aqui, os sonhos ganham forma, os projetos começam a ser desenhados e as dúvidas encontram respostas. Olha à tua volta: este é o lugar onde tudo começa. Respira fundo e prepara-te para explorar os cantos e recantos desta faculdade que é tão mais do que um edifício — é um universo de possibilidades. Segue em frente, o próximo ponto já te espera!",
-                next: 'a2'
-            },
-            {
-                id: 'a2',
-                coords: [41.177855, -8.597236],
-                name: 'Início do corredor edifício B',
-                text: "Estás agora no início do corredor do Edifício B, um dos eixos principais da FEUP. Este corredor já viu milhares de estudantes a caminhar, a correr para as aulas, a discutir projetos ou até a encontrar inspiração para aquela ideia que parecia impossível. Repara nas salas à tua volta: aqui, a teoria encontra a prática, e os desafios transformam-se em soluções. Continua a caminhar e deixa-te levar pelo ritmo deste espaço que pulsa com energia e criatividade.",
-                next: 'a3'
-            },
-            {
-                id: 'a3',
-                coords: [41.177639, -8.595903],
-                name: 'Perto dos anfiteatros',
-                text: "Chegaste a um dos pontos mais emblemáticos da FEUP: os anfiteatros. Aqui, as grandes mentes da engenharia partilham conhecimento, e os estudantes dão os primeiros passos para se tornarem os profissionais do futuro. Escuta o silêncio — ou talvez o eco de uma palestra recente. Tens agora uma escolha: segue em frente até ao fim do corredor, onde a aventura continua, ou vira à esquerda e deixa-te levar pelo jardim, um refúgio de tranquilidade no meio do caos académico. A decisão é tua!",
-                next: ['b1', 'c1'],
-                message: 'Segue em frente até ao fim do corredor ou vira à esquerda saindo para o jardim.',
-            },
-            {
-                id: 'b1',
-                coords: [41.177976, -8.595919],
-                name: 'Em frente ao dep. de Civil',
-                text: "Estás agora em frente ao Departamento de Engenharia Civil, o lugar onde se constroem pontes — tanto literais como metafóricas. Aqui, os estudantes aprendem a moldar o mundo, a criar estruturas que desafiam a gravidade e a pensar em soluções que duram gerações. Repara na atmosfera: há uma sensação de solidez, de algo que está a ser construído, tijolo a tijolo. Continua a tua caminhada e descobre o que te espera no próximo ponto.",
-                next: 'b2'
-            },
-            {
-                id: 'b2',
-                coords: [41.178337, -8.597231],
-                name: 'Perto do bar de Minas',
-                text: "Chegaste ao Bar de Minas, um dos locais mais icónicos da FEUP. Este é o ponto de encontro de estudantes, o lugar onde se partilham histórias, se discutem ideias e se fazem amizades para a vida. O cheiro a café mistura-se com o som das risadas e das conversas animadas. Pára um momento, absorve a energia deste espaço e, se quiseres, aproveita para recarregar energias. Afinal, a jornada de um engenheiro também é feita de pequenos momentos como este.",
-            },
-            {
-                id: 'c1',
-                coords: [41.177522, -8.594986],
-                name: 'Perto do bar da Biblioteca',
-                text: "Estás agora perto do Bar da Biblioteca, um oásis para quem precisa de uma pausa entre os livros e os projetos. Este é o lugar onde as ideias se fermentam, onde se discute aquele problema que parece não ter solução ou onde simplesmente se descontrai depois de horas de estudo. Olha à tua volta: este espaço é um misto de tranquilidade e movimento, de silêncio e conversa. Continua a tua caminhada e descobre o que te espera no próximo ponto.",
-                next: 'c2'
-            },
-            {
-                id: 'c2',
-                coords: [41.177806, -8.594358],
-                name: 'Parque de estacionamento para estudantes',
-                text: "Chegaste ao parque de estacionamento para estudantes, o ponto final da tua jornada por hoje. Este é o lugar onde muitos começam e terminam o seu dia na FEUP, onde se preparam para enfrentar os desafios que a faculdade traz e onde refletem sobre tudo o que aprenderam. Olha para trás e pensa em tudo o que viste e ouviste: a FEUP é mais do que um conjunto de edifícios — é um lugar onde se constroem sonhos.",
-            },
-        ],
-    }
-];
-
-let swSettings;
 let gameInfoRef;
 let swAudios;
 
@@ -74,6 +10,34 @@ let checkLocationTimer;
 let soundWalkInfo;
 
 let audioSystemInteraction = false;
+
+let mapIcons = {
+    'point': L.icon({
+        iconUrl: 'images/mapicons/pin.png',
+        iconSize: [64, 64],
+        iconAnchor: [32, 42],
+    }),
+    'number-1': L.icon({
+        iconUrl: 'images/mapicons/1.png',
+        iconSize: [50, 50],
+        iconAnchor: [25, 25],
+    }),
+    'number-2': L.icon({
+        iconUrl: 'images/mapicons/2.png',
+        iconSize: [50, 50],
+        iconAnchor: [25, 25],
+    }),
+    'number-3': L.icon({
+        iconUrl: 'images/mapicons/3.png',
+        iconSize: [50, 50],
+        iconAnchor: [25, 25],
+    }),
+    'number-4': L.icon({
+        iconUrl: 'images/mapicons/4.png',
+        iconSize: [50, 50],
+        iconAnchor: [25, 25],
+    }),
+}
 
 function updateSound(audio, action, isUserAction = false) {
     if (!isUserAction) audioSystemInteraction = true;
@@ -86,23 +50,36 @@ function updateSound(audio, action, isUserAction = false) {
         setTimeout(() => audioSystemInteraction = false, 100);
 }
 
+function handleAudioEnded(evt) {
+    if (!soundWalkInfo.listeningToPointAudio.hasListenedOnce) {
+        const swInfo = soundWalkInfo.sw;
+        if (!soundWalkInfo.listeningToPointAudio.extra) {
+            const pointInfo = swInfo.points.find(p => p.id === soundWalkInfo.listeningToPointAudio.pointId);
+            if (pointInfo.endMessage) {
+                gameInfoRef.createModalPopup('info', pointInfo.endMessage.title, pointInfo.endMessage.content, [], false, true);
+            }
+        }
+        soundWalkInfo.listeningToPointAudio.hasListenedOnce = true;
+    }
+}
 // Ignore if audio ended (pause event is triggered right before ended event)
 function handleSoundPaused(evt) {
     if (!soundWalkInfo) return;
-    if (evt.target === soundWalkInfo.currentAudio && !evt.target.ended && !audioSystemInteraction) {
+    if (evt.target !== soundWalkInfo.currentAudio) return;
+    if (!evt.target.ended && !audioSystemInteraction) {
         soundWalkInfo.manuallyPaused = true;
     }
 }
 function handleSoundResumed(evt) {
     if (!soundWalkInfo) return;
-    if (evt.target === soundWalkInfo.currentAudio && soundWalkInfo.manuallyPaused && !audioSystemInteraction) {
+    if (evt.target !== soundWalkInfo.currentAudio) return;
+    if (soundWalkInfo.manuallyPaused && !audioSystemInteraction) {
         soundWalkInfo.manuallyPaused = false;
     }
 }
 
 // Init
-function prepareSoundWalks(settings, gameInfo) {
-    swSettings = settings;
+function prepareSoundWalks(gameInfo) {
     gameInfoRef = gameInfo;
 
     // Load audio files
@@ -110,14 +87,17 @@ function prepareSoundWalks(settings, gameInfo) {
     for (let sw of SOUND_WALKS) {
         for (let point of sw.points) {
             swAudios[point.id] = new Audio('audio/soundwalks/' + sw.id + '/' + point.id + sw.audioExt);
+            // swAudios[point.id] = new Audio('audio/test123.mp3');
             swAudios[point.id].volume = sw.pointVolume;
         }
         if (sw.startAudio) {
             swAudios[sw.id + '_start'] = new Audio('audio/soundwalks/' + sw.id + '/start' + sw.audioExt);
+            // swAudios[sw.id + '_start'] = new Audio('audio/test123.mp3');
             swAudios[sw.id + '_start'].volume = sw.pointVolume;
         }
         if (sw.endAudio) {
             swAudios[sw.id + '_end'] = new Audio('audio/soundwalks/' + sw.id + '/end' + sw.audioExt);
+            // swAudios[sw.id + '_end'] = new Audio('audio/test123.mp3');
             swAudios[sw.id + '_end'].volume = sw.pointVolume;
         }
     }
@@ -128,6 +108,7 @@ function prepareSoundWalks(settings, gameInfo) {
         
         audio.addEventListener('pause', handleSoundPaused);
         audio.addEventListener('play', handleSoundResumed);
+        audio.addEventListener('ended', handleAudioEnded);
     }
 }
 
@@ -211,13 +192,18 @@ function getAudioProgressNice() {
 }
 
 function playSoundWalkAudio(pointId, extra = '') {
-    // stopPlayingSoundWalkAudio(); // TEMP cancel prev. one
     let audio = swAudios[pointId + extra];
     if (audio) {
+        // Force stop previous soundWalkInfo.currentAudio if any
+        if (soundWalkInfo.currentAudio) {
+            updateSound(soundWalkInfo.currentAudio, 'pause');
+            soundWalkInfo.currentAudio = null;
+        }
         audio.currentTime = 0;
         updateSound(audio, 'play');
         soundWalkInfo.currentAudio = audio;
         soundWalkInfo.listeningToPointAudio = {
+            hasListenedOnce: false,
             pointId: pointId,
             extra: extra != '' ? extra : null
         };
@@ -241,7 +227,7 @@ function createSoundWalkPoints() {
     // Create markers for current points
     for (let point of currentPoints) {
         let marker = L.marker(point.coords, {
-            icon: swSettings.pointMapIcon
+            icon: mapIcons[point.icon || 'point']
         }).addTo(gameInfoRef.featureGroup);
         marker.bindPopup(point.name);
 
@@ -436,7 +422,24 @@ function finishedSoundWalk() {
     gameInfoRef.endGame(true);
 }
 
-export { prepareSoundWalks, loadSoundWalk, unloadSoundWalk,
+function getAvailableSoundWalks() {
+    let list = [];
+    for (let sw of SOUND_WALKS) {
+        if (sw.public) {
+            list.push({
+                id: sw.id,
+                name: sw.name,
+                creationDate: sw.creationDate,
+                introHtml: sw.introHtml,
+                shortDescHtml: sw.shortDescHtml,
+                previewImageFilename: sw.previewImageFilename
+            });
+        }
+    }
+    return list;
+}
+
+export { prepareSoundWalks, loadSoundWalk, unloadSoundWalk, getAvailableSoundWalks,
     getSoundWalkAudioPlaying, isReadyToStart, getSoundWalkDuration,
     hasPointsToGo, isFarFromNextPoints, getTextOfCurrentAudio,
     pauseUnpauseSoundWalkAudio, isSoundWalkAudioManuallyPaused, getAudioProgressNice };
