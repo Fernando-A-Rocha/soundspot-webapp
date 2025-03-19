@@ -16,7 +16,7 @@ const SOUND_WALKS = [
         points: [
             {
                 id: 'a1',
-                coords: [41.178038, -8.597960],
+                coords: [41.177988, -8.597939],
                 name: 'Escadas secretaria',
                 text: "Bem-vindo à Faculdade de Engenharia da Universidade do Porto, o coração da inovação e da engenharia no Porto! Estás a começar a tua jornada nas escadas da secretaria, o ponto de partida para muitos estudantes. Aqui, os sonhos ganham forma, os projetos começam a ser desenhados e as dúvidas encontram respostas. Olha à tua volta: este é o lugar onde tudo começa. Respira fundo e prepara-te para explorar os cantos e recantos desta faculdade que é tão mais do que um edifício — é um universo de possibilidades. Segue em frente, o próximo ponto já te espera!",
                 next: 'a2'
