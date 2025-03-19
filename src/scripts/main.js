@@ -58,7 +58,7 @@ let gameInfo = {
     waitingInit: true,
     map: null,
     playerMarker: null,
-    playerCircle: null,
+    // playerCircle: null,
     playing: null,
 
     // Geolocation
@@ -79,10 +79,10 @@ function updatePlayerMarker() {
 
     const userCoords = [gameInfo.currentLocation.coords.latitude, gameInfo.currentLocation.coords.longitude];
     gameInfo.playerMarker.setLatLng(userCoords);
-    gameInfo.playerCircle.setLatLng(userCoords);
-    gameInfo.playerCircle.setRadius(gameInfo.currentLocation.coords.accuracy);
-    gameInfo.playerCircle.setPopupContent(transl('Location accuracy: ')
-        + (gameInfo.currentLocation.coords.accuracy).toFixed(2) + 'm');
+    // gameInfo.playerCircle.setLatLng(userCoords);
+    // gameInfo.playerCircle.setRadius(gameInfo.currentLocation.coords.accuracy);
+    // gameInfo.playerCircle.setPopupContent(transl('Location accuracy: ')
+    //     + (gameInfo.currentLocation.coords.accuracy).toFixed(2) + 'm');
 }
 
 // Function to get the user's preferred language
@@ -227,9 +227,9 @@ function initMap() {
     gameInfo.playerMarker = L.marker(DEFAULT_FAKE_LOCATION, {
         icon: MAP_ICONS.player
     }).addTo(gameInfo.featureGroup);
-    gameInfo.playerCircle = L.circle(DEFAULT_FAKE_LOCATION, {
-        opacity: 0.1,
-    }).bindPopup(' ').addTo(gameInfo.featureGroup);
+    // gameInfo.playerCircle = L.circle(DEFAULT_FAKE_LOCATION, {
+    //     opacity: 0.1,
+    // }).bindPopup(' ').addTo(gameInfo.featureGroup);
 
     // Fit the markers in the map view
     // so the user sees even if far away
