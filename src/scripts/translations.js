@@ -42,7 +42,6 @@ const translations = {
         'tutorial-text_html': "<em>Coming soon...</em>",
         'Stop': "Stop",
         'Stop Playing': "Stop Playing",
-        'Back': "Back",
         'stop_playing_confirm_html': `
             <h5>Confirmation</h5>
             <p>You are about to cancel the current game. Are you sure you want to stop playing?</p>
@@ -132,7 +131,6 @@ const translations = {
         'tutorial-text_html': "<em>Brevemente...</em>",
         'Stop': "Parar",
         'Stop Playing': "Parar de Jogar",
-        'Back': "Voltar",
         
         'stop_playing_confirm_html': `
             <h5>Confirmação</h5>
