@@ -1,5 +1,5 @@
-const DISTANCE_WITHIN_POINT = 6; // meters
 const DISTANCE_TOO_FAR_WARNING = 250; // meters
+const RADIUS_POINT_DEFAULT = 15; // meteres
 
 const SOUND_WALKS = [
     {
@@ -247,7 +247,7 @@ function createSoundWalkPoints() {
 
         let circle = L.circle(point.coords, {
             opacity: 0.1,
-            radius: DISTANCE_WITHIN_POINT,
+            radius: point.radius || RADIUS_POINT_DEFAULT,
             color: 'red',
         }).addTo(gameInfoRef.featureGroup);
         

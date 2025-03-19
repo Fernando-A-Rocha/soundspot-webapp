@@ -6,7 +6,7 @@ import { prepareSoundWalks, loadSoundWalk, unloadSoundWalk,
 
 // -------- CONSTANTS --------
 
-const VERSION = 'SoundSpot v0.1.16';
+const VERSION = 'SoundSpot v0.1.17';
 
 const GEOLOCATION_OPTIONS = {
     enableHighAccuracy: true,
@@ -542,8 +542,7 @@ function onClickStartButton(hideCloseButton = true) {
 
 function showChangelogPopupIfNewVersion() {
     const lastVersionSaved = localStorage.getItem('SoundSpot-lastVersion');
-    if (lastVersionSaved !== VERSION) {
-    // if (true) {
+    if (lastVersionSaved && lastVersionSaved !== VERSION) {
         localStorage.setItem('SoundSpot-lastVersion', VERSION);
         createToastNotif('primary', 'transl_New Version', 'transl_HasBeenUpdated_html');
     }
