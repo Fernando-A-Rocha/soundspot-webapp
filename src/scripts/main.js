@@ -6,7 +6,7 @@ import { prepareSoundWalks, loadSoundWalk, unloadSoundWalk,
 
 // -------- CONSTANTS --------
 
-const VERSION = 'SoundSpot v0.1.15';
+const VERSION = 'SoundSpot v0.1.16';
 
 const GEOLOCATION_OPTIONS = {
     enableHighAccuracy: true,
@@ -255,15 +255,27 @@ function createToastNotif(type, title, content) {
     toast.setAttribute('aria-live', 'assertive');
     toast.setAttribute('aria-atomic', 'true');
     toast.setAttribute('data-bs-autohide', 'false');
-    let toastHTML = `
-        <div class="toast-header">
-            <strong class="me-auto text-${type}">${title}</strong>
-            <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Back"></button>
-        </div>
-        <div class="toast-body">
-            ${content}
-        </div>
-    `;
+    let toastHTML = `<div class="toast-header">`;
+
+    // If title starts with transl_, apply data-key
+    if (title.startsWith('transl_')) {
+        let key = title.substring(7);
+        toastHTML += `<strong class="me-auto text-${type}" data-key="${key}"></strong>`;
+    } else {
+        toastHTML += `<strong class="me-auto text-${type}">${title}</strong>`;
+    }
+    toastHTML += `<button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Back"></button>`;
+    
+    toastHTML += `</div>`;
+
+    // If content starts with transl_, apply data-key
+    if (content.startsWith('transl_')) {
+        let key = content.substring(7);
+        toastHTML += `<div class="toast-body" data-key="${key}"></div>`;
+    }
+    else
+        toastHTML += `<div class="toast-body">${content}</div>`;
+
     toast.innerHTML = toastHTML;
     document.body.appendChild(toast);
 
@@ -425,6 +437,14 @@ function beginGame() {
     console.log('Game started');
 
     updateStartStopButton();
+
+    if (gameInfo.currentLocation.coords.accuracy >= ACCURACY_TOO_HIGH && !warnedAboutBadAccuracy) {
+        let warnText = transl('location-not-accurate');
+        warnText = warnText.replace('{ACCURACY}', ACCURACY_TOO_HIGH);
+        
+        createToastNotif('danger', transl('Attention'), warnText);
+        warnedAboutBadAccuracy = true;
+    }
 }
 function endGame(reachedTheEnd) {
     if (!gameInfo.playing) {
@@ -520,17 +540,45 @@ function onClickStartButton(hideCloseButton = true) {
     ], hideCloseButton);
 }
 
+function showChangelogPopupIfNewVersion() {
+    const lastVersionSaved = localStorage.getItem('SoundSpot-lastVersion');
+    if (lastVersionSaved !== VERSION) {
+    // if (true) {
+        localStorage.setItem('SoundSpot-lastVersion', VERSION);
+        createToastNotif('primary', 'transl_New Version', 'transl_HasBeenUpdated_html');
+    }
+}
+
+
+function showIntroModal() {
+    createModalPopup('success', 'transl_Welcome to SoundSpot!', 'transl_IntroNotif_html', [
+        {
+            type: 'dark',
+            content: `<i class="fas fa-language"></i><span class="ms-2" data-key="CurrLanguageName"></span>`,
+            id: 'button_chglangintro',
+            shouldClose: false,
+            onclick_func: onClickChgLangBtn
+        },
+        {
+            type: 'success',
+            key: 'Continue',
+            id: 'button_continue',
+            shouldClose: true,
+            onclick_func: function() {
+                if (isReadyToStart()) {
+                    onClickStartButton(true);
+                }
+            },
+
+        }
+    ], true);
+
+    showChangelogPopupIfNewVersion();
+}
+
 function userPositionSuccess(position) {
     // Ignore if controllable location is enabled
     if (!controllableLocation) {
-
-        if (!gameInfo.currentLocation && position.coords.accuracy >= ACCURACY_TOO_HIGH && !warnedAboutBadAccuracy) {
-            let warnText = transl('location-not-accurate');
-            warnText = warnText.replace('{ACCURACY}', ACCURACY_TOO_HIGH);
-            
-            createToastNotif('danger', transl('Attention'), warnText);
-            warnedAboutBadAccuracy = true;
-        }
 
         // if (gameInfo.lastLocationReceivedAt) {
         //     let diff = new Date() - gameInfo.lastLocationReceivedAt;
@@ -564,27 +612,8 @@ function userPositionSuccess(position) {
         updatePlayerMarker();
 
         if (gameInfo.waitingInit) {
-            createModalPopup('success', 'transl_Welcome to SoundSpot!', 'transl_IntroNotif_html', [
-                {
-                    type: 'dark',
-                    content: `<i class="fas fa-language"></i><span class="ms-2" data-key="CurrLanguageName"></span>`,
-                    id: 'button_chglangintro',
-                    shouldClose: false,
-                    onclick_func: onClickChgLangBtn
-                },
-                {
-                    type: 'success',
-                    key: 'Continue',
-                    id: 'button_continue',
-                    shouldClose: true,
-                    onclick_func: function() {
-                        if (isReadyToStart()) {
-                            onClickStartButton(true);
-                        }
-                    },
-
-                }
-            ], true);
+            showIntroModal();
+            
             gameInfo.map.panTo([position.coords.latitude, position.coords.longitude]);
 
             finishLoading();
@@ -616,6 +645,9 @@ function togControllableLocation() {
     updatePlayerMarker();
     gameInfo.map.panTo(fakeLocation);
     obtainLocation();
+
+    if (gameInfo.waitingInit)
+        showIntroModal();
 
     finishLoading();
 }

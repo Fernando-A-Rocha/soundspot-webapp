@@ -84,6 +84,12 @@ const translations = {
         'Final Audio': "Final Audio",
         'Source Code': "Source Code",
         'Open Source': "Open Source",
+        'New Version': "New Version",
+        'HasBeenUpdated_html': `
+            <h6>SoundSpot has been updated since your last visit!</h6>
+            <p>Thank you for participating in this research project. Your experience is really important to us. Please share your feedback and suggestions by contacting us.</p>
+            <p><strong>Have a great day!</strong></p>
+        `,
     },
     pt: {
         'CurrLanguageName': "PT",
@@ -123,7 +129,7 @@ const translations = {
         `,
         'Tutorial': "Tutorial",
         'Libraries Used': "Bibiliotecas Usadas",
-        // 'tutorial-text_html': "traduzir",
+        'tutorial-text_html': "<em>Brevemente...</em>",
         'Stop': "Parar",
         'Stop Playing': "Parar de Jogar",
         'Back': "Voltar",
@@ -170,6 +176,12 @@ const translations = {
         'Final Audio': "Áudio Final",
         'Source Code': "Código Fonte",
         'Open Source': "Código Aberto",
+        'New Version': "Nova Versão",
+        'HasBeenUpdated_html': `
+            <h6>O SoundSpot recebeu uma nova atualização desde a sua última visita!</h6>
+            <p>Obrigado por participar neste projeto de investigação. A sua experiência é muito importante para nós. Por favor partilhe o seu feedback e sugestões contactando-nos.</p>
+            <p><strong>Tenha um ótimo dia!</strong></p>
+        `,
     }
 };
 
