@@ -285,7 +285,7 @@ function checkPlayerPosition() {
     for (let pointId of soundWalkInfo.currentPointIds) {
         const point = soundWalkInfo.sw.points.find(p => p.id === pointId);
         const distance = L.latLng(point.coords).distanceTo(playerCoords);
-        if (distance <= DISTANCE_WITHIN_POINT) {
+        if (distance <= (point.radius || RADIUS_POINT_DEFAULT)) {
             const withinPointId = pointId;
             let nextPointIds = [];
 
