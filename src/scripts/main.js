@@ -19,7 +19,7 @@ const ZOOM_OPTIONS = {
     max: 19
 }
 
-const ACCURACY_TOO_HIGH = 150; // meters
+const ACCURACY_TOO_HIGH = 100; // meters
 
 const MAP_ICONS = {
     'player': L.icon({
