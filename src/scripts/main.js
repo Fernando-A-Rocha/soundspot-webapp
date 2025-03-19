@@ -6,7 +6,7 @@ import { prepareSoundWalks, loadSoundWalk, unloadSoundWalk,
 
 // -------- CONSTANTS --------
 
-const VERSION = 'SoundSpot v0.1.14';
+const VERSION = 'SoundSpot v0.1.15';
 
 const GEOLOCATION_OPTIONS = {
     enableHighAccuracy: true,
@@ -368,7 +368,7 @@ function showAudioTextModal() {
         title = textInfo[1];
     }
 
-    createModalPopup('info', title, textInfo[0], [], false, true, audioTextModalId);
+    createModalPopup('primary', title, textInfo[0], [], false, true, audioTextModalId);
 }
 
 function stopTestAudio() {
@@ -435,6 +435,15 @@ function userPositionError(err) {
     if (gameInfo.currentLocation && !controllableLocation) {
         gameInfo.locationIsOutdated = true;
         console.log('Location cached is outdated');
+
+        if (err.code === 1) {
+            // Geolocation Permission denied
+            createToastNotif('danger', transl('Error'), transl('unable-to-get-location'));
+        } else if (err.code > 1) {
+            // Position unavailable or timeout
+            // Try to obtain location again
+            obtainLocation();
+        }
         return;
     }
 
