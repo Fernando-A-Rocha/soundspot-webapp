@@ -47,6 +47,9 @@ let controllableLocation = false;
 let warnedAboutBadAccuracy = false;
 
 let loadingDiv = document.getElementById('loading');
+let startStopBtn = document.getElementById('btn_startstop');
+let aboutBtn = document.getElementById('btn_about');
+let chgLangBtn = document.getElementById('btn_chg_lang');
 
 let testAudio;
 
@@ -289,26 +292,38 @@ function createModalPopup(type, title, content, buttons, noCloseButton = false, 
     }
     modalHTML += `role="document">
             <div class="modal-content">
-                <div class="modal-header">
-                    <h2 class="modal-title text-${type}" id="modalTitle">${title}</h2>`;
+                <div class="modal-header">`;
+    // If title starts with transl_, apply data-key
+    if (title.startsWith('transl_')) {
+        let key = title.substring(7);
+        modalHTML += `<h2 class="modal-title text-${type}" id="modalTitle" data-key="${key}"></h2>`;
+    } else
+        modalHTML += `<h2 class="modal-title text-${type}" id="modalTitle">${title}</h2>`;
     if (!noCloseButton) {
         modalHTML += `
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         `;
     }
-    modalHTML += `
-                </div>
-                <div class="modal-body">
-                    ${content}
-                </div>
-                <div class="modal-footer d-flex justify-content-between text-center">`;
+    modalHTML += `</div>`;
+    // If content starts with transl_, apply data-key
+    if (content.startsWith('transl_')) {
+        let key = content.substring(7);
+        modalHTML += `<div class="modal-body" data-key="${key}"></div>`;
+    }
+    else
+        modalHTML += `<div class="modal-body">${content}</div>`;
+    
+    modalHTML += `<div class="modal-footer d-flex justify-content-between text-center">`;
     if (!noCloseButton) {
         modalHTML += `
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" data-key="Close"></button>`;
     }
     if (buttons) {
         buttons.forEach(btn => {
-            modalHTML += `<button type="button" class="btn btn-${btn.type}" data-key="${btn.key}" id="${btn.id}"></button>`;
+            if (btn.content)
+                modalHTML += `<button type="button" class="btn btn-${btn.type}" id="${btn.id}">${btn.content}</button>`;
+            else
+                modalHTML += `<button type="button" class="btn btn-${btn.type}" data-key="${btn.key}" id="${btn.id}"></button>`;
         });
     }
     modalHTML += `
@@ -549,7 +564,14 @@ function userPositionSuccess(position) {
         updatePlayerMarker();
 
         if (gameInfo.waitingInit) {
-            createModalPopup('success', transl('Welcome to SoundSpot!'), transl('IntroNotif_html'), [
+            createModalPopup('success', 'transl_Welcome to SoundSpot!', 'transl_IntroNotif_html', [
+                {
+                    type: 'dark',
+                    content: `<i class="fas fa-language"></i><span class="ms-2" data-key="CurrLanguageName"></span>`,
+                    id: 'button_chglangintro',
+                    shouldClose: false,
+                    onclick_func: onClickChgLangBtn
+                },
                 {
                     type: 'success',
                     key: 'Continue',
@@ -615,21 +637,28 @@ function startWatchingLocation() {
     }
 }
 
-// Change language button
-document.getElementById('link_chg_lang').addEventListener('click', function() {
+function onClickChgLangBtn() {
     currentLanguage = currentLanguage === 'en' ? 'pt' : 'en';
     applyTranslations(currentLanguage);
     localStorage.setItem('language', currentLanguage); // Save preference
+}
+
+// Change language button
+chgLangBtn.addEventListener('click', function() {
+    onClickChgLangBtn();
 });
 
-// About button
-document.getElementById('link_about').addEventListener('click', function() {
+function onClickAboutBtn() {
     let modal = bootstrap.Modal.getInstance(document.getElementById('aboutModal')) || new bootstrap.Modal(document.getElementById('aboutModal'));
     modal.show();
+}
+
+// About button
+aboutBtn.addEventListener('click', function() {
+    onClickAboutBtn();
 });
 
 function updateStartStopButton() {
-    let startStopBtn = document.getElementById('link_startstop');
     if (gameInfo.playing) {
         startStopBtn.setAttribute('data-key', 'Stop');
         startStopBtn.classList.remove('btn-success');
@@ -643,7 +672,7 @@ function updateStartStopButton() {
 }
 
 // Start/Stop button
-document.getElementById('link_startstop').addEventListener('click', function() {
+startStopBtn.addEventListener('click', function() {
     if (gameInfo.playing) {
         createModalPopup('danger', transl('Stop Playing'), transl('stop_playing_confirm_html'), [
             {

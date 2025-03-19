@@ -50,8 +50,8 @@ const translations = {
         'Continue': "Continue",
         'Welcome to SoundSpot!': "Welcome to SoundSpot!",
         'IntroNotif_html': `
-            <p>This application uses your location to provide a sound-based experience.</p>
-            <p><i class="fas fa-language me-2"></i>You may switch the language at any time by clicking the flag icon in the top-right corner.</p>
+            <p><i class="fa-solid fa-location-dot me-1"></i><i class="fa-solid fa-volume-high me-2"></i>This application uses your location to provide a sound-based experience.</p>
+            <p><i class="fas fa-language me-2"></i>You may switch the language at any time by clicking the flag icon.</p>
             <p><strong>Enjoy!</strong></p>
         `,
         'GameIntroText_html': `
@@ -137,7 +137,7 @@ const translations = {
         'Welcome to SoundSpot!': "Bem-vindo ao SoundSpot!",
         'IntroNotif_html': `
             <p><i class="fa-solid fa-location-dot me-1"></i><i class="fa-solid fa-volume-high me-2"></i>Esta aplicação utiliza a sua localização para proporcionar uma experiência baseada em som.</p>
-            <p><i class="fas fa-language me-2"></i>Pode mudar o idioma a qualquer momento clicando na bandeira no canto superior direito.</p>
+            <p><i class="fas fa-language me-2"></i>Pode mudar o idioma a qualquer momento clicando na bandeira.</p>
             <p><strong>Divirta-se!</strong></p>
         `,
         'GameIntroText_html': `
