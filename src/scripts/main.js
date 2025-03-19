@@ -258,7 +258,7 @@ function createToastNotif(type, title, content) {
     } else {
         toastHTML += `<strong class="me-auto text-${type}">${title}</strong>`;
     }
-    toastHTML += `<button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Back"></button>`;
+    toastHTML += `<button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>`;
     
     toastHTML += `</div>`;
 
@@ -537,7 +537,7 @@ function onSelectSoundWalk(swId, preventCloseButton = true) {
     createModalPopup('success', swInfo.name, text, [
         {
             type: 'warning',
-            key: 'Back',
+            content: '<i class="fa-solid fa-arrow-left"></i>',
             id: 'button_tgoBack',
             shouldClose: true,
             onclick_func: onClickStartButton,
