@@ -529,6 +529,14 @@ function hideLoadingScreen() {
     }
 }
 
+function getFlagEmoji(countryCode) {
+    const codePoints = countryCode
+        .toUpperCase()
+        .split('')
+        .map(char =>  127397 + char.charCodeAt());
+    return String.fromCodePoint(...codePoints);
+}
+
 function onSelectSoundWalk(swId, preventCloseButton = true) {
     if (gameInfo.playing) return;
 
@@ -547,6 +555,7 @@ function onSelectSoundWalk(swId, preventCloseButton = true) {
     const swID = swInfo.id;
 
     let contentHtml = `<img class="img-fluid mb-3" src="images/soundwalks/${swID}/${swInfo.previewImageFilename}" alt="${swInfo.name}">`;
+    contentHtml += `<p><span data-key="Audio"></span>: ${getFlagEmoji(swInfo.audioLang)}</span>`;
     contentHtml += `<p data-key="${swID}_intro_html"></p>`;
     contentHtml += transl('GameIntroText_html');
     contentHtml = contentHtml.replace('{DURATION}', getSoundWalkDuration(swID));
@@ -593,7 +602,12 @@ function onClickStartButton(preventCloseButton = true) {
             <div class="card-body">
                 <h5 class="card-title">${sw.name}</h5>
                 <p class="card-text" data-key="${sw.id}_shortDesc_html"></p>
-                <span><i class="fa-solid fa-clock me-2"></i><strong>${getSoundWalkDuration(sw.id)} min</strong></span>
+
+                <div class="d-flex justify-content-between">
+                    <span><i class="fa-solid fa-clock me-2"></i><strong>${getSoundWalkDuration(sw.id)} min</strong></span>
+                    <span><span data-key="Audio"></span>: ${getFlagEmoji(sw.audioLang)}</span>
+                    <span class="text-muted">${sw.creationDate}</span>
+                </div>
             </div>
             <div class="card-footer">
                 <button type="button" id="${btnId}" class="btn btn-primary" data-key='Select'></button>

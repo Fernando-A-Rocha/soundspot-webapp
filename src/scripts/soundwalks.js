@@ -444,7 +444,8 @@ function getAvailableSoundWalks() {
                 id: sw.id,
                 name: sw.name,
                 creationDate: sw.creationDate,
-                previewImageFilename: sw.previewImageFilename
+                previewImageFilename: sw.previewImageFilename,
+                audioLang:  sw.audioLang,
             });
         }
     }

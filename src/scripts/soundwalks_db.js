@@ -5,7 +5,8 @@ const SOUND_WALKS = [
     {
         id: 'test1',
         public: true,
-        creationDate: '01-03-2025',
+        audioLang: 'pt',
+        creationDate: '01/03/2025',
         previewImageFilename: 'feup.jpg',
         name: 'FEUP Demo',
         shortDescHtml: {
@@ -14,11 +15,9 @@ const SOUND_WALKS = [
         },
         introHtml: {
             pt: `<p>Vai experienciar uma <em>sound walk</em> pela Faculdade de Engenharia.
-                Irá ouvir uma história enquanto caminha pelo campus, passando de um ponto para outro.
-                <em>Áudio em português 🇵🇹.</em></p>`,
+                Irá ouvir uma história enquanto caminha pelo campus, passando de um ponto para outro.</p>`,
             en: `<p>You will experience a <em>sound walk</em> through the Faculty of Engineering.
-                You will hear a story as you walk around the campus, moving from one spot to another.
-                <em>Audio in Portuguese 🇵🇹.</em></p>`,
+                You will hear a story as you walk around the campus, moving from one spot to another.</p>`,
         },
         audioExt: '.m4a',
         startAudio: {
@@ -86,7 +85,8 @@ const SOUND_WALKS = [
     {
         id: 'playtheodds1',
         public: true,
-        creationDate: '19-03-2025',
+        audioLang: 'pt',
+        creationDate: '19/03/2025',
         previewImageFilename: 'parqueasprela.jpg',
         name: 'PlayTheOdds Asprela',
         shortDescHtml: {
@@ -94,10 +94,8 @@ const SOUND_WALKS = [
             en: 'A sound walk about the impact of hereditary cancer, silence, and the importance of sharing within a family.',
         },
         introHtml: {
-            pt: `<p>Estás prestes a embarcar numa sound walk, uma experiência sonora imersiva que te guiará por uma história real enquanto caminhas. À medida que avanças, irás descobrir diferentes pontos do percurso, cada um trazendo um novo capítulo da narrativa. Sempre que chegares a um ponto marcado no mapa, poderás ouvir a próxima parte da história e participar em pequenos desafios. Deixa-te envolver pelo som, pelo espaço e pela caminhada.
-                <em>Áudio em português 🇵🇹.</em></p>`,
-            en: `<p>You are about to embark on a sound walk, an immersive audio experience that will guide you through a real story as you walk. As you move forward, you will discover different points along the way, each bringing a new chapter of the narrative. Whenever you reach a marked point on the map, you can listen to the next part of the story and participate in small challenges. Let yourself be enveloped by sound, space, and walking.
-                <em>Audio in Portuguese 🇵🇹.</em></p>`,
+            pt: `<p>Estás prestes a embarcar numa sound walk, uma experiência sonora imersiva que te guiará por uma história real enquanto caminhas. À medida que avanças, irás descobrir diferentes pontos do percurso, cada um trazendo um novo capítulo da narrativa. Sempre que chegares a um ponto marcado no mapa, poderás ouvir a próxima parte da história e participar em pequenos desafios. Deixa-te envolver pelo som, pelo espaço e pela caminhada.</p>`,
+            en: `<p>You are about to embark on a sound walk, an immersive audio experience that will guide you through a real story as you walk. As you move forward, you will discover different points along the way, each bringing a new chapter of the narrative. Whenever you reach a marked point on the map, you can listen to the next part of the story and participate in small challenges. Let yourself be enveloped by sound, space, and walking.</p>`,
         },
         audioExt: '.mp3',
         startAudio: {

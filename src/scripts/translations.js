@@ -61,6 +61,7 @@ const translations = {
             <p>To start this adventure, press the <strong>Start</strong> button.</p>
             <p><i class="fa-solid fa-life-ring me-2"></i>Later, if you get stuck or lost during the experience, click the <strong>About</strong> button to find the Tutorial and other Help instructions.</p>
         `,
+        'Audio': "Audio",
         'Test Audio': "Test Audio",
         'Not Playing': "Not Playing",
         'click_start_text': "Press Start to begin playing!",
@@ -151,6 +152,7 @@ const translations = {
             <p>Para começar esta aventura, carregue no botão <strong>Iniciar</strong>.</p>
             <p><i class="fa-solid fa-life-ring me-2"></i>Mais tarde, se precisar de ajuda durante a experiência, clique no botão <strong>Sobre</strong> para encontrar o Tutorial.</p>
         `,
+        'Audio': "Áudio",
         'Test Audio': "Testar Áudio",
         'Not Playing': "Fora de Jogo",
         'click_start_text': "Carregue em Iniciar para jogar!",
