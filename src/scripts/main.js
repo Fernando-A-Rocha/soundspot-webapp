@@ -8,6 +8,7 @@ import { prepareSoundWalks, loadSoundWalk, unloadSoundWalk, getAvailableSoundWal
 // -------- CONSTANTS --------
 
 const VERSION = 'SoundSpot v0.1.21';
+const VERSION_DATE = '20/03/2025';
 
 const GEOLOCATION_OPTIONS = {
     enableHighAccuracy: true,
@@ -815,6 +816,11 @@ function onClickAboutBtn() {
                     
                     <ol>
                         <li>
+                            <h5 data-key="Version"></h5>
+                            <p>${VERSION} - ${VERSION_DATE}</p>
+                        </li>
+
+                        <li>
                             <h5 data-key="Tutorial"></h5>
                             <p data-key="tutorial-text_html"></p>
                         </li>
@@ -837,11 +843,6 @@ function onClickAboutBtn() {
                         <li>
                             <h5 data-key="Privacy & Data"></h5>
                             <div data-key="privacy-text_html"></div>
-                        </li>
-
-                        <li>
-                            <h5 data-key="Version"></h5>
-                            <p>${VERSION}</p>
                         </li>
                     </ol>
                 </div>
