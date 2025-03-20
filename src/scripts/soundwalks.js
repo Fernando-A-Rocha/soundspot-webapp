@@ -82,6 +82,21 @@ function handleSoundResumed(evt) {
 function prepareSoundWalks(gameInfo) {
     gameInfoRef = gameInfo;
 
+    // Load translations into gameInfo.swTranslations
+    for (let sw of SOUND_WALKS) {
+        if (sw.introHtml) {
+            for (let lang of Object.keys(sw.introHtml)) {
+                gameInfoRef.swTranslations[lang][sw.id + '_intro_html'] = sw.introHtml[lang];
+            }
+        }
+        if (sw.shortDescHtml) {
+            for (let lang of Object.keys(sw.shortDescHtml)) {
+                gameInfoRef.swTranslations[lang][sw.id + '_shortDesc_html'] = sw.shortDescHtml[lang];
+            }
+        }
+    }
+    
+
     // Load audio files
     swAudios = {};
     for (let sw of SOUND_WALKS) {
@@ -337,8 +352,7 @@ function hasPointsToGo() {
     return soundWalkInfo.currentPointIds.length > 0;
 }
 
-function isReadyToStart() {
-    // Check if all audios have loaded metadata
+function haveAudiosLoadedMetadata() {
     for (let audio of Object.values(swAudios)) {
         if (audio.readyState < 1) { // HTMLMediaElement.HAVE_METADATA
             return false;
@@ -430,8 +444,6 @@ function getAvailableSoundWalks() {
                 id: sw.id,
                 name: sw.name,
                 creationDate: sw.creationDate,
-                introHtml: sw.introHtml,
-                shortDescHtml: sw.shortDescHtml,
                 previewImageFilename: sw.previewImageFilename
             });
         }
@@ -440,6 +452,6 @@ function getAvailableSoundWalks() {
 }
 
 export { prepareSoundWalks, loadSoundWalk, unloadSoundWalk, getAvailableSoundWalks,
-    getSoundWalkAudioPlaying, isReadyToStart, getSoundWalkDuration,
+    getSoundWalkAudioPlaying, haveAudiosLoadedMetadata, getSoundWalkDuration,
     hasPointsToGo, isFarFromNextPoints, getTextOfCurrentAudio,
     pauseUnpauseSoundWalkAudio, isSoundWalkAudioManuallyPaused, getAudioProgressNice };

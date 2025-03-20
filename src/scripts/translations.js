@@ -51,7 +51,7 @@ const translations = {
         'Welcome to SoundSpot!': "Welcome to SoundSpot!",
         'IntroNotif_html': `
             <p><i class="fa-solid fa-location-dot me-1"></i><i class="fa-solid fa-volume-high me-2"></i>This application uses your location to provide a sound-based experience.</p>
-            <p><i class="fas fa-language me-2"></i>You may switch the language by clicking the flag icon.</p>
+            <p><i class="fas fa-language me-2"></i>You may switch the language by clicking the button with the flag icon.</p>
             <p><strong>Enjoy!</strong></p>
         `,
         'SelectorText_html': `<p>Choose one of the following location-based sound experiences, that are called <em>sound walks</em>.</p>`,
@@ -141,7 +141,7 @@ const translations = {
         'Welcome to SoundSpot!': "Bem-vindo ao SoundSpot!",
         'IntroNotif_html': `
             <p><i class="fa-solid fa-location-dot me-1"></i><i class="fa-solid fa-volume-high me-2"></i>Esta aplicação utiliza a sua localização para proporcionar uma experiência baseada em som.</p>
-            <p><i class="fas fa-language me-2"></i>Pode mudar o idioma clicando na bandeira.</p>
+            <p><i class="fas fa-language me-2"></i>Pode mudar o idioma clicando no botão que tem uma bandeira.</p>
             <p><strong>Divirta-se!</strong></p>
         `,
         'SelectorText_html': `<p>Escolha uma das seguintes experiências sonoras baseadas em localização, chamadas <em>sound walks</em>.</p>`,

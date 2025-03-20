@@ -7,7 +7,7 @@ const SOUND_WALKS = [
         public: true,
         creationDate: '01-03-2025',
         previewImageFilename: 'feup.jpg',
-        name: 'Sound Walk FEUP',
+        name: 'FEUP Demo',
         shortDescHtml: {
             pt: 'Uma viagem pela Faculdade de Engenharia da Universidade do Porto.',
             en: 'A journey through the Faculty of Engineering of the University of Porto.',
@@ -88,7 +88,7 @@ const SOUND_WALKS = [
         public: true,
         creationDate: '19-03-2025',
         previewImageFilename: 'parqueasprela.jpg',
-        name: 'Sound Walk PlayTheOdds',
+        name: 'PlayTheOdds Asprela',
         shortDescHtml: {
             pt: 'Uma sound walk sobre o impacto do cancro hereditário, o silêncio e a importância da partilha em família.',
             en: 'A sound walk about the impact of hereditary cancer, silence, and the importance of sharing within a family.',
