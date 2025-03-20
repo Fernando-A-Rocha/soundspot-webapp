@@ -830,7 +830,7 @@ function onClickAboutBtn() {
                             <p data-key="credits-text_html"></p>
 
                             <h6 data-key="Source Code"></h6>
-                            <p><a href="https://github.com/Fernando-A-Rocha/soundwalks1" target="_blank">GitHub <i class="fa-brands fa-github"></i></a> (<span data-key="Open Source"></span>) - AGPLv3 License</p>
+                            <p><a href="https://github.com/Fernando-A-Rocha/soundspot-webapp" target="_blank">GitHub <i class="fa-brands fa-github"></i></a> (<span data-key="Open Source"></span>) - AGPLv3 License</p>
 
                             <h6 data-key="Libraries Used"></h6>
                             <ul>
