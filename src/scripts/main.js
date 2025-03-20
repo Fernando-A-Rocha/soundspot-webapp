@@ -530,11 +530,12 @@ function onSelectSoundWalk(swId, preventCloseButton = true) {
 
     const swID = swInfo.id;
 
-    let text = swInfo.introHtml[gameInfo.currentLanguage] || swInfo.introHtml['en'];
-    text += transl('GameIntroText_html');
-    text = text.replace('{DURATION}', getSoundWalkDuration(swID));
+    let contentHtml = `<img src="images/soundwalks/${swID}/${swInfo.previewImageFilename}" class="img-fluid mb-3" alt="${swInfo.name}">`;
+    contentHtml += swInfo.introHtml[gameInfo.currentLanguage] || swInfo.introHtml['en'];
+    contentHtml += transl('GameIntroText_html');
+    contentHtml = contentHtml.replace('{DURATION}', getSoundWalkDuration(swID));
 
-    createModalPopup('success', swInfo.name, text, [
+    createModalPopup('success', swInfo.name, contentHtml, [
         {
             type: 'warning',
             content: '<i class="fa-solid fa-arrow-left"></i>',
@@ -567,17 +568,20 @@ function onClickStartButton(preventCloseButton = true) {
     const soundwalks = getAvailableSoundWalks()
 
     let contentHtml = transl('SelectorText_html');
-    contentHtml += `<div class="container mt-4"><div class="row g-3">`;
+    contentHtml += `<div class="container mt-4"><div class="row">`;
     soundwalks.forEach(sw => {
         const swDesc = sw.shortDescHtml[gameInfo.currentLanguage] || sw.shortDescHtml['en'];
         const btnId = `btn-select-${sw.name}`;
-        contentHtml += `<div class="col-12 col-sm-6 col-lg-4">
-        <div class="card" style="width: 18rem;">
+        contentHtml += `<div class="col-sm-6 mb-3 mb-sm-0">
+        <div class="card">
             <img src="images/soundwalks/${sw.id}/${sw.previewImageFilename}" class="card-img-top" alt="${sw.name}">
             <div class="card-body">
                 <h5 class="card-title">${sw.name}</h5>
                 <p class="card-text">${swDesc}</p>
-                <button type="button" id="${btnId}" class="btn btn-primary" data-key='Select'></a>
+                <span><i class="fa-solid fa-clock me-2"></i><strong>${getSoundWalkDuration(sw.id)} min</strong></span>
+            </div>
+            <div class="card-footer">
+                <button type="button" id="${btnId}" class="btn btn-primary" data-key='Select'></button>
             </div>
         </div></div>`;
     });

@@ -87,7 +87,7 @@ const SOUND_WALKS = [
         id: 'playtheodds1',
         public: true,
         creationDate: '19-03-2025',
-        previewImageFilename: 'preview.png',
+        previewImageFilename: 'parqueasprela.jpg',
         name: 'Sound Walk PlayTheOdds',
         shortDescHtml: {
             pt: 'Uma sound walk sobre o impacto do cancro hereditário, o silêncio e a importância da partilha em família.',
