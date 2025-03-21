@@ -14,28 +14,28 @@ let audioSystemInteraction = false;
 let mapIcons = {
     'point': L.icon({
         iconUrl: 'images/mapicons/pin.png',
-        iconSize: [64, 64],
-        iconAnchor: [32, 42],
+        iconSize: [40, 40],
+        iconAnchor: [20, 30],
     }),
     'number-1': L.icon({
         iconUrl: 'images/mapicons/1.png',
-        iconSize: [50, 50],
-        iconAnchor: [25, 25],
+        iconSize: [40, 40],
+        iconAnchor: [20, 20],
     }),
     'number-2': L.icon({
         iconUrl: 'images/mapicons/2.png',
-        iconSize: [50, 50],
-        iconAnchor: [25, 25],
+        iconSize: [40, 40],
+        iconAnchor: [20, 20],
     }),
     'number-3': L.icon({
         iconUrl: 'images/mapicons/3.png',
-        iconSize: [50, 50],
-        iconAnchor: [25, 25],
+        iconSize: [40, 40],
+        iconAnchor: [20, 20],
     }),
     'number-4': L.icon({
         iconUrl: 'images/mapicons/4.png',
-        iconSize: [50, 50],
-        iconAnchor: [25, 25],
+        iconSize: [40, 40],
+        iconAnchor: [20, 20],
     }),
 }
 

@@ -26,8 +26,8 @@ const ACCURACY_TOO_HIGH = 100; // meters
 const MAP_ICONS = {
     'player': L.icon({
         iconUrl: 'images/mapicons/player.png',
-        iconSize: [64, 64],
-        iconAnchor: [32, 60],
+        iconSize: [40, 40],
+        iconAnchor: [20, 35],
     }),
 }
 
