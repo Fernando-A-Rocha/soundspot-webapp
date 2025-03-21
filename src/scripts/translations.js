@@ -79,6 +79,9 @@ const translations = {
         'NotReadyToStart_html': `
             <p>Please wait while the application loads. Try again in a few seconds...</p>
         `,
+        'AudiosNotReady_html': `
+            <p>Please wait for the audio files to finish loading. Try again in a few seconds...</p>
+        `,
         'Initial Audio': "Initial Audio",
         'Final Audio': "Final Audio",
         'Source Code': "Source Code",
@@ -169,6 +172,9 @@ const translations = {
         'Control Location': "Controlar Localização",
         'NotReadyToStart_html': `
             <p>Por favor aguarde enquanto a aplicação carrega. Tente novamente em alguns segundos...</p>
+        `,
+        'AudiosNotReady_html': `
+            <p>Por favor aguarde que os ficheiros de áudio terminem de carregar. Tente novamente em alguns segundos...</
         `,
         'Initial Audio': "Áudio Inicial",
         'Final Audio': "Áudio Final",

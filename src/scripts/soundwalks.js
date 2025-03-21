@@ -356,10 +356,21 @@ function hasPointsToGo() {
     return soundWalkInfo.currentPointIds.length > 0;
 }
 
-function haveAudiosLoadedMetadata() {
-    for (let audio of Object.values(swAudios)) {
-        if (audio.readyState < 1) { // HTMLMediaElement.HAVE_METADATA
-            return false;
+function haveAudiosLoaded(what) {
+    if (what === 'metadata') {
+        for (let audio of Object.values(swAudios)) {
+            if (audio.readyState < 1) { // HTMLMediaElement.HAVE_METADATA
+                return false;
+            }
+        }
+    } else if (what === 'ready_to_play') {
+        for (let audio of Object.values(swAudios)) {
+            // if (audio.readyState < 4) { // HTMLMediaElement.HAVE_ENOUGH_DATA
+            if (audio.readyState < 2) { // HTMLMediaElement.HAVE_CURRENT_DATA
+                console.log(audio, "ready state: ", audio.readyState);
+                return false;
+            }
+            console.log(audio, "ready state: ", audio.readyState);
         }
     }
     return true;
@@ -457,6 +468,6 @@ function getAvailableSoundWalks() {
 }
 
 export { prepareSoundWalks, loadSoundWalk, unloadSoundWalk, getAvailableSoundWalks,
-    getSoundWalkAudioPlaying, haveAudiosLoadedMetadata, getSoundWalkDuration,
+    getSoundWalkAudioPlaying, haveAudiosLoaded, getSoundWalkDuration,
     hasPointsToGo, isFarFromNextPoints, getTextOfCurrentAudio,
     pauseUnpauseSoundWalkAudio, isSoundWalkAudioManuallyPaused, getAudioProgressNice };

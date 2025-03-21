@@ -1,7 +1,7 @@
 import translations from './translations.js';
 
 import { prepareSoundWalks, loadSoundWalk, unloadSoundWalk, getAvailableSoundWalks,
-    getSoundWalkAudioPlaying, haveAudiosLoadedMetadata, getSoundWalkDuration,
+    getSoundWalkAudioPlaying, haveAudiosLoaded, getSoundWalkDuration,
     hasPointsToGo, isFarFromNextPoints,pauseUnpauseSoundWalkAudio,
     isSoundWalkAudioManuallyPaused, getAudioProgressNice, getTextOfCurrentAudio } from './soundwalks.js';
 
@@ -449,7 +449,12 @@ function playTestAudio() {
 
 function beginGame(data) {
     if (gameInfo.playing) {
-        return;
+        return false;
+    }
+
+    if (!haveAudiosLoaded('ready_to_play')) {
+        createToastNotif('danger', transl('Attention'), transl('AudiosNotReady_html'), true);
+        return false;
     }
 
     stopTestAudio();
@@ -462,7 +467,7 @@ function beginGame(data) {
     } catch (error) {
         console.error(error);
         createModalPopup('danger', transl('Error'), transl('FailedToLoad'));
-        return;
+        return false;
     }
     gameInfo.playing = soundwalkLoaded;
 
@@ -481,6 +486,8 @@ function beginGame(data) {
         createToastNotif('danger', transl('Attention'), warnText, true);
         gameInfo.warnedAboutBadAccuracy = true;
     }
+
+    return true;
 }
 function endGame(reachedTheEnd) {
     if (!gameInfo.playing) {
@@ -577,9 +584,9 @@ function onSelectSoundWalk(swId, preventCloseButton = true) {
             type: 'warning',
             content: '<i class="fa-solid fa-arrow-left"></i>',
             id: 'button_tgoBack',
-            shouldClose: true,
             onclick_func: onClickStartButton,
-            onclick_func_data: preventCloseButton
+            onclick_func_data: preventCloseButton,
+            closeOnFuncSuccess: true
         },
         {
             type: 'info',
@@ -592,18 +599,18 @@ function onSelectSoundWalk(swId, preventCloseButton = true) {
             type: 'success',
             key: 'Start',
             id: 'button_beginGame',
-            shouldClose: true,
             onclick_func: beginGame,
             onclick_func_data: {
                 swID: swID
             },
+            closeOnFuncSuccess: true
         },
     ], preventCloseButton);
 }
 
 function onClickStartButton(preventCloseButton = true) {
 
-    if (!haveAudiosLoadedMetadata()) {
+    if (!haveAudiosLoaded('metadata')) {
         createToastNotif('danger', transl('Attention'), transl('NotReadyToStart_html'), true);
         return false;
     }
@@ -691,7 +698,6 @@ function showIntroModal() {
             type: 'success',
             key: 'Continue',
             id: 'button_continue',
-            shouldClose: false,
             onclick_func: onClickStartButton,
             onclick_func_data: true,
             closeOnFuncSuccess: true,
