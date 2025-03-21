@@ -1,5 +1,9 @@
-# Soundwalks Prototype #1
+# SoundSpot Web App
+
+Work-in-progress prototype
 
 **Author**: Fernando Rocha ([github.com/Fernando-A-Rocha](https://github.com/Fernando-A-Rocha))
 
-**Code**: [Link to src folder](./src)
+**Code**: [Located inside the `src` folder](./src)
+
+**License**: See the [LICENSE](./LICENSE) file for more information
