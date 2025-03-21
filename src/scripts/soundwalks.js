@@ -370,7 +370,7 @@ function haveAudiosLoaded(what) {
                 console.log(audio, "ready state: ", audio.readyState);
                 return false;
             }
-            console.log(audio, "ready state: ", audio.readyState);
+            // console.log(audio, "ready state: ", audio.readyState);
         }
     }
     return true;
