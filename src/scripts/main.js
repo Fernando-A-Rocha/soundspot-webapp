@@ -7,7 +7,7 @@ import { prepareSoundWalks, loadSoundWalk, unloadSoundWalk, getAvailableSoundWal
 
 // -------- CONSTANTS --------
 
-const VERSION = 'SoundSpot v0.1.22';
+const VERSION = 'SoundSpot v0.1.23';
 const VERSION_DATE = '20/03/2025';
 
 const GEOLOCATION_OPTIONS = {
@@ -260,7 +260,7 @@ function initMap() {
     gameInfo.map.on('click', onMapClick)
 }
 
-function createToastNotif(type, title, content) {
+function createToastNotif(type, title, content, autoHide = false) {
     const toastId = 'notif-' + type + '-' + title;
     // Check in DOM if toast with the same id already exists, delete it if so
     let existingToast = document.getElementById(toastId);
@@ -268,12 +268,12 @@ function createToastNotif(type, title, content) {
         existingToast.remove();
     }
     let toast = document.createElement('div');
-    toast.classList.add('toast', 'fade', 'show', 'custom-centered-notif');
+    toast.classList.add('toast', 'fade', 'custom-centered-notif');
     toast.setAttribute('id', toastId);
     toast.setAttribute('role', 'alert');
     toast.setAttribute('aria-live', 'assertive');
     toast.setAttribute('aria-atomic', 'true');
-    toast.setAttribute('data-bs-autohide', 'false');
+    toast.setAttribute('data-bs-autohide', autoHide ? 'true' : 'false');
     let toastHTML = `<div class="toast-header">`;
 
     // If title starts with transl_, apply data-key
@@ -371,10 +371,14 @@ function createModalPopup(type, title, content, buttons = [], noCloseButton = fa
             const buttonElement = modal.querySelector(`#${btn.id}`);
             if (buttonElement && (btn.onclick_func || btn.shouldClose)) {
                 buttonElement.addEventListener('click', () => {
+                    let shouldClose = btn.shouldClose;
                     if (btn.onclick_func) {
-                        btn.onclick_func(btn.onclick_func_data || null);
+                        const result = btn.onclick_func(btn.onclick_func_data || null);
+                        if (btn.closeOnFuncSuccess && result) {
+                            shouldClose = true;
+                        }
                     }
-                    if (btn.shouldClose) {
+                    if (shouldClose) {
                         const modalElement = document.getElementById(modalId);
                         const modalInstance = bootstrap.Modal.getInstance(modalElement);
                         modalInstance.hide();
@@ -474,7 +478,7 @@ function beginGame(data) {
         let warnText = transl('location-not-accurate');
         warnText = warnText.replace('{ACCURACY}', ACCURACY_TOO_HIGH);
         
-        createToastNotif('danger', transl('Attention'), warnText);
+        createToastNotif('danger', transl('Attention'), warnText, true);
         gameInfo.warnedAboutBadAccuracy = true;
     }
 }
@@ -553,11 +557,6 @@ function getFlagEmoji(countryCode) {
 function onSelectSoundWalk(swId, preventCloseButton = true) {
     if (gameInfo.playing) return;
 
-    if (!haveAudiosLoadedMetadata()) {
-        createToastNotif('danger', transl('Attention'), transl('NotReadyToStart_html'));
-        return;
-    }
-
     const soundwalks = getAvailableSoundWalks();
     const swInfo = soundwalks.find(sw => sw.id === swId);
     if (!swInfo) {
@@ -603,6 +602,12 @@ function onSelectSoundWalk(swId, preventCloseButton = true) {
 }
 
 function onClickStartButton(preventCloseButton = true) {
+
+    if (!haveAudiosLoadedMetadata()) {
+        createToastNotif('danger', transl('Attention'), transl('NotReadyToStart_html'), true);
+        return false;
+    }
+
     const soundwalks = getAvailableSoundWalks()
 
     let contentHtml = transl('SelectorText_html');
@@ -628,7 +633,6 @@ function onClickStartButton(preventCloseButton = true) {
         </div></div>`;
     });
     contentHtml += `</div></div>`;
-
 
     let btns = [];
     if (preventCloseButton)
@@ -660,6 +664,8 @@ function onClickStartButton(preventCloseButton = true) {
             onSelectSoundWalk(sw.id, preventCloseButton);
         });
     });
+
+    return true;
 }
 
 function showChangelogPopupIfNewVersion() {
@@ -685,13 +691,10 @@ function showIntroModal() {
             type: 'success',
             key: 'Continue',
             id: 'button_continue',
-            shouldClose: true,
-            onclick_func: function() {
-                if (haveAudiosLoadedMetadata()) {
-                    onClickStartButton(true);
-                }
-            },
-
+            shouldClose: false,
+            onclick_func: onClickStartButton,
+            onclick_func_data: true,
+            closeOnFuncSuccess: true,
         },
         {
             type: 'secondary',
