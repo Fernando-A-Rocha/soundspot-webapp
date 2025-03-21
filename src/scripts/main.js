@@ -7,7 +7,7 @@ import { prepareSoundWalks, loadSoundWalk, unloadSoundWalk, getAvailableSoundWal
 
 // -------- CONSTANTS --------
 
-const VERSION = 'SoundSpot v0.1.21';
+const VERSION = 'SoundSpot v0.1.22';
 const VERSION_DATE = '20/03/2025';
 
 const GEOLOCATION_OPTIONS = {
@@ -61,6 +61,7 @@ let gameInfo = {
         en: {},
         pt: {},
     },
+    hasOpenedTextTranscript: false,
 
     // Geolocation
     watchId: null,
@@ -174,7 +175,14 @@ function updateInfoBar() {
             wrnStr += `${getAudioProgressNice()}`;
             if (getTextOfCurrentAudio()) {
                 // Open text modal button
-                wrnStr += `<button class="btn btn-secondary" onclick="showAudioTextModal()"><i class="fa-solid fa-book-open"></i></button>`;
+                wrnStr += `<button class="btn btn-secondary position-relative"
+                onclick="showAudioTextModal()"><i class="fa-solid fa-book-open"></i>`;
+                if (!gameInfo.hasOpenedTextTranscript) {
+                    wrnStr += `<span class="position-absolute top-0 start-100 translate-middle p-2 bg-danger border border-light rounded-circle">
+                                    <span class="visually-hidden">New alerts</span>
+                                </span>`;
+                }
+                wrnStr += `</button>`;
             }
         }
         let additionalStr = "";
@@ -409,6 +417,10 @@ function showAudioTextModal() {
     } else {
         title = textInfo[1];
     }
+
+    title = `<i class="fa-solid fa-book-open me-2"></i>${title}`;
+
+    gameInfo.hasOpenedTextTranscript = true;
 
     createModalPopup('primary', title, textInfo[0], [], false, true, audioTextModalId);
 }

@@ -22,6 +22,10 @@ const SOUND_WALKS = [
         audioExt: '.m4a',
         startAudio: {
             text: "Bem-vindo ao primeiro sound walk teste da FEUP. Dirige-te ao primeiro ponto indicado no mapa. Bom passeio!",
+            endMessage: {
+                title: 'Vamos começar!',
+                content: `Dirige-te à escadaria da entrada principal da FEUP.<br>Esse local é o <strong>ponto marcado no mapa</strong>, e dará início ao teu passeio.`,
+            }
         },
         endAudio: {
             text: "Obrigado por teres feito este passeio connosco. Até à próxima!",
@@ -31,14 +35,14 @@ const SOUND_WALKS = [
             {
                 id: 'a1',
                 coords: [41.177988, -8.597939],
-                name: 'Escadas secretaria',
+                name: 'Escadaria principal',
                 text: "Bem-vindo à Faculdade de Engenharia da Universidade do Porto, o coração da inovação e da engenharia no Porto! Estás a começar a tua jornada nas escadas da secretaria, o ponto de partida para muitos estudantes. Aqui, os sonhos ganham forma, os projetos começam a ser desenhados e as dúvidas encontram respostas. Olha à tua volta: este é o lugar onde tudo começa. Respira fundo e prepara-te para explorar os cantos e recantos desta faculdade que é tão mais do que um edifício — é um universo de possibilidades. Segue em frente, o próximo ponto já te espera!",
-                next: 'a2'
+                next: 'a2',
             },
             {
                 id: 'a2',
                 coords: [41.177855, -8.597236],
-                name: 'Início do corredor edifício B',
+                name: 'Início do corredor',
                 text: "Estás agora no início do corredor do Edifício B, um dos eixos principais da FEUP. Este corredor já viu milhares de estudantes a caminhar, a correr para as aulas, a discutir projetos ou até a encontrar inspiração para aquela ideia que parecia impossível. Repara nas salas à tua volta: aqui, a teoria encontra a prática, e os desafios transformam-se em soluções. Continua a caminhar e deixa-te levar pelo ritmo deste espaço que pulsa com energia e criatividade.",
                 next: 'a3'
             },
@@ -104,6 +108,10 @@ const SOUND_WALKS = [
                     O caminho que iremos percorrer começa no ponto 1, numa das entradas do Parque da Asprela. Para lá chegar, poderão guiar-se pelo mapa que veem no vosso telemóvel ou pela folha que vos foi dada. Sempre que chegarem a um dos pontos, devem selecionar o número correspondente no mapa do vosso ecrã, para poderem ouvir um som. 	
                     Cada ponto tem um desafio, que deverá ser respondido na folha de papel. 
                     Vamos a isto? Vemo-nos no ponto 1!`,
+            endMessage: {
+                title: 'Vamos começar!',
+                content: `Dirige-te ao primeiro ponto que fica numa das entradas Sul do Parque da Asprela, junto ao cruzamento da Rua Alfredo Allen com a Rua Júlio Amaral de Caravalho.<br>Esse local é o <strong>ponto [1] marcado no mapa</strong>, e dará início ao teu passeio.`
+            }
         },
         endAudio: {
             text: `Chegamos ao último ponto do nosso passeio, mas os desafios continuam. Estou feliz por agora estar mais próximo da Beatriz. A Maria também está mais disponível para falar connosco, e este jardim tornou-se um ótimo local para uma caminhada a três. Agradeço-vos muito por terem estado desse lado, e por toda a ajuda que nos deram. 

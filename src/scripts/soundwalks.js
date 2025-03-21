@@ -53,11 +53,14 @@ function updateSound(audio, action, isUserAction = false) {
 function handleAudioEnded(evt) {
     if (!soundWalkInfo.listeningToPointAudio.hasListenedOnce) {
         const swInfo = soundWalkInfo.sw;
+        let pointInfo;
         if (!soundWalkInfo.listeningToPointAudio.extra) {
-            const pointInfo = swInfo.points.find(p => p.id === soundWalkInfo.listeningToPointAudio.pointId);
-            if (pointInfo.endMessage) {
-                gameInfoRef.createModalPopup('info', pointInfo.endMessage.title, pointInfo.endMessage.content, [], false, true);
-            }
+            pointInfo = swInfo.points.find(p => p.id === soundWalkInfo.listeningToPointAudio.pointId);
+        } else if (soundWalkInfo.listeningToPointAudio.extra === '_start') {
+            pointInfo = swInfo.startAudio;
+        }
+        if (pointInfo && pointInfo.endMessage) {
+            gameInfoRef.createModalPopup('primary', pointInfo.endMessage.title, pointInfo.endMessage.content, [], false, true);
         }
         soundWalkInfo.listeningToPointAudio.hasListenedOnce = true;
     }
@@ -286,6 +289,7 @@ function checkPlayerPosition() {
     for (let pointId of soundWalkInfo.currentPointIds) {
         const point = soundWalkInfo.sw.points.find(p => p.id === pointId);
         const distance = L.latLng(point.coords).distanceTo(playerCoords);
+
         if (distance <= (point.radius || RADIUS_POINT_DEFAULT)) {
             const withinPointId = pointId;
             let nextPointIds = [];
@@ -417,7 +421,7 @@ function loadSoundWalk(id) {
 
     createSoundWalkPoints();
 
-    checkLocationTimer = setInterval(checkPlayerPosition, 3000);
+    checkLocationTimer = setInterval(checkPlayerPosition, 1500);
 
     return soundWalk;
 
