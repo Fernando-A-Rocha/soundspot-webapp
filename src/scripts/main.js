@@ -601,7 +601,7 @@ function onSelectSoundWalk(swId, preventCloseButton = true) {
     const swID = swInfo.id;
 
     let contentHtml = `<img class="img-fluid mb-3" src="images/soundwalks/${swID}/${swInfo.previewImageFilename}" alt="${swInfo.name}">`;
-    contentHtml += `<p><span data-key="Audio"></span>: ${getFlagEmoji(swInfo.audioLang)}</span>`;
+    contentHtml += `<p><strong><span data-key="Audio"></span></strong>: ${getFlagEmoji(swInfo.audioLang)}</span>`;
     contentHtml += `<p data-key="${swID}_intro_html"></p>`;
     contentHtml += transl('GameIntroText_html');
     contentHtml = contentHtml.replace('{DURATION}', getSoundWalkDuration(swID));
@@ -614,13 +614,6 @@ function onSelectSoundWalk(swId, preventCloseButton = true) {
             onclick_func: onClickStartButton,
             onclick_func_data: preventCloseButton,
             closeOnFuncSuccess: true
-        },
-        {
-            type: 'info',
-            key: 'Test Audio',
-            id: 'button_testAudio',
-            shouldClose: false,
-            onclick_func: playTestAudio
         },
         {
             type: 'success',
@@ -648,17 +641,15 @@ function onClickStartButton(preventCloseButton = true) {
     <div class="row">
         <img class="d-block mx-auto" style="width: 220px; height: auto;" src="images/soundspot_lightbg.png" alt="SoundSpot Logo">
     </div>
-    <div class="row mb-2">
-        ${transl('SelectorText_html')}
-    </div>
+    <div class="row mb-2" data-key="SelectorText_html"></div>
     <div class="row">`;
     soundwalks.forEach(sw => {
         const btnId = `btn-select-${sw.name}`;
         contentHtml += `<div class="col-sm-6 mb-3 mb-sm-0">
         <div class="card">
             <img class="card-img-top" src="images/soundwalks/${sw.id}/${sw.previewImageFilename}" alt="${sw.name}">
-            <div class="card-body">
-                <h5 class="card-title">${sw.name}</h5>
+            <div class="card-body fs-small">
+                <h6 class="card-title">${sw.name}</h6>
                 <p class="card-text" data-key="${sw.id}_shortDesc_html"></p>
 
                 <div class="d-flex justify-content-between">
@@ -668,7 +659,7 @@ function onClickStartButton(preventCloseButton = true) {
                 </div>
             </div>
             <div class="card-footer">
-                <button type="button" id="${btnId}" class="btn btn-primary" data-key='Select'></button>
+                <button type="button" id="${btnId}" class="btn btn-sm btn-primary" data-key='Select'></button>
             </div>
         </div></div>`;
     });
@@ -1004,6 +995,7 @@ document.addEventListener('DOMContentLoaded', function() {
     window.showAudioTextModal = showAudioTextModal;
     window.onSelectSoundWalk = onSelectSoundWalk;
     window.togControllableLocation = togControllableLocation;
+    window.playTestAudio = playTestAudio;
     
     prepareSoundWalks(gameInfo);
     gameInfo.endGame = endGame;

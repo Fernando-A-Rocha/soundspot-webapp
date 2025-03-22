@@ -57,12 +57,11 @@ const translations = {
         'SelectorText_html': `<p>Choose one of the following location-based sound experiences, that are called <em>sound walks</em>.</p>`,
         'GameIntroText_html': `
             <p><i class="fa-solid fa-clock me-2"></i>Duration: approx. <strong>{DURATION} minutes</strong>.</p>
-            <p><i class="fa-solid fa-headphones me-2"></i>Make sure you can hear audio by pressing the <strong>Test Audio</strong> button.</p>
+            <p><i class="fa-solid fa-headphones me-2"></i>Make sure you can hear audio by pressing: <button type="button" class="btn btn-info btn-sm" onclick="playTestAudio()">Test Audio</button></p>
             <p><i class="fa-solid fa-life-ring me-2"></i>Later, if you get stuck or lost during the experience, click the <strong>About</strong> button to find the Tutorial and other Help instructions.</p>
-            <p>To start this adventure, press the <strong>Start</strong> button.</p>
+            <p>Let's begin this adventure?</p>
         `,
         'Audio': "Audio",
-        'Test Audio': "Test Audio",
         'Not Playing': "Not Playing",
         'click_start_text': "Press Start to begin playing!",
         'Location outdated': "Your geolocation may be outdated...",
@@ -151,12 +150,11 @@ const translations = {
         'SelectorText_html': `<p>Escolha uma das seguintes experiências sonoras baseadas em localização, chamadas <em>sound walks</em>.</p>`,
         'GameIntroText_html': `
             <p><i class="fa-solid fa-clock me-2"></i>Duração: aprox. <strong>{DURATION} minutos</strong>.</p>
-            <p><i class="fa-solid fa-headphones me-2"></i>Certifique-se de que consegue ouvir som carregando no botão <strong>Testar Áudio</strong>.</p>
+            <p><i class="fa-solid fa-headphones me-2"></i>Certifique-se de que consegue ouvir som carregando em: <button type="button" class="btn btn-info btn-sm" onclick="playTestAudio()">Testar Áudio</button></p>
             <p><i class="fa-solid fa-life-ring me-2"></i>Mais tarde, se precisar de ajuda durante a experiência, clique no botão <strong>Sobre</strong> para encontrar o Tutorial.</p>
-            <p>Para começar esta aventura, carregue no botão <strong>Iniciar</strong>.</p>
+            <p>Vamos começar esta aventura?</p>
         `,
         'Audio': "Áudio",
-        'Test Audio': "Testar Áudio",
         'Not Playing': "Fora de Jogo",
         'click_start_text': "Carregue em Iniciar para jogar!",
         'Location outdated': "A sua geolocalização pode estar desatualizada...",
