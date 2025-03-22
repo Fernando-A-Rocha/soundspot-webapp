@@ -1,4 +1,5 @@
 import translations from './translations.js';
+import UserTest from './usertest.js';
 
 import { prepareSoundWalks, loadSoundWalk, unloadSoundWalk, getAvailableSoundWalks,
     getSoundWalkAudioPlaying, haveAudiosLoaded, getSoundWalkDuration,
@@ -69,7 +70,9 @@ let gameInfo = {
     currentLocation: null,
     locationIsOutdated: false,
     warnedAboutBadAccuracy: false,
-    
+
+    // User Test
+    userTest: null,
 };
 
 
@@ -322,14 +325,17 @@ function createModalPopup(type, title, content, buttons = [], noCloseButton = fa
         modalHTML += `modal-fullscreen"`;
     }
     modalHTML += `role="document">
-            <div class="modal-content">
-                <div class="modal-header">`;
-    // If title starts with transl_, apply data-key
-    if (title.startsWith('transl_')) {
-        let key = title.substring(7);
-        modalHTML += `<h2 class="modal-title text-${type}" id="modalTitle" data-key="${key}"></h2>`;
-    } else
-        modalHTML += `<h2 class="modal-title text-${type}" id="modalTitle">${title}</h2>`;
+            <div class="modal-content">`;
+        modalHTML += `<div class="modal-header">`;
+    if (title) {
+        // If title starts with transl_, apply data-key
+        if (title.startsWith('transl_')) {
+            let key = title.substring(7);
+            modalHTML += `<h2 class="modal-title text-${type}" id="modalTitle" data-key="${key}"></h2>`;
+        } else
+            modalHTML += `<h2 class="modal-title text-${type}" id="modalTitle">${title}</h2>`;
+    }
+
     if (!noCloseButton) {
         modalHTML += `
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -447,6 +453,19 @@ function playTestAudio() {
     testAudio.play();
 }
 
+function getGameData() {
+    return {
+        version: VERSION,
+        versionDate: VERSION_DATE,
+        playing: gameInfo.playing,
+    }
+}
+function updateUserTest() {
+    if (gameInfo.userTest) {
+        gameInfo.userTest.updateGameData(getGameData());
+    }
+}
+
 function beginGame(data) {
     if (gameInfo.playing) {
         return false;
@@ -469,13 +488,18 @@ function beginGame(data) {
         createModalPopup('danger', transl('Error'), transl('FailedToLoad'));
         return false;
     }
-    gameInfo.playing = soundwalkLoaded;
+    gameInfo.playing = {
+        soundWalkId: swID,
+    };
 
     gameInfo.map.fitBounds(gameInfo.featureGroup.getBounds(), {
         maxZoom: ZOOM_OPTIONS.max
     });
 
     console.log('Game started');
+
+    gameInfo.userTest = new UserTest();
+    updateUserTest();
 
     updateStartStopButton();
 
@@ -493,6 +517,9 @@ function endGame(reachedTheEnd) {
     if (!gameInfo.playing) {
         return;
     }
+
+    gameInfo.userTest.finish();
+    gameInfo.userTest = null;
 
     unloadSoundWalk();
 
@@ -617,8 +644,14 @@ function onClickStartButton(preventCloseButton = true) {
 
     const soundwalks = getAvailableSoundWalks()
 
-    let contentHtml = transl('SelectorText_html');
-    contentHtml += `<div class="container mt-4"><div class="row">`;
+    let contentHtml = `<div class="container text-center">
+    <div class="row">
+        <img class="d-block mx-auto" style="width: 220px; height: auto;" src="images/soundspot_lightbg.png" alt="SoundSpot Logo">
+    </div>
+    <div class="row mb-2">
+        ${transl('SelectorText_html')}
+    </div>
+    <div class="row">`;
     soundwalks.forEach(sw => {
         const btnId = `btn-select-${sw.name}`;
         contentHtml += `<div class="col-sm-6 mb-3 mb-sm-0">
@@ -710,7 +743,17 @@ function showIntroModal() {
             onclick_func: onClickAboutBtn
         },
     ];
-    createModalPopup('success', 'transl_Welcome to SoundSpot!', 'transl_IntroNotif_html', btns, true);
+    let contentHtml = `
+    <div class="container text-center">
+        <div class="row">
+            <img class="d-block mx-auto" style="width: 220px; height: auto;" src="images/soundspot_lightbg.png" alt="SoundSpot Logo">
+        </div>
+        <div class="row">
+            <div data-key="IntroNotif_html"></div>
+        </div>
+    </div>
+    `;
+    createModalPopup('success', 'transl_Welcome to SoundSpot!', contentHtml, btns, true);
 
     showChangelogPopupIfNewVersion();
 }
@@ -800,9 +843,6 @@ function obtainLocation() {
 }
 
 function startWatchingLocation() {
-    if (localStorage.getItem('TEST_controllableLocation') === 'enabled') {
-        togControllableLocation();
-    }
     if (navigator.geolocation) {
         gameInfo.watchId = navigator.geolocation.watchPosition(userPositionSuccess, userPositionError, GEOLOCATION_OPTIONS);
     } else {
@@ -940,21 +980,21 @@ document.addEventListener('DOMContentLoaded', function() {
     gameInfo.currentLanguage = getPreferredLanguage();
     applyTranslations();
 
-    if (!('customElements' in window)) {
-        loadingDiv.innerHTML = '';
-        var errorImage = document.createElement('img');
-        errorImage.src = 'images/error-x.png';
-        errorImage.alt = 'Error';
-        var h2 = document.createElement('h2');
-        h2.style.color = '#ff0000';
-        h2.textContent = transl('Incompatible Web Browser');
-        var p = document.createElement('p');
-        p.innerHTML = transl('browser-not-supported_html');
-        loadingDiv.appendChild(errorImage);
-        loadingDiv.appendChild(h2);
-        loadingDiv.appendChild(p);
-        return;
-    }
+    // if (!('customElements' in window)) {
+    //     loadingDiv.innerHTML = '';
+    //     var errorImage = document.createElement('img');
+    //     errorImage.src = 'images/error-x.png';
+    //     errorImage.alt = 'Error';
+    //     var h2 = document.createElement('h2');
+    //     h2.style.color = '#ff0000';
+    //     h2.textContent = transl('Incompatible Web Browser');
+    //     var p = document.createElement('p');
+    //     p.innerHTML = transl('browser-not-supported_html');
+    //     loadingDiv.appendChild(errorImage);
+    //     loadingDiv.appendChild(h2);
+    //     loadingDiv.appendChild(p);
+    //     return;
+    // }
 
     initMap();
 
@@ -968,6 +1008,10 @@ document.addEventListener('DOMContentLoaded', function() {
     prepareSoundWalks(gameInfo);
     gameInfo.endGame = endGame;
     gameInfo.createModalPopup = createModalPopup;
+
+    if (localStorage.getItem('TEST_controllableLocation') === 'enabled') {
+        togControllableLocation();
+    }
 
     startWatchingLocation();
 });
