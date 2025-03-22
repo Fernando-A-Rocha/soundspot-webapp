@@ -102,29 +102,6 @@ function prepareSoundWalks(gameInfo) {
                 gameInfoRef.swTranslations[lang][sw.id + '_shortDesc_html'] = sw.shortDescHtml[lang];
             }
         }
-        if (sw.startAudio) {
-            for (let lang of Object.keys(sw.startAudio.content)) {
-                gameInfoRef.swTranslations[lang][sw.id + '_startAudio_html'] = sw.startAudio.content[lang].transcript;
-            }
-        }
-        if (sw.endAudio) {
-            for (let lang of Object.keys(sw.endAudio.content)) {
-                gameInfoRef.swTranslations[lang][sw.id + '_endAudio_html'] = sw.endAudio.content[lang].transcript;
-            }
-        }
-        for (let point of sw.points) {
-            for (let lang of Object.keys(point.content)) {
-                gameInfoRef.swTranslations[lang][sw.id + '_point_' + point.id + '_name_html'] = point.content[lang].name;
-                gameInfoRef.swTranslations[lang][sw.id + '_point_' + point.id + '_html'] = point.content[lang].transcript;
-            }
-
-            if (point.endMessage) {
-                for (let lang of Object.keys(point.endMessage)) {
-                    gameInfoRef.swTranslations[lang][sw.id + '_point_' + point.id + '_endMessage_title'] = point.endMessage[lang].title;
-                    gameInfoRef.swTranslations[lang][sw.id + '_point_' + point.id + '_endMessage_body'] = point.endMessage[lang].body;
-                }
-            }
-        }
     }
 }
 
