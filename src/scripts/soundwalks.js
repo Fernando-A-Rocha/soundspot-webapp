@@ -4,7 +4,7 @@ const DISTANCE_TOO_FAR_WARNING = 250; // meters
 const RADIUS_POINT_DEFAULT = 15; // meteres
 
 let gameInfoRef;
-let swAudios;
+let swAudios = {};
 
 let checkLocationTimer;
 let soundWalkInfo;
@@ -60,7 +60,12 @@ function handleAudioEnded(evt) {
             pointInfo = swInfo.startAudio;
         }
         if (pointInfo && pointInfo.endMessage) {
-            gameInfoRef.createModalPopup('primary', pointInfo.endMessage.title, pointInfo.endMessage.content, [], false, true);
+            const chosenLang = soundWalkInfo.chosenAudioLang;
+            gameInfoRef.createModalPopup('primary',
+                pointInfo.endMessage[chosenLang].title,
+                pointInfo.endMessage[chosenLang].body,
+                [], false, true
+            );
         }
         soundWalkInfo.listeningToPointAudio.hasListenedOnce = true;
     }
@@ -98,36 +103,6 @@ function prepareSoundWalks(gameInfo) {
             }
         }
     }
-    
-
-    // Load audio files
-    swAudios = {};
-    for (let sw of SOUND_WALKS) {
-        for (let point of sw.points) {
-            swAudios[point.id] = new Audio('audio/soundwalks/' + sw.id + '/' + point.id + sw.audioExt);
-            // swAudios[point.id] = new Audio('audio/test123.mp3');
-            swAudios[point.id].volume = sw.pointVolume;
-        }
-        if (sw.startAudio) {
-            swAudios[sw.id + '_start'] = new Audio('audio/soundwalks/' + sw.id + '/start' + sw.audioExt);
-            // swAudios[sw.id + '_start'] = new Audio('audio/test123.mp3');
-            swAudios[sw.id + '_start'].volume = sw.pointVolume;
-        }
-        if (sw.endAudio) {
-            swAudios[sw.id + '_end'] = new Audio('audio/soundwalks/' + sw.id + '/end' + sw.audioExt);
-            // swAudios[sw.id + '_end'] = new Audio('audio/test123.mp3');
-            swAudios[sw.id + '_end'].volume = sw.pointVolume;
-        }
-    }
-
-    for (let audio of Object.values(swAudios)) {
-        audio.preload = "auto";
-        audio.load();
-        
-        audio.addEventListener('pause', handleSoundPaused);
-        audio.addEventListener('play', handleSoundResumed);
-        audio.addEventListener('ended', handleAudioEnded);
-    }
 }
 
 function clearSoundWalkMarkers() {
@@ -155,6 +130,7 @@ function getSoundWalkAudioPlaying(includeFinished = false) {
 
 function getTextOfCurrentAudio() {
     if (!soundWalkInfo.listeningToPointAudio) return;
+    const chosenLang = soundWalkInfo.chosenAudioLang;
     let pointId = soundWalkInfo.listeningToPointAudio.pointId;
     let extra = soundWalkInfo.listeningToPointAudio.extra;
     let text;
@@ -162,15 +138,14 @@ function getTextOfCurrentAudio() {
     if (extra) {
         pointNiceName = extra;
         if (extra === '_start') {
-            text = soundWalkInfo.sw.startAudio.text;
+            text = soundWalkInfo.sw.startAudio.content[chosenLang].transcript;
         } else if (extra === '_end') {
-            text = soundWalkInfo.sw.endAudio.text;
-            pointNiceName = extra;
+            text = soundWalkInfo.sw.endAudio.content[chosenLang].transcript;
         }
     } else {
         let point = soundWalkInfo.sw.points.find(p => p.id === pointId);
-        text = point.text;
-        pointNiceName = point.name;
+        pointNiceName = point.content[chosenLang].name;
+        text = point.content[chosenLang].transcript;
     }
     return [text, pointNiceName];
 }
@@ -203,6 +178,12 @@ function getAudioProgressNice() {
     if (!soundWalkInfo.currentAudio) return '0:00 / 0:00';
     let currentAudioTime = soundWalkInfo.currentAudio.currentTime;
     let duration = soundWalkInfo.currentAudio.duration;
+    if (!duration) {
+        return `<div>
+            <span>${formatTime(currentAudioTime)} / ??:??</span>
+            <br><progress value="0" max="1"></progress>
+        </div>`;
+    }
     return `<div>
         <span>${formatTime(currentAudioTime)} / ${formatTime(duration)}</span>
         <br><progress value="${currentAudioTime}" max="${duration}"></progress>
@@ -356,88 +337,121 @@ function hasPointsToGo() {
     return soundWalkInfo.currentPointIds.length > 0;
 }
 
-function haveAudiosLoaded(what) {
-    if (what === 'metadata') {
-        for (let audio of Object.values(swAudios)) {
-            if (audio.readyState < 1) { // HTMLMediaElement.HAVE_METADATA
-                return false;
-            }
+
+function loadOneAudio(pointId, special, fileExt, volume) {
+    const swId = soundWalkInfo.sw.id;
+    const chosenLang = soundWalkInfo.chosenAudioLang;
+    let swAudioPath = 'audio/soundwalks/' + swId + '/' + chosenLang + '/';
+
+    let audioId;
+    if (special) {
+        if (special === 'start') {
+            swAudioPath += 'start';
+            audioId = swId + '_start';
+        } else if (special === 'end') {
+            audioId = swId + '_end';
+            swAudioPath += 'end';
         }
-    } else if (what === 'ready_to_play') {
-        for (let audio of Object.values(swAudios)) {
-            // if (audio.readyState < 4) { // HTMLMediaElement.HAVE_ENOUGH_DATA
-            if (audio.readyState < 2) { // HTMLMediaElement.HAVE_CURRENT_DATA
-                console.log(audio, "ready state: ", audio.readyState);
-                return false;
-            }
-            // console.log(audio, "ready state: ", audio.readyState);
-        }
+    } else {
+        audioId = pointId;
+        swAudioPath += pointId;
     }
-    return true;
+    swAudioPath += fileExt;
+    // swAudioPath = "audio/test123.mp3"; // TEMP Testing
+
+    // Get current audio playing time if any
+    let wasPlaying = false;
+    if (soundWalkInfo.currentAudio && (!soundWalkInfo.currentAudio.ended)
+    && !soundWalkInfo.currentAudio.paused
+    && soundWalkInfo.currentAudio.currentTime > 0
+    && swAudios[audioId] === soundWalkInfo.currentAudio) {
+        wasPlaying = true;
+    }
+
+    if (swAudios[audioId]) {
+        swAudios[audioId].volume = volume;
+        swAudios[audioId].src = swAudioPath;
+        swAudios[audioId].load();
+    } else {
+        swAudios[audioId] = new Audio(swAudioPath);
+        swAudios[audioId].volume = volume;
+        swAudios[audioId].addEventListener('pause', handleSoundPaused);
+        swAudios[audioId].addEventListener('play', handleSoundResumed);
+        swAudios[audioId].addEventListener('ended', handleAudioEnded);
+    }
+    swAudios[audioId].preload = "auto";
+    swAudios[audioId].load();
+
+    // Restart equivalent audio if it was playing
+    if (wasPlaying) {
+        swAudios[audioId].currentTime = 0;
+        updateSound(swAudios[audioId], 'play');
+    }
+
+    // return swAudios[audioId];
 }
 
-function getSoundWalkDuration(swId) {
-    let sw = SOUND_WALKS.find(sw => sw.id === swId);
-    if (!sw) {
-        return 0;
-    }
-    let totalDuration = 0;
-    // Sum audio durations of one of the expected paths
-    let pointId = sw.points[0].id;
-    while (pointId) {
-        let point = sw.points.find(p => p.id === pointId);
-        let audio = swAudios[point.id];
-        totalDuration += audio.duration;
-        if (Array.isArray(point.next)) {
-            pointId = point.next[0];
-        } else {
-            pointId = point.next;
-        }
-    }
-    // Add start and end audio durations
-    if (sw.startAudio) {
-        totalDuration += swAudios[sw.id + '_start'].duration;
-    }
-    if (sw.endAudio) {
-        totalDuration += swAudios[sw.id + '_end'].duration;
-    }
-    totalDuration = Math.ceil(totalDuration / 60);
-    // Round to nearest 5 minutes
-    totalDuration = Math.ceil(totalDuration / 5) * 5;
-    return totalDuration;
-}
-
-function loadSoundWalk(id) {
+function loadSoundWalk(id, chosenAudioLang) {
     if (checkLocationTimer) {
         throw new Error('A sound walk is already loaded');
     }
 
-    let soundWalk = SOUND_WALKS.find(sw => sw.id === id);
-    if (!soundWalk) {
+    let sw = SOUND_WALKS.find(sw => sw.id === id);
+    if (!sw) {
         throw new Error(`Sound walk not found: ${id}`);
     }
 
     soundWalkInfo = {};
-    soundWalkInfo.sw = soundWalk;
+    soundWalkInfo.sw = sw;
     soundWalkInfo.markers = [];
 
+    const chosenLang = chosenAudioLang || gameInfoRef.currentLanguage;
+    soundWalkInfo.chosenAudioLang = chosenLang;
+
+    // Load audio files
+    let audioInfo = sw.audios[chosenLang];
+    if (!audioInfo) {
+        throw new Error(`Sound walk audio files not found for language: ${chosenLang}`);
+    }
+    
+    for (let point of sw.points) {
+        loadOneAudio(point.id, null, audioInfo.fileExt, audioInfo.volume);
+    }
+    if (sw.startAudio) {
+        loadOneAudio(null, 'start', audioInfo.fileExt, audioInfo.volume);
+    }
+    if (sw.endAudio) {
+        loadOneAudio(null, 'end', audioInfo.fileExt, audioInfo.volume);
+    }
+
     // Set 1st point as current
-    const firstPointId = soundWalk.points[0].id;
+    const firstPointId = sw.points[0].id;
     soundWalkInfo.currentPointIds = [firstPointId];
 
     // Play start audio
-    if (soundWalk.startAudio) {
-        playSoundWalkAudio(soundWalk.id, '_start');
+    if (sw.startAudio) {
+        playSoundWalkAudio(sw.id, '_start');
     }
 
     createSoundWalkPoints();
 
     checkLocationTimer = setInterval(checkPlayerPosition, 1500);
 
-    return soundWalk;
-
+    return sw;
 }
+
 function unloadSoundWalk() {
+    // Destroy audio objects
+    for (let audio of Object.values(swAudios)) {
+        audio.volume = 0;
+        audio.pause();
+        audio.removeEventListener('pause', handleSoundPaused);
+        audio.removeEventListener('play', handleSoundResumed);
+        audio.removeEventListener('ended', handleAudioEnded);
+
+        audio = null;
+    }
+    swAudios = {};
     if (checkLocationTimer) {
         clearInterval(checkLocationTimer);
     }
@@ -460,7 +474,8 @@ function getAvailableSoundWalks() {
                 name: sw.name,
                 creationDate: sw.creationDate,
                 previewImageFilename: sw.previewImageFilename,
-                audioLang:  sw.audioLang,
+                durationMin: sw.durationMin,
+                audios: sw.audios,
             });
         }
     }
@@ -468,6 +483,5 @@ function getAvailableSoundWalks() {
 }
 
 export { prepareSoundWalks, loadSoundWalk, unloadSoundWalk, getAvailableSoundWalks,
-    getSoundWalkAudioPlaying, haveAudiosLoaded, getSoundWalkDuration,
-    hasPointsToGo, isFarFromNextPoints, getTextOfCurrentAudio,
+    getSoundWalkAudioPlaying, hasPointsToGo, isFarFromNextPoints, getTextOfCurrentAudio,
     pauseUnpauseSoundWalkAudio, isSoundWalkAudioManuallyPaused, getAudioProgressNice };
