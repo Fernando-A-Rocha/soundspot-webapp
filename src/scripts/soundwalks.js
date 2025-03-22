@@ -414,28 +414,6 @@ function loadOneAudio(pointId, special, fileExt, volume) {
     // return swAudios[audioId];
 }
 
-// May be called during playtime in case the user changes the language
-function loadSoundWalkAudios() {
-    let sw = soundWalkInfo.sw;
-    const chosenLang = soundWalkInfo.chosenAudioLang;
-    let audioInfo = sw.audios[chosenLang];
-    if (!audioInfo) {
-        return false;
-    }
-    
-    for (let point of sw.points) {
-        loadOneAudio(point.id, null, audioInfo.fileExt, audioInfo.volume);
-    }
-    if (sw.startAudio) {
-        loadOneAudio(null, 'start', audioInfo.fileExt, audioInfo.volume);
-    }
-    if (sw.endAudio) {
-        loadOneAudio(null, 'end', audioInfo.fileExt, audioInfo.volume);
-    }
-
-    return true;
-}
-
 function loadSoundWalk(id, chosenAudioLang) {
     if (checkLocationTimer) {
         throw new Error('A sound walk is already loaded');
@@ -450,11 +428,23 @@ function loadSoundWalk(id, chosenAudioLang) {
     soundWalkInfo.sw = sw;
     soundWalkInfo.markers = [];
 
-    soundWalkInfo.chosenAudioLang = chosenAudioLang || gameInfoRef.currentLanguage;
+    const chosenLang = chosenAudioLang || gameInfoRef.currentLanguage;
+    soundWalkInfo.chosenAudioLang = chosenLang;
 
     // Load audio files
-    if (!loadSoundWalkAudios()) {
-        throw new Error(`Sound walk audio files not found for language: ${soundWalkInfo.chosenAudioLang}`);
+    let audioInfo = sw.audios[chosenLang];
+    if (!audioInfo) {
+        throw new Error(`Sound walk audio files not found for language: ${chosenLang}`);
+    }
+    
+    for (let point of sw.points) {
+        loadOneAudio(point.id, null, audioInfo.fileExt, audioInfo.volume);
+    }
+    if (sw.startAudio) {
+        loadOneAudio(null, 'start', audioInfo.fileExt, audioInfo.volume);
+    }
+    if (sw.endAudio) {
+        loadOneAudio(null, 'end', audioInfo.fileExt, audioInfo.volume);
     }
 
     // Set 1st point as current
@@ -516,6 +506,5 @@ function getAvailableSoundWalks() {
 }
 
 export { prepareSoundWalks, loadSoundWalk, unloadSoundWalk, getAvailableSoundWalks,
-    getSoundWalkAudioPlaying, loadSoundWalkAudios,
-    hasPointsToGo, isFarFromNextPoints, getTextOfCurrentAudio,
+    getSoundWalkAudioPlaying, hasPointsToGo, isFarFromNextPoints, getTextOfCurrentAudio,
     pauseUnpauseSoundWalkAudio, isSoundWalkAudioManuallyPaused, getAudioProgressNice };

@@ -2,8 +2,7 @@ import translations from './translations.js';
 import UserTest from './usertest.js';
 
 import { prepareSoundWalks, loadSoundWalk, unloadSoundWalk, getAvailableSoundWalks,
-    getSoundWalkAudioPlaying, loadSoundWalkAudios,
-    hasPointsToGo, isFarFromNextPoints,pauseUnpauseSoundWalkAudio,
+    getSoundWalkAudioPlaying, hasPointsToGo, isFarFromNextPoints,pauseUnpauseSoundWalkAudio,
     isSoundWalkAudioManuallyPaused, getAudioProgressNice, getTextOfCurrentAudio } from './soundwalks.js';
 
 // -------- CONSTANTS --------
@@ -873,11 +872,6 @@ function onClickChgLangBtn() {
     gameInfo.currentLanguage = gameInfo.currentLanguage === 'en' ? 'pt' : 'en';
     localStorage.setItem('language', gameInfo.currentLanguage); // Save preference
     applyTranslations();
-
-    if (gameInfo.playing) {
-        // Reload sound walk audios
-        loadSoundWalkAudios();
-    }
 }
 
 // Change language button
