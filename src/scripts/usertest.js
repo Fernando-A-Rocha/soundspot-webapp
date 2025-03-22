@@ -40,13 +40,15 @@ class UserTest {
         const jsonContent = JSON.stringify(this.data, null, 2);
 
         // Make client download the JSON file
-        const blob = new Blob([jsonContent], {type: "application/json"});
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `SoundSpot_UT-${this.data.startedAt.toISOString()}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
+        if (false) { // TEMP
+            const blob = new Blob([jsonContent], {type: "application/json"});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `SoundSpot_UT-${this.data.startedAt.toISOString()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
     }
 
     finish() {
