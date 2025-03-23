@@ -13,13 +13,50 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" integrity="sha512-Evv84Mr4kqVGRNSgIGL/F/aIDqQb7xQ2vcrdIwxfjThSH8CSR7PBEakCr51Ck+w+/U6swU2Im1vVX0SVk9ABhg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
 
     <style>
+        :root {
+            --font-color: #424242;
+            --linktext-color: #007bff;
+            --bg-color: #fff;
+        }
+        [data-theme="dark"] {
+            --font-color: #f5f5f5;
+            --linktext-color: #4cc6ff;
+            --bg-color: #333;
+        }
+        #darkModeBtn {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            padding: 0.5rem 1rem;
+            font-size: 1.5rem;
+            border: none;
+            border-radius:
+            50%;
+            background-color: var(--font-color);
+            color: var(--bg-color);
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+        }
         body {
             margin: 0;
             padding: 0;
             font-family: 'Roboto', sans-serif;
             font-size: 1rem;
-            background-color: #212529;
-            color: #f8f9fa;
+            background-color: var(--bg-color);
+            color: var(--font-color);
+        }
+        h1 {
+            margin-top: 0;
+        }
+        a {
+            color: var(--linktext-color);
+            text-decoration: none;
+        }
+        a:hover {
+            text-decoration: underline;
+        }
+        p {
+            line-height: 1.8;
         }
         #content {
             padding: 1rem;
@@ -27,6 +64,10 @@
     </style>
 </head>
 <body>
+    <!-- Toggle dark mode btn -->
+    <button onclick="togDarkMode()" type="button" id="darkModeBtn">
+        <i class="fas fa-moon"></i>
+    </button>
     <div id="content"></div>
 
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
@@ -34,13 +75,165 @@
     const content = `
 # SoundSpot Test Session #1
 
-Welcome
+Welcome to the first test session of **SoundSpot**, a work-in-progress prototype developed by [Fernando Rocha](https://frocha.net)
+(final year student of the **Master in Informatics and Computing Engineering**
+at the [Faculty of Engineering of the University of Porto](https://www.up.pt/feup/en/)) in the context of his
+Master's thesis (*Procedural Generation of Interactive Audio Narratives for Pervasive Application*) with the help of
+the [Graphics, Interaction and Games (GIG) Group](https://web.fe.up.pt/~gig/site/).
+
+## About SoundSpot ❓
+
+**SoundSpot** is a location-based application that aims to provide a new way of experiencing sound walks.
+It is designed to be used in outdoor environments, where the user can explore and interact with the surroundings
+while listening to a soundscape that can have fixed location points or be procedurally generated based on the user's
+location and other parameters.
+
+## Objective 🎯
+
+The goal of this session is to test and validate certain parameters and functionalities of the application that
+implements the sound walk gameplay. In the future it will have Procedural Generation components to
+provide a more dynamic experience.
+
+## Requirements 📃
+
+### To answer the surveys
+
+- Any web browser
+- Internet connection
+
+### To perform the test
+
+- Smartphone with a modern and up-to-date web browser (Chrome, Firefox or Safari)
+- Internet connection (required only at the beginning and end of the experience to download content)
+- GPS signal (required throughout the entire experience)
+- Be present at FEUP, you will have to walk in this area and nearby.
+
+## Duration ⌚
+
+- ~ 5 minutes to answer the pre-test survey
+- ~ 35 minutes to play
+- ~ 10 minutes to answer the post-test survey
+
+Total: ~ 50 minutes
+
+## Before you begin ⚠️
+
+Please register your presence by sending a message in the Discord server you were invited to in the \`participants\` channel.
+
+## Task 1 - Answer Survey A 📖
+
+Please answer the following survey before starting the test.
+
+### Pre-test - Survey A
+
+[https://forms.gle/jMmpx2yuZwvnF1dm8](https://forms.gle/jMmpx2yuZwvnF1dm8)
+
+## Task 2 - Test the App 🕹️
+
+Please test the application following the instructions below.
+
+You will be using a web application on your smartphone (it exists on a “website”) called SoundSpot.
+
+The link to the website is [https://frocha.net/soundspot-webapp](https://frocha.net/soundspot-webapp)
+and is available on the QR-Code provided.
+
+Start by accessing the link to load the web app.
+
+Read the welcome section and proceed to the section where you can select a sound walk to begin playing.
+
+### I. FEUP Sound Walk
+
+Select the **‘FEUP Demo’** sound walk.
+
+You have begun a new game.
+
+Listen to the initial audio. You may pause audios at any moment, and listen to them again after they’re over.
+
+Get comfortable interacting with the map. Notice that the point you are expected to go to is marked on the map.
+
+Let’s go there. Walk to the staircase outside the academic services building (the main entrance of FEUP).
+
+Listen to the audio that starts playing once you’ve reached that location.
+
+Walk inside the building to the next point, and listen to the corresponding audio when you get there.
+
+Advance to the following location. After listening to its audio, you will be presented with a choice.
+You can now choose to go to one of two points, which are in different directions.
+
+Walk to the point of your choice and proceed to the end of this sound walk.
+
+Listen to the final audio.
+
+Congratulations, you’ve finished playing the 1st test sound walk of FEUP.
+
+### II. Asprela Sound Walk (by PlayTheOdds)
+
+Now, take a few breaths and rest if you need.
+
+When you’r ready, walk to the south entrance of the Parque da Asprela, near the intersection of Rua Júlio Amaral de Carvalho and Rua Alfredo Allen.
+
+In the web app, press the green Start button which brings you to the Selection page.
+
+Select the **‘PlayTheOdds Asprela’** sound walk.
+
+This experience takes you on a short walk around the Parque da Asprela where you are standing.
+
+This is a linear sound walk that gives you a challenge after each point.
+
+Follow the spoken instructions and finish the sound walk. When asked, please perform the challenges.
+
+After listening to the final audio, you are done!
+
+### III. Gameplay Statistics
+
+Please share the results of your gameplay session by downloading the file that is generated at the end.
+
+Submit this file to the Discord server you were invited to in the \`test-submissions\` channel.
+
+## Task 3 - Answer Survey B 📖
+
+Please answer the following survey after finishing the test.
+
+### Post-test - Survey B
+
+[https://forms.gle/NXKZsQzrP2DnJe4Q6](https://forms.gle/NXKZsQzrP2DnJe4Q6)
+
+## Thank you! ❤️
+
+Congratulations on completing the test session.
+
+Your feedback is very important to improve the application.
+
 
 <div style="margin-top: 64px;">
     <em>Page generated on ${new Date().toLocaleString()}</em>
 </div>
     `;
+
+    const savedDarkMode = localStorage.getItem('SoundSpotTest-darkMode');
+    if (savedDarkMode === 'true') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+    } else if (savedDarkMode === 'false') {
+        document.documentElement.setAttribute('data-theme', 'light');
+    } else {
+        // Try to get browser preference
+        const isDarkMode = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.setAttribute('data-theme', isDarkMode ? 'dark' : 'light');
+    }
+
+    function togDarkMode() {
+        const isDarkMode = document.documentElement.getAttribute('data-theme') === 'dark';
+        document.documentElement.setAttribute('data-theme', isDarkMode ? 'light' : 'dark');
+        localStorage.setItem('SoundSpotTest-darkMode', !isDarkMode);
+    }
+
     document.getElementById('content').innerHTML = marked.parse(content);
+
+    // Make all h2 clickable with # id links
+    document.querySelectorAll('h2').forEach((h2) => {
+        h2.id = h2.textContent.toLowerCase().replace(/[^a-z0-9]/g, '');
+        h2.innerHTML = `<a href="#${h2.id}">${h2.innerHTML}</a>`;
+    });
     </script>
 </body>
 </html>

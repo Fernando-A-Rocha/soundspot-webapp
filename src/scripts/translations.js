@@ -21,8 +21,8 @@ const translations = {
             <strong>SoundSpot</strong> (this <em>web app</em>) is a work-in-progress prototype developed by <a href=\"https://frocha.net\" target=\"_blank\">Fernando Rocha</a>
             (final year student of the <strong>Master in Informatics and Computing Engineering</strong>
             at the <a href=\"https://www.up.pt/feup/en/\" target=\"_blank\">Faculty of Engineering of the
-            University of Porto</a>) in the context of his Master's thesis with the help of the
-            <a href=\"https://web.fe.up.pt/~gig/site/\" target=\"_blank\">Graphics, Interaction and Games (GIG) Group</a>.
+            University of Porto</a>) in the context of his Master's thesis (<em>Procedural Generation of Interactive Audio Narratives for Pervasive Application</em>)
+            with the help of the <a href=\"https://web.fe.up.pt/~gig/site/\" target=\"_blank\">Graphics, Interaction and Games (GIG) Group</a>.
         `,
         'Privacy & Data': "Privacy & Data",
         'privacy-text_html': `
@@ -113,8 +113,8 @@ const translations = {
             <strong>SoundSpot</strong> (esta <em>web app</em>) é um protótipo em desenvolvimento criado por <a href=\"https://frocha.net\" target=\"_blank\">Fernando Rocha</a>
             (estudante finalista do <strong>Mestrado em Engenharia Informática e Computação</strong>
             na <a href=\"https://www.up.pt/feup/pt/\" target=\"_blank\">Faculdade de Engenharia da
-            Universidade do Porto</a>) no contexto da sua dissertação de mestrado com a ajuda do
-            <a href=\"https://web.fe.up.pt/~gig/site/\" target=\"_blank\">Grupo de Gráficos, Interação e Jogos (GIG)</a>.
+            Universidade do Porto</a>) no contexto da sua dissertação de mestrado (<em>Procedural Generation of Interactive Audio Narratives for Pervasive Application</em>)
+            com a ajuda do <a href=\"https://web.fe.up.pt/~gig/site/\" target=\"_blank\">Grupo de Gráficos, Interação e Jogos (GIG)</a>.
         `,
         'Privacy & Data': "Privacidade & Dados",
         'privacy-text_html': `
