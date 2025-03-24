@@ -1,10 +1,12 @@
-const LOC_ACCURACY_MAX = 20; // in meters
+const LOC_ACCURACY_MAX_METERS = 20; // in meters
+
+const MIN_DISTANCE_METERS_TO_CONSIDER_MOVE = 10; // in meters
 
 // This is graceful because realistically a person will never
 // walk faster than 1-2 m/s, and that's already a fast walk
 const MAX_METERS_SEC_HUMANS_MOVE = 6; // in m/s
 
-class UserTest {
+class SessionStats {
     constructor(version, versionDate, soundwalkID) {
         this.data = {};
         this.data.version = version;
@@ -39,7 +41,7 @@ class UserTest {
             height: window.innerHeight,
         }
 
-        console.log("User test started at " + this.data.startedAt.toISOString());
+        console.log("Started monitoring session at " + this.data.startedAt.toISOString());
     }
 
     getTimeElapsedSinceLastAction() {
@@ -56,12 +58,17 @@ class UserTest {
 
     }
 
-    resetLocation() {
+    resetLastKnownLocation() {
         this.data.previousLocation = null;
     }
 
-    onLocationUpdate(location) {
-        if (location.coords.accuracy > LOC_ACCURACY_MAX) {
+    resetWalkedDistance() {
+        this.data.distanceWalkedMeters = 0;
+        this.data.distanceWalkedLastUpdatedAt = new Date();
+    }
+
+    updateWalkedDistance(location) {
+        if (location.coords.accuracy > LOC_ACCURACY_MAX_METERS) {
             return;
         }
         const locationCoords = L.latLng(location.coords.latitude, location.coords.longitude);
@@ -78,9 +85,9 @@ class UserTest {
         // console.log("Distance: " + distance + " meters");
 
         // Ignore small movements and            
-        ignoreMove = (distance < 5);
+        ignoreMove = (distance < MIN_DISTANCE_METERS_TO_CONSIDER_MOVE);
         if (ignoreMove) {
-            // console.log("Movement too small")
+            console.log("Movement too small")
         }
         else {
             
@@ -88,12 +95,14 @@ class UserTest {
             var timeSinceLastUpdate = (Date.now() - this.data.distanceWalkedLastUpdatedAt) / 1000;
             if (distance > (MAX_METERS_SEC_HUMANS_MOVE * timeSinceLastUpdate)) {
                 ignoreMove = true;
-                // console.log("Movement not real")
+                console.log("Movement not real")
             }
             else {
-                // console.log("Moved " + distance + " meters in " + timeSinceLastUpdate + " seconds");
+                console.log("Moved " + distance + " meters in " + timeSinceLastUpdate + " seconds");
                 this.data.distanceWalkedMeters += distance;
                 this.data.distanceWalkedLastUpdatedAt = new Date();
+
+                console.log("  New total distance walked: " + this.data.distanceWalkedMeters + " meters");
             }
         }
     
@@ -129,8 +138,8 @@ class UserTest {
 
     finish() {
         this.data.finishedAt = new Date();
-        console.log("User test lasted for " + this.duration() + " seconds.");
+        console.log("Session monitoring lasted for " + this.duration() + " seconds.");
     }
 }
 
-export default UserTest;
+export default SessionStats;

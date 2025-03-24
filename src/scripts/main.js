@@ -1,5 +1,5 @@
 import translations from './translations.js';
-import UserTest from './usertest.js';
+import SessionStats from './sessionstats.js';
 
 import { prepareSoundWalks, loadSoundWalk, unloadSoundWalk, getAvailableSoundWalks,
     getSoundWalkAudioPlaying, hasPointsToGo, isFarFromNextPoints,pauseUnpauseSoundWalkAudio,
@@ -70,8 +70,8 @@ let gameInfo = {
     locationIsOutdated: false,
     warnedAboutBadAccuracy: false,
 
-    // User Test
-    userTest: null,
+    // Session data
+    sessionStats: null,
 };
 
 
@@ -89,8 +89,8 @@ function onPlayerPositionUpdated() {
     gameInfo.playerCircle.setPopupContent(transl('Location accuracy: ')
         + (gameInfo.currentLocation.coords.accuracy).toFixed(2) + 'm');
 
-    if (gameInfo.playing && gameInfo.userTest)
-        gameInfo.userTest.onLocationUpdate(gameInfo.currentLocation);
+    if (gameInfo.playing && gameInfo.sessionStats)
+        gameInfo.sessionStats.updateWalkedDistance(gameInfo.currentLocation);
 }
 
 // Function to get the user's preferred language
@@ -455,8 +455,8 @@ function playTestAudio() {
 }
 
 function logGameAction(data) {
-    if (gameInfo.userTest) {
-        gameInfo.userTest.logGameAction(data);
+    if (gameInfo.sessionStats) {
+        gameInfo.sessionStats.logGameAction(data);
     }
 }
 
@@ -492,13 +492,13 @@ function beginGame(data) {
 
     console.log('Game started');
 
-    // destroy previous user test if any
-    if (gameInfo.userTest) {
-        gameInfo.userTest = null;
+    // destroy previous session data if any
+    if (gameInfo.sessionStats) {
+        gameInfo.sessionStats = null;
     }
 
     // todo init this only if authorized
-    gameInfo.userTest = new UserTest(VERSION, VERSION_DATE, swID);
+    gameInfo.sessionStats = new SessionStats(VERSION, VERSION_DATE, swID);
 
     updateStartStopButton();
 
@@ -512,9 +512,9 @@ function beginGame(data) {
     return true;
 }
 
-function downloadUserTestFile() {
-    if (gameInfo.userTest) {
-        gameInfo.userTest.download();
+function downloadSessionDataFile() {
+    if (gameInfo.sessionStats) {
+        gameInfo.sessionStats.download();
     }
 }
 
@@ -529,13 +529,14 @@ function endGame(reachedTheEnd) {
     gameInfo.playing = null;
 
     let contentHtml = transl('GameOver_html');
-    if (gameInfo.userTest) {
-        gameInfo.userTest.finish();
+    if (gameInfo.sessionStats) {
+        gameInfo.sessionStats.finish();
         contentHtml += `
         <div class="alert alert-info" role="alert">
-            ${transl('UserTestDl_html')}
+            ${transl('SessionDataDL_html')}
             <button class="btn btn-primary"
-                onclick="downloadUserTestFile()">${transl('Download File')}</button>
+                onclick="function downloadSessionDataFile() {
+()">${transl('Download File')}</button>
         </div>
         `;
     }
@@ -796,10 +797,14 @@ function showIntroModal() {
     showChangelogPopupIfNewVersion();
 }
 
-// Happens where location is outdated gets updated
-function resetLocationData() {
-    if (gameInfo.playing && gameInfo.userTest)
-        gameInfo.userTest.resetLocation();
+function resetLastKnownLocation() {
+    if (gameInfo.playing && gameInfo.sessionStats)
+        gameInfo.sessionStats.resetLastKnownLocation();
+}
+
+function resetWalkedDistance() {
+    if (gameInfo.playing && gameInfo.sessionStats)
+        gameInfo.sessionStats.resetWalkedDistance();
 }
 
 
@@ -813,7 +818,7 @@ function userPositionSuccess(position) {
         // }
         gameInfo.lastLocationReceivedAt = new Date();
         if (gameInfo.locationIsOutdated) {
-            resetLocationData();
+            resetLastKnownLocation();
             gameInfo.locationIsOutdated = false;
         }
 
@@ -874,7 +879,8 @@ function togControllableLocation() {
         timestamp : new Date().getTime()
     };
     gameInfo.locationIsOutdated = controllableLocation ? false : true;
-    resetLocationData();
+    resetLastKnownLocation();
+    resetWalkedDistance();
     onPlayerPositionUpdated();
     gameInfo.map.panTo(fakeLocation);
     obtainLocation();
@@ -1054,7 +1060,7 @@ document.addEventListener('DOMContentLoaded', function() {
     window.onSelectSoundWalk = onSelectSoundWalk;
     window.togControllableLocation = togControllableLocation;
     window.playTestAudio = playTestAudio;
-    window.downloadUserTestFile = downloadUserTestFile;
+    window.downloadSessionDataFile = downloadSessionDataFile;
     
     prepareSoundWalks(gameInfo);
     gameInfo.logGameAction = logGameAction;

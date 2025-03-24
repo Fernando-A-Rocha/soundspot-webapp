@@ -74,7 +74,7 @@ const translations = {
             <p>For more information about this project, please visit the <strong>About</strong> section.</p>
             <p>Feel free to contact us if you have any questions or feedback. Have a great day!</p>
         `,
-        'UserTestDl_html': `
+        'SessionDataDL_html': `
             <h4 class="alert-heading">Download your session data</h5>
             <p>If you wish, you can download the data of your game session for further analysis.</p>
             <p><strong>Please send us the downloaded file through the provided contact method.</strong></p>
@@ -173,7 +173,7 @@ const translations = {
             <p>Para mais informações sobre este projeto, por favor visite a secção <strong>Sobre</strong>.</p>
             <p>Se tiver alguma questão ou feedback, não hesite em contactar-nos. Tenha um ótimo dia!</p>
         `,
-        'UserTestDl_html': `
+        'SessionDataDL_html': `
             <h4 class="alert-heading">Descarregue os dados da sua sessão</h4>
             <p>Se desejar, pode descarregar os dados da sua sessão de jogo para análise posterior.</p>
             <p><strong>Pedimos que nos envie o ficheiro descarregado pelo método de contacto previamente indicado.</strong></p>
