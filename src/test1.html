@@ -238,11 +238,9 @@ Your feedback is very important to improve the application.
         h2.innerHTML = `<a href="#${h2.id}">${h2.innerHTML}</a>`;
     });
 
-    // Add target="_blank" to all links that don't have it
+    // Add target="_blank" to all links
     document.querySelectorAll('a').forEach((a) => {
-        if (!a.href.includes(window.location.origin)) {
-            a.target = '_blank';
-        }
+        a.target = '_blank';
     });
     </script>
 </body>
