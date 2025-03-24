@@ -7,7 +7,7 @@ import { prepareSoundWalks, loadSoundWalk, unloadSoundWalk, getAvailableSoundWal
 
 // -------- CONSTANTS --------
 
-const VERSION = 'SoundSpot v0.1.24';
+const VERSION = 'SoundSpot v0.1.25';
 const VERSION_DATE = '20/03/2025';
 
 const GEOLOCATION_OPTIONS = {
