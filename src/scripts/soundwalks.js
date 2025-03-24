@@ -223,12 +223,14 @@ function createSoundWalkPoints() {
     let currentPointIds = soundWalkInfo.currentPointIds;
     let currentPoints = currentPointIds.map(id => soundWalkInfo.sw.points.find(p => p.id === id));
 
+    const chosenLang = soundWalkInfo.chosenAudioLang;
+
     // Create markers for current points
     for (let point of currentPoints) {
         let marker = L.marker(point.coords, {
             icon: mapIcons[point.icon || 'point']
         }).addTo(gameInfoRef.featureGroup);
-        marker.bindPopup(point.name);
+        marker.bindPopup(point.content[chosenLang].name);
 
         let circle = L.circle(point.coords, {
             opacity: 0.1,

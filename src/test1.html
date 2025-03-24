@@ -47,6 +47,8 @@
         }
         h1 {
             margin-top: 0;
+            border-bottom: 1px solid var(--font-color);
+            padding-bottom: 1rem;
         }
         a {
             color: var(--linktext-color);
@@ -83,7 +85,7 @@ the [Graphics, Interaction and Games (GIG) Group](https://web.fe.up.pt/~gig/site
 
 ## About SoundSpot ❓
 
-**SoundSpot** is a location-based application that aims to provide a new way of experiencing sound walks.
+**SoundSpot**, the app you will be testing, is a location-based web application that aims to provide a new way of experiencing sound walks.
 It is designed to be used in outdoor environments, where the user can explore and interact with the surroundings
 while listening to a soundscape that can have fixed location points or be procedurally generated based on the user's
 location and other parameters.
@@ -96,17 +98,17 @@ provide a more dynamic experience.
 
 ## Requirements 📃
 
-### To answer the surveys
-
-- Any web browser
-- Internet connection
-
 ### To perform the test
 
-- Smartphone with a modern and up-to-date web browser (Chrome, Firefox or Safari)
-- Internet connection (required only at the beginning and end of the experience to download content)
-- GPS signal (required throughout the entire experience)
-- Be present at FEUP, you will have to walk in this area and nearby.
+- **Smartphone** with a modern and up-to-date **web browser**: [Firefox](https://www.mozilla.org/firefox) (recommended), Chrome or Safari
+- **Internet connection** (required only at the beginning of the experience to download content)
+- **GPS signal** (required throughout the entire experience)
+- **Be present at FEUP** as you will have to walk in this area
+
+### To answer the surveys
+
+- Internet connection
+- Web browser to fill the online form
 
 ## Duration ⌚
 
@@ -116,9 +118,11 @@ provide a more dynamic experience.
 
 Total: ~ 50 minutes
 
+I promise it won't be boring!
+
 ## Before you begin ⚠️
 
-Please register your presence by sending a message in the Discord server you were invited to in the \`participants\` channel.
+Please register your presence by sending a message in the Discord server you were invited to in the \`#participants\` channel.
 
 ## Task 1 - Answer Survey A 📖
 
@@ -134,8 +138,7 @@ Please test the application following the instructions below.
 
 You will be using a web application on your smartphone (it exists on a “website”) called SoundSpot.
 
-The link to the website is [https://frocha.net/soundspot-webapp](https://frocha.net/soundspot-webapp)
-and is available on the QR-Code provided.
+The link to the website is: [https://frocha.net/soundspot-webapp](https://frocha.net/soundspot-webapp)
 
 Start by accessing the link to load the web app.
 
@@ -188,7 +191,7 @@ After listening to the final audio, you are done!
 
 Please share the results of your gameplay session by downloading the file that is generated at the end.
 
-Submit this file to the Discord server you were invited to in the \`test-submissions\` channel.
+Submit this file to the Discord server you were invited to in the \`#test-submissions\` channel.
 
 ## Task 3 - Answer Survey B 📖
 
@@ -233,6 +236,13 @@ Your feedback is very important to improve the application.
     document.querySelectorAll('h2').forEach((h2) => {
         h2.id = h2.textContent.toLowerCase().replace(/[^a-z0-9]/g, '');
         h2.innerHTML = `<a href="#${h2.id}">${h2.innerHTML}</a>`;
+    });
+
+    // Add target="_blank" to all links that don't have it
+    document.querySelectorAll('a').forEach((a) => {
+        if (!a.href.includes(window.location.origin)) {
+            a.target = '_blank';
+        }
     });
     </script>
 </body>
