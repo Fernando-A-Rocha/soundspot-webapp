@@ -55,9 +55,25 @@ function handleAudioEnded(evt) {
         const swInfo = soundWalkInfo.sw;
         let pointInfo;
         if (!soundWalkInfo.listeningToPointAudio.extra) {
-            pointInfo = swInfo.points.find(p => p.id === soundWalkInfo.listeningToPointAudio.pointId);
+            const pointId = soundWalkInfo.listeningToPointAudio.pointId;
+            pointInfo = swInfo.points.find(p => p.id === pointId);
+
+            gameInfoRef.logGameAction({
+                action: 'finish_listening_audio_point',
+                pointId: pointId,
+            });
         } else if (soundWalkInfo.listeningToPointAudio.extra === '_start') {
             pointInfo = swInfo.startAudio;
+            
+            gameInfoRef.logGameAction({
+                action: 'finish_listening_audio_start',
+            });
+        } else if (soundWalkInfo.listeningToPointAudio.extra === '_end') {
+            // pointInfo = swInfo.endAudio;
+
+            gameInfoRef.logGameAction({
+                action: 'finish_listening_audio_end',
+            });
         }
         if (pointInfo && pointInfo.endMessage) {
             const chosenLang = soundWalkInfo.chosenAudioLang;
@@ -76,6 +92,11 @@ function handleSoundPaused(evt) {
     if (evt.target !== soundWalkInfo.currentAudio) return;
     if (!evt.target.ended && !audioSystemInteraction) {
         soundWalkInfo.manuallyPaused = true;
+        gameInfoRef.logGameAction({
+            action: 'manually_paused_sound',
+            pointId: soundWalkInfo.listeningToPointAudio.pointId,
+            extra: soundWalkInfo.listeningToPointAudio.extra,
+        });
     }
 }
 function handleSoundResumed(evt) {
@@ -83,6 +104,11 @@ function handleSoundResumed(evt) {
     if (evt.target !== soundWalkInfo.currentAudio) return;
     if (soundWalkInfo.manuallyPaused && !audioSystemInteraction) {
         soundWalkInfo.manuallyPaused = false;
+        gameInfoRef.logGameAction({
+            action: 'manually_resumed_sound',
+            pointId: soundWalkInfo.listeningToPointAudio.pointId,
+            extra: soundWalkInfo.listeningToPointAudio.extra,
+        });
     }
 }
 
@@ -258,6 +284,9 @@ function checkPlayerPosition() {
                 // End the sound walk
                 finishedSoundWalk();
             } else {
+                gameInfoRef.logGameAction({
+                    action: 'begin_listening_audio_end',
+                });
                 // Start listening to end audio
                 soundWalkInfo.listeningEndAudio = true;
                 playSoundWalkAudio(soundWalkInfo.sw.id, '_end');
@@ -293,6 +322,10 @@ function checkPlayerPosition() {
                             clearSoundWalkMarkers();
                             soundWalkInfo.listeningLastPoint = true;
                             playSoundWalkAudio(withinPointId);
+                            gameInfoRef.logGameAction({
+                                action: 'begin_listening_audio_point',
+                                pointId: withinPointId,
+                            });
                         }
                     }
                     return;
@@ -307,6 +340,10 @@ function checkPlayerPosition() {
                 // Advance to next point
                 soundWalkInfo.currentPointIds = nextPointIds;
                 playSoundWalkAudio(withinPointId);
+                gameInfoRef.logGameAction({
+                    action: 'begin_listening_audio_point',
+                    pointId: withinPointId,
+                });
                 createSoundWalkPoints();
             }
             return;
@@ -433,6 +470,10 @@ function loadSoundWalk(id, chosenAudioLang) {
     // Play start audio
     if (sw.startAudio) {
         playSoundWalkAudio(sw.id, '_start');
+
+        gameInfoRef.logGameAction({
+            action: 'begin_listening_audio_start',
+        });
     }
 
     createSoundWalkPoints();

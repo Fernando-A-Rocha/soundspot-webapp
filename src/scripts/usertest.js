@@ -1,8 +1,19 @@
+const LOC_ACCURACY_MAX = 20; // in meters
+const MAX_METERS_SEC_HUMANS_MOVE = 6; // in m/s
 
 class UserTest {
-    constructor() {
+    constructor(version, versionDate, soundwalkID) {
         this.data = {};
+        this.data.version = version;
+        this.data.versionDate = versionDate;
+        this.data.soundwalkID = soundwalkID;
+
+        // Init game session
         this.data.startedAt = new Date();
+        this.data.gameActions = [];
+        this.data.distanceWalkedMeters = 0;
+        this.data.distanceWalkedLastUpdatedAt = null;
+        this.data.previousLocation = null;
         this.data.finishedAt = null;
 
         // Get browser info
@@ -28,34 +39,85 @@ class UserTest {
         console.log("User test started at " + this.data.startedAt.toISOString());
     }
 
-    updateGameData(gameData) {
-        this.data.gameData = gameData;
+    getTimeElapsedSinceLastAction() {
+        if (this.data.gameActions.length === 0) {
+            return 0;
+        }
+
+        const lastAction = this.data.gameActions[this.data.gameActions.length - 1];
+        return (new Date() - lastAction.timestamp) / 1000;
+    }
+
+    getDistanceBetweenCoordinates(point1, point2) {
+        return point1.distanceTo(point2); // in meters
+
+    }
+
+    updateDistanceWalked(location) {
+        if (location.coords.accuracy > LOC_ACCURACY_MAX) {
+            return;
+        }
+        const locationCoords = L.latLng(location.coords.latitude, location.coords.longitude);
+        var ignoreMove = false;
+        var distance = 0;
+
+        if (this.data.previousLocation) {
+            distance = this.getDistanceBetweenCoordinates(this.data.previousLocation, locationCoords);
+
+            // Ignore small movements and            
+            ignoreMove = (distance < 5);
+            if (!ignoreMove) {
+                
+                if (this.data.distanceWalkedLastUpdatedAt) {
+                    // Considering humans walk/run at most x m/s, ignore distance updates that are too big to be real
+                    var timeSinceLastUpdate = (Date.now() - this.data.distanceWalkedLastUpdatedAt) / 1000;
+                    if (distance > (MAX_METERS_SEC_HUMANS_MOVE * timeSinceLastUpdate)) {
+                        ignoreMove = true;
+                    }
+                    else {
+                        this.data.distanceWalkedMeters += distance;
+                        this.data.distanceWalkedLastUpdatedAt = new Date();
+                    }
+                } else {
+                    // Ignore first move
+                    ignoreMove = true;
+                }
+            }
+        }
+    
+        // Update previous location for next run
+        if (!ignoreMove)
+            this.data.previousLocation = locationCoords;
+    }
+
+    logGameAction(data) {
+        data.timestamp = new Date();
+        data.timeElapsedSinceLastAction = this.getTimeElapsedSinceLastAction();
+        data.timeElapsedSinceStart = (data.timestamp - this.data.startedAt) / 1000;
+        data.distanceWalkedNow = this.data.distanceWalkedMeters;
+        this.data.gameActions.push(data);
     }
 
     duration() {
         return (this.data.finishedAt - this.data.startedAt) / 1000;
     }
 
+    // Make client download the JSON file
     download() {
         const jsonContent = JSON.stringify(this.data, null, 2);
 
-        // Make client download the JSON file
-        if (false) { // TEMP
-            const blob = new Blob([jsonContent], {type: "application/json"});
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement("a");
-            a.href = url;
-            a.download = `SoundSpot_UT-${this.data.startedAt.toISOString()}.json`;
-            a.click();
-            URL.revokeObjectURL(url);
-        }
+        const blob = new Blob([jsonContent], {type: "application/json"});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `SoundSpot_UT-${this.data.startedAt.toISOString()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
     }
 
     finish() {
         this.data.finishedAt = new Date();
         console.log("User test lasted for " + this.duration() + " seconds.");
-
-        this.download();
     }
 }
 

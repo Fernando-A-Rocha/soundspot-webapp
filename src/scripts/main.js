@@ -7,8 +7,8 @@ import { prepareSoundWalks, loadSoundWalk, unloadSoundWalk, getAvailableSoundWal
 
 // -------- CONSTANTS --------
 
-const VERSION = 'SoundSpot v0.1.25';
-const VERSION_DATE = '20/03/2025';
+const VERSION = 'SoundSpot v0.1.26';
+const VERSION_DATE = '24/03/2025';
 
 const GEOLOCATION_OPTIONS = {
     enableHighAccuracy: true,
@@ -77,7 +77,7 @@ let gameInfo = {
 
 // -------- FUNCTIONS --------
 
-function updatePlayerMarker() {
+function onPlayerPositionUpdated() {
     if (!(gameInfo.currentLocation && gameInfo.map)) {
         return;
     }
@@ -88,6 +88,9 @@ function updatePlayerMarker() {
     gameInfo.playerCircle.setRadius(gameInfo.currentLocation.coords.accuracy);
     gameInfo.playerCircle.setPopupContent(transl('Location accuracy: ')
         + (gameInfo.currentLocation.coords.accuracy).toFixed(2) + 'm');
+
+    if (gameInfo.playing && gameInfo.userTest)
+        gameInfo.userTest.updateDistanceWalked(gameInfo.currentLocation);
 }
 
 // Function to get the user's preferred language
@@ -149,7 +152,7 @@ function applyTranslations(language, onlyThisElement) {
         };
     });
 
-    updatePlayerMarker();
+    onPlayerPositionUpdated();
 }
 
 function updateInfoBar() {
@@ -232,7 +235,7 @@ function onMapClick(e) {
     gameInfo.currentLocation.coords.latitude = coords.lat;
     gameInfo.currentLocation.coords.longitude = coords.lng;
     gameInfo.locationIsOutdated = false;
-    updatePlayerMarker();
+    onPlayerPositionUpdated();
 }
 
 function initMap() {
@@ -452,16 +455,9 @@ function playTestAudio() {
     testAudio.play();
 }
 
-function getGameData() {
-    return {
-        version: VERSION,
-        versionDate: VERSION_DATE,
-        playing: gameInfo.playing,
-    }
-}
-function updateUserTest() {
+function logGameAction(data) {
     if (gameInfo.userTest) {
-        gameInfo.userTest.updateGameData(getGameData());
+        gameInfo.userTest.logGameAction(data);
     }
 }
 
@@ -497,8 +493,13 @@ function beginGame(data) {
 
     console.log('Game started');
 
-    gameInfo.userTest = new UserTest();
-    updateUserTest();
+    // destroy previous user test if any
+    if (gameInfo.userTest) {
+        gameInfo.userTest = null;
+    }
+
+    // todo init this only if authorized
+    gameInfo.userTest = new UserTest(VERSION, VERSION_DATE, swID);
 
     updateStartStopButton();
 
@@ -509,23 +510,39 @@ function beginGame(data) {
         createToastNotif('danger', transl('Attention'), warnText, true);
         gameInfo.warnedAboutBadAccuracy = true;
     }
-
     return true;
 }
+
+function downloadUserTestFile() {
+    if (gameInfo.userTest) {
+        gameInfo.userTest.download();
+    }
+}
+
 function endGame(reachedTheEnd) {
     if (!gameInfo.playing) {
         return;
     }
 
-    gameInfo.userTest.finish();
-    gameInfo.userTest = null;
 
     unloadSoundWalk();
 
     gameInfo.playing = null;
 
+    let contentHtml = transl('GameOver_html');
+    if (gameInfo.userTest) {
+        gameInfo.userTest.finish();
+        contentHtml += `
+        <div class="alert alert-info" role="alert">
+            ${transl('UserTestDl_html')}
+            <button class="btn btn-primary"
+                onclick="downloadUserTestFile()">${transl('Download File')}</button>
+        </div>
+        `;
+    }
+
     // Create ended info game modal
-    createModalPopup('success', transl('GameOver'), transl('GameOver_html'));
+    createModalPopup('success', transl('GameOver'), contentHtml);
 
     console.log("Game ended:", reachedTheEnd ? "reached the end" : "manually stopped");
 
@@ -673,7 +690,7 @@ function onClickStartButton(preventCloseButton = true) {
             audiosStr += `<span class="ms-1">${getLangEmoji(lang)}</span>`;
         };
         contentHtml += `<div class="col-sm-6 mb-3 mb-sm-0">
-        <div class="card">
+        <div class="card" style="cursor: pointer;" id="card-select-${sw.name}">
             <img class="card-img-top" src="images/soundwalks/${sw.id}/${sw.previewImageFilename}" alt="${sw.name}">
             <div class="card-body fs-small">
                 <h6 class="card-title">${sw.name}</h6>
@@ -712,15 +729,20 @@ function onClickStartButton(preventCloseButton = true) {
         ];
 
     const modalId = createModalPopup('success', transl('Welcome to SoundSpot!'), contentHtml, btns, preventCloseButton);
+
     
     soundwalks.forEach(sw => {
-        const btnId = `btn-select-${sw.name}`;
-        document.getElementById(btnId).addEventListener('click', function() {
+
+        function selectThis(evt) {
+            evt.stopPropagation();
             const modalElement = document.getElementById(modalId);
             const modalInstance = bootstrap.Modal.getInstance(modalElement);
             modalInstance.hide();
             onSelectSoundWalk(sw.id, preventCloseButton);
-        });
+        }
+        
+        document.getElementById(`btn-select-${sw.name}`).addEventListener('click', selectThis);
+        document.getElementById(`card-select-${sw.name}`).addEventListener('click', selectThis);
     });
 
     return true;
@@ -808,7 +830,7 @@ function userPositionSuccess(position) {
 
         gameInfo.currentLocation = position;
 
-        updatePlayerMarker();
+        onPlayerPositionUpdated();
 
         if (gameInfo.waitingInit) {
             showIntroModal();
@@ -843,7 +865,7 @@ function togControllableLocation() {
         timestamp : new Date().getTime()
     };
     gameInfo.locationIsOutdated = controllableLocation ? false : true;
-    updatePlayerMarker();
+    onPlayerPositionUpdated();
     gameInfo.map.panTo(fakeLocation);
     obtainLocation();
 
@@ -1022,8 +1044,10 @@ document.addEventListener('DOMContentLoaded', function() {
     window.onSelectSoundWalk = onSelectSoundWalk;
     window.togControllableLocation = togControllableLocation;
     window.playTestAudio = playTestAudio;
+    window.downloadUserTestFile = downloadUserTestFile;
     
     prepareSoundWalks(gameInfo);
+    gameInfo.logGameAction = logGameAction;
     gameInfo.endGame = endGame;
     gameInfo.createModalPopup = createModalPopup;
 
