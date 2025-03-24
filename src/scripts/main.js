@@ -729,8 +729,7 @@ function onClickStartButton(preventCloseButton = true) {
 function showChangelogPopupIfNewVersion() {
     const lastVersionSaved = localStorage.getItem('SoundSpot-lastVersion');
     if (lastVersionSaved && lastVersionSaved !== VERSION) {
-        // Not fullscreen
-        createModalPopup('primary', transl('New Version'), transl('HasBeenUpdated_html'), [], false, true);
+        createModalPopup('primary', transl('New Version'), transl('HasBeenUpdated_html'));
     }
     localStorage.setItem('SoundSpot-lastVersion', VERSION);
 }
