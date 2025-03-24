@@ -1,4 +1,7 @@
 const LOC_ACCURACY_MAX = 20; // in meters
+
+// This is graceful because realistically a person will never
+// walk faster than 1-2 m/s, and that's already a fast walk
 const MAX_METERS_SEC_HUMANS_MOVE = 6; // in m/s
 
 class UserTest {
@@ -53,35 +56,44 @@ class UserTest {
 
     }
 
-    updateDistanceWalked(location) {
+    resetLocation() {
+        this.data.previousLocation = null;
+    }
+
+    onLocationUpdate(location) {
         if (location.coords.accuracy > LOC_ACCURACY_MAX) {
             return;
         }
         const locationCoords = L.latLng(location.coords.latitude, location.coords.longitude);
+
+        // First movement, don't do anything except store the location
+        if (!this.data.previousLocation) {
+            this.data.previousLocation = locationCoords;
+            this.data.distanceWalkedLastUpdatedAt = new Date();
+            return;
+        }
+
         var ignoreMove = false;
-        var distance = 0;
+        var distance = this.getDistanceBetweenCoordinates(this.data.previousLocation, locationCoords);
+        // console.log("Distance: " + distance + " meters");
 
-        if (this.data.previousLocation) {
-            distance = this.getDistanceBetweenCoordinates(this.data.previousLocation, locationCoords);
-
-            // Ignore small movements and            
-            ignoreMove = (distance < 5);
-            if (!ignoreMove) {
-                
-                if (this.data.distanceWalkedLastUpdatedAt) {
-                    // Considering humans walk/run at most x m/s, ignore distance updates that are too big to be real
-                    var timeSinceLastUpdate = (Date.now() - this.data.distanceWalkedLastUpdatedAt) / 1000;
-                    if (distance > (MAX_METERS_SEC_HUMANS_MOVE * timeSinceLastUpdate)) {
-                        ignoreMove = true;
-                    }
-                    else {
-                        this.data.distanceWalkedMeters += distance;
-                        this.data.distanceWalkedLastUpdatedAt = new Date();
-                    }
-                } else {
-                    // Ignore first move
-                    ignoreMove = true;
-                }
+        // Ignore small movements and            
+        ignoreMove = (distance < 5);
+        if (ignoreMove) {
+            // console.log("Movement too small")
+        }
+        else {
+            
+            // Considering humans walk/run at most x m/s, ignore distance updates that are too big to be real
+            var timeSinceLastUpdate = (Date.now() - this.data.distanceWalkedLastUpdatedAt) / 1000;
+            if (distance > (MAX_METERS_SEC_HUMANS_MOVE * timeSinceLastUpdate)) {
+                ignoreMove = true;
+                // console.log("Movement not real")
+            }
+            else {
+                // console.log("Moved " + distance + " meters in " + timeSinceLastUpdate + " seconds");
+                this.data.distanceWalkedMeters += distance;
+                this.data.distanceWalkedLastUpdatedAt = new Date();
             }
         }
     

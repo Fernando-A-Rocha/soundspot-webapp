@@ -90,7 +90,7 @@ function onPlayerPositionUpdated() {
         + (gameInfo.currentLocation.coords.accuracy).toFixed(2) + 'm');
 
     if (gameInfo.playing && gameInfo.userTest)
-        gameInfo.userTest.updateDistanceWalked(gameInfo.currentLocation);
+        gameInfo.userTest.onLocationUpdate(gameInfo.currentLocation);
 }
 
 // Function to get the user's preferred language
@@ -234,7 +234,6 @@ function onMapClick(e) {
     // alert(`[Test] Moved to: ${coords.lat}, ${coords.lng}`);
     gameInfo.currentLocation.coords.latitude = coords.lat;
     gameInfo.currentLocation.coords.longitude = coords.lng;
-    gameInfo.locationIsOutdated = false;
     onPlayerPositionUpdated();
 }
 
@@ -797,6 +796,13 @@ function showIntroModal() {
     showChangelogPopupIfNewVersion();
 }
 
+// Happens where location is outdated gets updated
+function resetLocationData() {
+    if (gameInfo.playing && gameInfo.userTest)
+        gameInfo.userTest.resetLocation();
+}
+
+
 function userPositionSuccess(position) {
     // Ignore if controllable location is enabled
     if (!controllableLocation) {
@@ -806,7 +812,10 @@ function userPositionSuccess(position) {
         //     console.log('Time since last location received:', diff);
         // }
         gameInfo.lastLocationReceivedAt = new Date();
-        gameInfo.locationIsOutdated = false;
+        if (gameInfo.locationIsOutdated) {
+            resetLocationData();
+            gameInfo.locationIsOutdated = false;
+        }
 
         if (gameInfo.currentLocation &&
             gameInfo.currentLocation.coords.latitude === position.coords.latitude
@@ -865,6 +874,7 @@ function togControllableLocation() {
         timestamp : new Date().getTime()
     };
     gameInfo.locationIsOutdated = controllableLocation ? false : true;
+    resetLocationData();
     onPlayerPositionUpdated();
     gameInfo.map.panTo(fakeLocation);
     obtainLocation();
