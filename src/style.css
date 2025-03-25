@@ -173,6 +173,9 @@ a:hover {
     cursor: pointer;
 }
 
+#nav_logo {
+    cursor: pointer;
+}
 #nav_weather {
     cursor: pointer;
 }

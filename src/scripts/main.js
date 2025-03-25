@@ -1044,7 +1044,10 @@ function onClickAboutBtn() {
         <div class="modal-dialog modal-fullscreen">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h4 class="modal-title" id="aboutModalLabel"><i class="fas fa-circle-info me-2"></i><span data-key="About SoundSpot"></span></h4>
+                    <h4 class="modal-title text-success" id="aboutModalLabel">
+                        <img class="rounded-circle me-2" src="images/favicon2.png" alt="Logo" width="32" height="32">
+                        SoundSpot
+                    </h4>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
@@ -1120,6 +1123,9 @@ function onClickAboutBtn() {
 
 // About button
 aboutBtn.addEventListener('click', function() {
+    onClickAboutBtn();
+});
+document.getElementById('nav_logo').addEventListener('click', function() {
     onClickAboutBtn();
 });
 

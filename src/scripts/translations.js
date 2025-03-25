@@ -14,7 +14,6 @@ const translations = {
         'browser-not-supported_html': "This web browser is not supported. <strong>Please use a recent version of Chrome, Firefox or Safari.</strong>",
         'Location accuracy: ': "Accuracy of your geolocation: ",
         'About': "About",
-        'About SoundSpot': "About SoundSpot",
         'Credits': "Credits",
         'Contact Us': "Contact Us",
         'credits-text_html': `
@@ -148,7 +147,6 @@ const translations = {
         'browser-not-supported_html': "Este navegador web não é suportado. <strong>Por favor utilize uma versão recente do Chrome, Firefox ou Safari.</strong>",
         'Location accuracy: ': "Precisão da sua geolocalização: ",
         'About': "Sobre",
-        'About SoundSpot': "Sobre o SoundSpot",
         'Credits': "Créditos",
         'Contact Us': "Contacte-nos",
         'credits-text_html': `
