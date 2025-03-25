@@ -16,8 +16,8 @@ class SessionStats {
         // Init game session
         this.data.startedAt = new Date();
         this.data.gameActions = [];
-        this.data.distanceWalkedMeters = 0;
-        this.data.distanceWalkedLastUpdatedAt = null;
+        this.data.totalDistWalked = 0;
+        this.data.totalDistWalkedUpdatedAt = null;
         this.data.previousLocation = null;
         this.data.finishedAt = null;
 
@@ -63,8 +63,8 @@ class SessionStats {
     }
 
     resetWalkedDistance() {
-        this.data.distanceWalkedMeters = 0;
-        this.data.distanceWalkedLastUpdatedAt = new Date();
+        this.data.totalDistWalked = 0;
+        this.data.totalDistWalkedUpdatedAt = new Date();
     }
 
     updateWalkedDistance(location) {
@@ -76,7 +76,7 @@ class SessionStats {
         // First movement, don't do anything except store the location
         if (!this.data.previousLocation) {
             this.data.previousLocation = locationCoords;
-            this.data.distanceWalkedLastUpdatedAt = new Date();
+            this.data.totalDistWalkedUpdatedAt = new Date();
             return;
         }
 
@@ -92,17 +92,17 @@ class SessionStats {
         else {
             
             // Considering humans walk/run at most x m/s, ignore distance updates that are too big to be real
-            var timeSinceLastUpdate = (Date.now() - this.data.distanceWalkedLastUpdatedAt) / 1000;
+            var timeSinceLastUpdate = (Date.now() - this.data.totalDistWalkedUpdatedAt) / 1000;
             if (distance > (MAX_METERS_SEC_HUMANS_MOVE * timeSinceLastUpdate)) {
                 ignoreMove = true;
                 console.log("Movement not real")
             }
             else {
                 console.log("Moved " + distance + " meters in " + timeSinceLastUpdate + " seconds");
-                this.data.distanceWalkedMeters += distance;
-                this.data.distanceWalkedLastUpdatedAt = new Date();
+                this.data.totalDistWalked += distance;
+                this.data.totalDistWalkedUpdatedAt = new Date();
 
-                console.log("  New total distance walked: " + this.data.distanceWalkedMeters + " meters");
+                console.log("  New total distance walked: " + this.data.totalDistWalked + " meters");
             }
         }
     
@@ -111,11 +111,18 @@ class SessionStats {
             this.data.previousLocation = locationCoords;
     }
 
-    logGameAction(data) {
+    logGameAction(data, currentLocation) {
         data.timestamp = new Date();
         data.timeElapsedSinceLastAction = this.getTimeElapsedSinceLastAction();
         data.timeElapsedSinceStart = (data.timestamp - this.data.startedAt) / 1000;
-        data.distanceWalkedNow = this.data.distanceWalkedMeters;
+        data.totalDistWalkedNow = this.data.totalDistWalked;
+        if (currentLocation) {
+            data.currentLocation = {
+                latitude: currentLocation.coords.latitude,
+                longitude: currentLocation.coords.longitude,
+                accuracy: currentLocation.coords.accuracy,
+            }
+        }
         this.data.gameActions.push(data);
     }
 

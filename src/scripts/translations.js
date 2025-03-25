@@ -77,9 +77,20 @@ const translations = {
         'SessionDataDL_html': `
             <h4 class="alert-heading">Download your session data</h5>
             <p>If you wish, you can download the data of your game session for further analysis.</p>
+            <p>To opt out of data collection, uncheck the checkbox on the main menu.</p>
             <p><strong>Please send us the downloaded file through the provided contact method.</strong></p>
         `,
-        'Download File': "Download File",
+        'NoSessionData_html': `
+            <h4 class="alert-heading">No session data recorded</h5>
+            <p>Nothing was recorded and collected during your session.</p>
+            <p>If you wish to help us, please enable statistics collection in the main menu.</p>
+        `,
+        'Download': "Download",
+        'ConsentStatsQuestion': "Collect statistics during this session",
+        'StatsInfo_html': `
+            <p>The collected data (time elapsed, distance walked, etc.) <strong>is not sent to any server</strong> and is stored only locally on your device.</p>
+            <p>At the end of each experience, you can download the data of your session for further analysis.</p>
+        `,
         'Control Location': "Control Location",
         'NotReadyToStart_html': `
             <p>Please wait while the application loads. Try again in a few seconds...</p>
@@ -97,6 +108,7 @@ const translations = {
             <p>Thank you for participating in this research project. Your experience is really important to us. Please share your feedback and suggestions by contacting us.</p>
             <p><strong>Have a great day!</strong></p>
         `,
+        'TestWarning': "Application Testing",
     },
     pt: {
         'CurrLanguageName': "PT",
@@ -176,9 +188,21 @@ const translations = {
         'SessionDataDL_html': `
             <h4 class="alert-heading">Descarregue os dados da sua sessão</h4>
             <p>Se desejar, pode descarregar os dados da sua sessão de jogo para análise posterior.</p>
+            <p>Para desativar a recolha de dados, use o menu principal.</p>
             <p><strong>Pedimos que nos envie o ficheiro descarregado pelo método de contacto previamente indicado.</strong></p>
         `,
-        'Download File': "Descarregar Ficheiro",
+        'NoSessionData_html': `
+            <h4 class="alert-heading">Dados da sua sessão não gravados</h4>
+            <p>Nenhum dado foi gravado ou recolhido durante a sua sessão.</p>
+            <p>Se desejar ajudar-nos, por favor ative a recolha de estatísticas no menu principal.</p>
+        `,
+        'Download': "Descarregar",
+        'ConsentStatsQuestion': "Recolher estatísticas durante esta sessão",
+        'StatsInfo_html': `
+            <p>Os dados recolhidos (tempo decorrido, distância caminhada, etc.) <strong>não são enviados para nenhum servidor</strong>
+            e são armazenados apenas localmente no seu dispositivo.</p>
+            <p>No final de cada experiência, pode descarregar os dados da sua sessão para análise posterior.</p>
+        `,
         'Control Location': "Controlar Localização",
         'NotReadyToStart_html': `
             <p>Por favor aguarde enquanto a aplicação carrega. Tente novamente em alguns segundos...</p>
@@ -196,6 +220,7 @@ const translations = {
             <p>Obrigado por participar neste projeto de investigação. A sua experiência é muito importante para nós. Por favor partilhe o seu feedback e sugestões contactando-nos.</p>
             <p><strong>Tenha um ótimo dia!</strong></p>
         `,
+        'TestWarning': "Teste da Aplicação",
     }
 };
 

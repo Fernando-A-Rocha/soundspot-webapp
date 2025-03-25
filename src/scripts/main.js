@@ -7,8 +7,16 @@ import { prepareSoundWalks, loadSoundWalk, unloadSoundWalk, getAvailableSoundWal
 
 // -------- CONSTANTS --------
 
-const VERSION = 'SoundSpot v0.1.26';
-const VERSION_DATE = '24/03/2025';
+const VERSION = 'SoundSpot v0.1.27';
+const VERSION_DATE = '25/03/2025';
+
+const USER_PREFERENCES = {
+    consentStats: {
+        defaultValue: true,
+        allowedValues: [true, false],
+    },
+}
+const USER_PREFS_STORAGE_KEY_PREFIX = 'SoundSpot-pref_';
 
 const GEOLOCATION_OPTIONS = {
     enableHighAccuracy: true,
@@ -48,20 +56,23 @@ let testAudio;
 
 let gameInfo = {
     // General
-    currentLanguage: null,
     waitingInit: true,
-
-    // Sound walks
-    map: null,
-    playerMarker: null,
-    playerCircle: null,
-    featureGroup: null,
-    playing: null,
+    currentLanguage: null,
     swTranslations: {
         en: {},
         pt: {},
     },
+
+    // Map
+    map: null,
+    playerMarker: null,
+    playerCircle: null,
+    featureGroup: null,
+
+    // Session
+    playing: null,
     hasOpenedTextTranscript: false,
+    sessionStats: null,
 
     // Geolocation
     watchId: null,
@@ -71,7 +82,7 @@ let gameInfo = {
     warnedAboutBadAccuracy: false,
 
     // Session data
-    sessionStats: null,
+    userPreferences: null,
 };
 
 
@@ -184,7 +195,7 @@ function updateInfoBar() {
                 onclick="showAudioTextModal()"><i class="fa-solid fa-book-open"></i>`;
                 if (!gameInfo.hasOpenedTextTranscript) {
                     wrnStr += `<span class="position-absolute top-0 start-100 translate-middle p-2 bg-danger border border-light rounded-circle">
-                                    <span class="visually-hidden">New alerts</span>
+                                    <span class="visually-hidden">New</span>
                                 </span>`;
                 }
                 wrnStr += `</button>`;
@@ -456,7 +467,7 @@ function playTestAudio() {
 
 function logGameAction(data) {
     if (gameInfo.sessionStats) {
-        gameInfo.sessionStats.logGameAction(data);
+        gameInfo.sessionStats.logGameAction(data, gameInfo.currentLocation);
     }
 }
 
@@ -497,8 +508,11 @@ function beginGame(data) {
         gameInfo.sessionStats = null;
     }
 
-    // todo init this only if authorized
-    gameInfo.sessionStats = new SessionStats(VERSION, VERSION_DATE, swID);
+    // Monitor session only if previously allowed
+    if (getUserPreference('consentStats'))
+        gameInfo.sessionStats = new SessionStats(VERSION, VERSION_DATE, swID);
+    else
+        console.log("Not tracking session stats due to consent disallow")
 
     updateStartStopButton();
 
@@ -534,9 +548,17 @@ function endGame(reachedTheEnd) {
         contentHtml += `
         <div class="alert alert-info" role="alert">
             ${transl('SessionDataDL_html')}
-            <button class="btn btn-primary"
-                onclick="function downloadSessionDataFile() {
-()">${transl('Download File')}</button>
+            <button class="btn btn-info"
+                onclick="downloadSessionDataFile()">
+                <i class="fa-solid fa-file-arrow-down me-1"></i>
+                ${transl('Download')}
+            </button>
+        </div>
+        `;
+    } else {
+        contentHtml += `
+        <div class="alert alert-secondary" role="alert">
+            ${transl('NoSessionData_html')}
         </div>
         `;
     }
@@ -658,7 +680,9 @@ function onSelectSoundWalk(swId, preventCloseButton = true) {
             content: '<i class="fa-solid fa-arrow-left"></i>',
             id: 'button_tgoBack',
             onclick_func: onClickStartButton,
-            onclick_func_data: preventCloseButton,
+            onclick_func_data: {
+                preventCloseButton: preventCloseButton
+            },
             closeOnFuncSuccess: true
         },
         {
@@ -674,8 +698,17 @@ function onSelectSoundWalk(swId, preventCloseButton = true) {
     ], preventCloseButton);
 }
 
-function onClickStartButton(preventCloseButton = true) {
+function onClickStartButton(data) {
+    const preventCloseButton = data.preventCloseButton;
+    const applyConsentChoice = data.applyConsentChoice;
 
+    if (applyConsentChoice) {
+        const consentCheckbox = document.getElementById('sessionStatsConsent');
+        if (consentCheckbox) {
+            updateUserPreference('consentStats', consentCheckbox.checked);
+        }
+    }
+    
     const soundwalks = getAvailableSoundWalks()
 
     let contentHtml = `<div class="container text-center">
@@ -771,7 +804,10 @@ function showIntroModal() {
             key: 'Continue',
             id: 'button_continue',
             onclick_func: onClickStartButton,
-            onclick_func_data: true,
+            onclick_func_data: {
+                preventCloseButton: true,
+                applyConsentChoice: true,
+            },
             closeOnFuncSuccess: true,
         },
         {
@@ -789,6 +825,20 @@ function showIntroModal() {
         </div>
         <div class="row">
             <div data-key="IntroNotif_html"></div>
+        </div>
+        <div class="row">
+            <div class="alert alert-info" role="alert">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" value=""
+                        id="sessionStatsConsent" ${getUserPreference('consentStats') ? 'checked' : ''}>
+                    <label class="form-check-label" for="sessionStatsConsent">
+                        <span data-key="ConsentStatsQuestion"></span>
+                    </label>
+                </div>
+                <div class="fs-small mt-3">
+                    ${transl('StatsInfo_html')}
+                </div>
+            </div>
         </div>
     </div>
     `;
@@ -926,16 +976,7 @@ function onClickAboutBtn() {
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <p><button onclick="togControllableLocation()" type="button" class="btn btn-info"
-                    data-key="Control Location"></button><span class="ms-2"
-                    id="controllableLocation_text">${controllableLocation ? 'ON' : 'OFF'}</span></p>
-                    
                     <ol>
-                        <li>
-                            <h5 data-key="Version"></h5>
-                            <p>${VERSION} - ${VERSION_DATE}</p>
-                        </li>
-
                         <li>
                             <h5 data-key="Tutorial"></h5>
                             <p data-key="tutorial-text_html"></p>
@@ -960,7 +1001,25 @@ function onClickAboutBtn() {
                             <h5 data-key="Privacy & Data"></h5>
                             <div data-key="privacy-text_html"></div>
                         </li>
+
+                        <li>
+                            <h5 data-key="Version"></h5>
+                            <p>${VERSION} - ${VERSION_DATE}</p>
+                        </li>
+
+                        <li>
+                            <h5 data-key="TestWarning"></h5>
+                            <p>
+                                <button onclick="togControllableLocation()" type="button" class="btn btn-info"
+                                    data-key="Control Location"></button>
+                                <span class="ms-1" id="controllableLocation_text">
+                                    ${controllableLocation ? 'ON' : 'OFF'}
+                                </span>
+                            </p>
+                        </li>
                     </ol>
+                    <p>
+                    </p>
                 </div>
                 <div class="modal-footer d-flex justify-content-between">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" data-key="Close"></button>
@@ -1018,7 +1077,9 @@ startStopBtn.addEventListener('click', function() {
         ]);
     }
     else {
-        onClickStartButton(false);
+        onClickStartButton({
+            preventCloseButton: false
+        });
     }
 });
 
@@ -1030,10 +1091,44 @@ document.getElementById('goto_player').addEventListener('click', function(evt) {
     }
 });
 
+function updateUserPreference(key, value) {
+    gameInfo.userPreferences[key] = value;
+    const prefStorageKey = USER_PREFS_STORAGE_KEY_PREFIX + key;
+    localStorage.setItem(prefStorageKey, value);
+    console.log("User pref updated", key, value);
+}
+
+function getUserPreference(key) {
+    return gameInfo.userPreferences[key];
+}
+
+function loadUserPreferences() {
+    
+    let userPrefs = {};
+    for (let prefKey of Object.keys(USER_PREFERENCES)) {
+        const prefStorageKey = USER_PREFS_STORAGE_KEY_PREFIX + prefKey;
+        let userPref = localStorage.getItem(prefStorageKey);
+        if (userPref === 'true') userPref = true;
+        else if (userPref === 'false') userPref = false;
+        if (userPref === null) {
+            userPref = USER_PREFERENCES[prefKey].defaultValue;
+        }   
+        else if (!(USER_PREFERENCES[prefKey].allowedValues.includes(userPref))) {
+            userPref = USER_PREFERENCES[prefKey].defaultValue;
+            localStorage.setItem(prefStorageKey, userPref);
+        }
+        userPrefs[prefKey] = userPref;
+    }
+    console.log("User preferences", userPrefs);
+    return userPrefs;
+}
+
 // INITIAL EVENT
 document.addEventListener('DOMContentLoaded', function() {
     gameInfo.currentLanguage = getPreferredLanguage();
     applyTranslations();
+
+    gameInfo.userPreferences = loadUserPreferences();
 
     // if (!('customElements' in window)) {
     //     loadingDiv.innerHTML = '';
