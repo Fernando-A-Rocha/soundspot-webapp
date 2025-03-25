@@ -6,7 +6,12 @@ const SOUND_WALKS = [
         id: 'test1',
         name: 'FEUP Demo',
         public: true,
+        location: 'Paranhos, Porto',
         creationDate: '01/03/2025',
+        attributes: {
+            wheelchairFriendly: true,
+            urbanArea: true,
+        },
         durationMin: 5,
         audios: {
             pt: {
@@ -234,6 +239,11 @@ const SOUND_WALKS = [
         id: 'playtheodds1',
         name: 'PlayTheOdds Asprela',
         public: true,
+        location: 'Paranhos, Porto',
+        attributes: {
+            wheelchairFriendly: true,
+            greenArea: true,
+        },
         creationDate: '19/03/2025',
         durationMin: 12,
         audios: {

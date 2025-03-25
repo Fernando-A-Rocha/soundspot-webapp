@@ -55,8 +55,10 @@ const translations = {
             <p><strong>Enjoy!</strong></p>
         `,
         'SelectorText_html': `<p>Choose one of the following location-based sound experiences, that are called <em>sound walks</em>.</p>`,
-        'GameIntroText_html': `
-            <p><i class="fa-solid fa-clock me-2"></i>Duration: approx. <strong>{DURATION} minutes</strong>.</p>
+        'SoundWalkIntro_html': `
+            <p><i class="fa-solid fa-calendar-days me-2"></i>Published: <strong>{CREATION_DATE}</strong></p>
+            <p><i class="fa-solid fa-clock me-2"></i>Duration: approx. <strong>{DURATION} minutes</strong></p>
+            <hr>
             <p><i class="fa-solid fa-headphones me-2"></i>Make sure you can hear audio by pressing: <button type="button" class="btn btn-info btn-sm" onclick="playTestAudio()">Test Audio</button></p>
             <p><i class="fa-solid fa-life-ring me-2"></i>Later, if you get stuck or lost during the experience, click the <strong>About</strong> button to find the Tutorial and other Help instructions.</p>
             <p>Let's begin this adventure?</p>
@@ -109,6 +111,25 @@ const translations = {
             <p><strong>Have a great day!</strong></p>
         `,
         'TestWarning': "Application Testing",
+        'Wheelchair friendly': "Wheelchair friendly",
+        'Green area': "Green area (nature)",
+        'Urban area': "Urban area",
+        'Guidelines': "Guidelines",
+        'Guidelines_html': `
+        <h6><i class="fa-solid fa-lightbulb color-orange me-2"></i>General advice</h6>
+        <ul>
+            <li>For a better experience, use headphones.</li>
+            <li>You can pause the audio you are listening to at any time.</li>
+            <li>If needed, you can restart the experience from the beginning.</li>
+        </ul>
+        <h6><i class="fa-solid fa-shield-halved color-blue me-2"></i>Safety recommendations</h6>
+        <ul>
+            <li>Avoid running or cycling during the experience.</li>
+            <li>Respect the privacy and property of others.</li>
+            <li>Be aware of your surroundings and stay safe.</li>
+        </ul>
+        <p>If you need help, click the <strong>About</strong> button to find the Tutorial.</p>
+        `,
     },
     pt: {
         'CurrLanguageName': "PT",
@@ -166,8 +187,10 @@ const translations = {
             <p><strong>Divirta-se!</strong></p>
         `,
         'SelectorText_html': `<p>Escolha uma das seguintes experiências sonoras baseadas em localização, chamadas <em>sound walks</em>.</p>`,
-        'GameIntroText_html': `
-            <p><i class="fa-solid fa-clock me-2"></i>Duração: aprox. <strong>{DURATION} minutos</strong>.</p>
+        'SoundWalkIntro_html': `
+            <p><i class="fa-solid fa-calendar-days me-2"></i>Publicado: <strong>{CREATION_DATE}</strong></p>
+            <p><i class="fa-solid fa-clock me-2"></i>Duração: aprox. <strong>{DURATION} minutos</strong></p>
+            <hr>
             <p><i class="fa-solid fa-headphones me-2"></i>Certifique-se de que consegue ouvir som carregando em: <button type="button" class="btn btn-info btn-sm" onclick="playTestAudio()">Testar Áudio</button></p>
             <p><i class="fa-solid fa-life-ring me-2"></i>Mais tarde, se precisar de ajuda durante a experiência, clique no botão <strong>Sobre</strong> para encontrar o Tutorial.</p>
             <p>Vamos começar esta aventura?</p>
@@ -221,6 +244,25 @@ const translations = {
             <p><strong>Tenha um ótimo dia!</strong></p>
         `,
         'TestWarning': "Teste da Aplicação",
+        'Wheelchair friendly': "Acessível a Cadeiras de Rodas",
+        'Green area': "Área Verde (Natureza)",
+        'Urban area': "Área Urbana",
+        'Guidelines': "Recomendações",
+        'Guidelines_html': `
+        <h6><i class="fa-solid fa-lightbulb color-orange me-2"></i>Conselhos gerais</h6>
+        <ul>
+            <li>Para uma melhor experiência, utilize auscultadores.</li>
+            <li>Pode pausar o áudio que está a ouvir a qualquer momento.</li>
+            <li>Se necessário, pode reiniciar a experiência a partir do início.</li>
+        </ul>
+        <h6><i class="fa-solid fa-shield-halved color-blue me-2"></i>Recomendações de segurança</h6>
+        <ul>
+            <li>Evite correr ou andar de bicicleta durante a experiência.</li>
+            <li>Respeite a privacidade e propriedade dos outros.</li>
+            <li>Esteja atento ao seu redor e mantenha-se seguro.</li>
+        </ul>
+        <p>Se precisar de ajuda, clique no botão <strong>Sobre</strong> para encontrar o Tutorial.</p>
+        `,
     }
 };
 

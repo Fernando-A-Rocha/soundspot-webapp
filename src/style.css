@@ -5,12 +5,12 @@
 }
 
 :root {
-    --primary-color: #3498db;
-    --secondary-color: #2ecc71;
+    --link-color: #3498db;
     --background-color: #ecf0f1;
     --text-color: #2c3e50;
     --font-family: 'Roboto', sans-serif;
     --font-size-small: 12px;
+    --font-size-regular: 14px;
     --font-size-medium: 16px;
     --font-size-large: 24px;
     --margin-small: 8px;
@@ -24,6 +24,27 @@
 
 .fs-small {
     font-size: var(--font-size-small) !important;
+}
+.fs-regular {
+    font-size: var(--font-size-regular) !important;
+}
+.color-red {
+    color: rgb(255, 40, 40) !important;
+}
+.color-white {
+    color: white !important;
+}
+.color-blue {
+    color: rgb(28, 130, 220) !important;
+}
+.color-green {
+    color: rgb(15, 172, 15) !important;
+}
+.color-brown {
+    color: rgb(139, 69, 19) !important;
+}
+.color-orange {
+    color: rgb(255, 111, 0) !important;
 }
 
 html {
@@ -52,7 +73,7 @@ ol, ul {
 
 a {
     text-decoration: none;
-    color: var(--primary-color);
+    color: var(--link-color);
 }
 a:hover {
     text-decoration: underline;

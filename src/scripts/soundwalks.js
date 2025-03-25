@@ -515,6 +515,8 @@ function getAvailableSoundWalks() {
             list.push({
                 id: sw.id,
                 name: sw.name,
+                location: sw.location,
+                attributes: sw.attributes,
                 creationDate: sw.creationDate,
                 previewImageFilename: sw.previewImageFilename,
                 durationMin: sw.durationMin,

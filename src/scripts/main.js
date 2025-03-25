@@ -18,6 +18,10 @@ const USER_PREFERENCES = {
 }
 const USER_PREFS_STORAGE_KEY_PREFIX = 'SoundSpot-pref_';
 
+const ICON_WHEELCHAIR = `<i class="fa-solid fa-wheelchair color-blue fs-medium"></i>`;
+const ICON_NATURE = `<i class="fa-solid fa-leaf color-green fs-medium"></i>`;
+const ICON_URBAN = `<i class="fa-solid fa-tree-city color-brown fs-medium"></i>`;
+
 const GEOLOCATION_OPTIONS = {
     enableHighAccuracy: true,
     timeout: 60000,
@@ -471,10 +475,7 @@ function logGameAction(data) {
     }
 }
 
-function beginGame(data) {
-    if (gameInfo.playing) {
-        return false;
-    }
+function showGuidelinesBeforeBegin(data) {
 
     let chosenLang = null;
     // Get selected audio language
@@ -482,9 +483,38 @@ function beginGame(data) {
     if (audioSelector) {
         chosenLang = audioSelector.value;
     }
-    stopTestAudio();
+    data.chosenLang = chosenLang;
+    
+    createModalPopup('secondary', transl('Guidelines'), transl('Guidelines_html'), [
 
-    let swID = data.swID;
+        {
+            type: 'warning',
+            content: '<i class="fa-solid fa-arrow-left"></i>',
+            id: 'button_tgoBack',
+            onclick_func: onSelectSoundWalk,
+            onclick_func_data: data,
+            closeOnFuncSuccess: true
+        },
+        {
+            type: 'success',
+            key: 'Start',
+            id: 'button_beginGame',
+            onclick_func: beginGame,
+            onclick_func_data: data,
+            closeOnFuncSuccess: true
+        },
+    ], true);
+}
+
+
+function beginGame(data) {
+    if (gameInfo.playing) {
+        return false;
+    }
+    const swID = data.swID;
+    const chosenLang = data.chosenLang;
+
+    stopTestAudio();
 
     try {
         loadSoundWalk(swID, chosenLang);
@@ -639,17 +669,20 @@ function getLangName(lang) {
     }
 }
 
-function onSelectSoundWalk(swId, preventCloseButton = true) {
+function onSelectSoundWalk(data) {
     if (gameInfo.playing) return;
 
+    const preventCloseButton = data.preventCloseButton;
+    const swID = data.swID;
+
     const soundwalks = getAvailableSoundWalks();
-    const swInfo = soundwalks.find(sw => sw.id === swId);
+    const swInfo = soundwalks.find(sw => sw.id === swID);
     if (!swInfo) {
-        console.error('Soundwalk not found:', swId);
+        console.error('Soundwalk not found:', swID);
         return;
     }
 
-    const swID = swInfo.id;
+    let chosenLang = data.chosenLang || gameInfo.currentLanguage;
 
     // Create audio language dropdown
     let audioSelector = `
@@ -659,7 +692,7 @@ function onSelectSoundWalk(swId, preventCloseButton = true) {
         <select class="form-select" id="audioSelector">`;
     for (let lang of Object.keys(swInfo.audios)) {
         audioSelector += `<option`;
-        if (lang === gameInfo.currentLanguage) {
+        if (lang === chosenLang) {
             audioSelector += ` selected`;
         }
         audioSelector += ` value="${lang}">${getLangEmoji(lang)} ${getLangName(lang)}</option>`;
@@ -671,7 +704,20 @@ function onSelectSoundWalk(swId, preventCloseButton = true) {
     let contentHtml = `<img class="img-fluid mb-3" src="images/soundwalks/${swID}/${swInfo.previewImageFilename}" alt="${swInfo.name}">`;
     contentHtml += audioSelector;
     contentHtml += `<p data-key="${swID}_intro_html"></p>`;
-    contentHtml += transl('GameIntroText_html');
+    contentHtml += `<p><i class="color-red fa-solid fa-map-pin me-2"></i>${swInfo.location}</p>`;
+
+    if (swInfo.attributes.greenArea) {
+        contentHtml += `<p>${ICON_NATURE}<span class="ms-2">${transl('Green area')}</span></p>`;
+    } else if (swInfo.attributes.urbanArea) {
+        contentHtml += `<p>${ICON_URBAN}<span class="ms-2">${transl('Urban area')}</span></p>`;
+    }
+    if (swInfo.attributes.wheelchairFriendly) {
+        contentHtml += `<p>${ICON_WHEELCHAIR}<span class="ms-2">${transl('Wheelchair friendly')}</span></p>`;
+    }
+
+    contentHtml += transl('SoundWalkIntro_html');
+
+    contentHtml = contentHtml.replace('{CREATION_DATE}', swInfo.creationDate);
     contentHtml = contentHtml.replace('{DURATION}', swInfo.durationMin);
 
     createModalPopup('success', swInfo.name, contentHtml, [
@@ -687,15 +733,19 @@ function onSelectSoundWalk(swId, preventCloseButton = true) {
         },
         {
             type: 'success',
-            key: 'Start',
-            id: 'button_beginGame',
-            onclick_func: beginGame,
+            key: 'Continue',
+            id: 'button_proceedToGuidelines',
+            onclick_func: showGuidelinesBeforeBegin,
             onclick_func_data: {
-                swID: swID
+                preventCloseButton: preventCloseButton,
+                swID: swID,
+                chosenLang: chosenLang
             },
-            closeOnFuncSuccess: true
+            shouldClose: true,
         },
     ], preventCloseButton);
+
+    return true;
 }
 
 function onClickStartButton(data) {
@@ -711,28 +761,36 @@ function onClickStartButton(data) {
     
     const soundwalks = getAvailableSoundWalks()
 
+    // <div class="row">
+    //     <img class="d-block mx-auto" style="width: 220px; height: auto;" src="images/soundspot_lightbg.png" alt="SoundSpot Logo">
+    // </div>
     let contentHtml = `<div class="container text-center">
-    <div class="row">
-        <img class="d-block mx-auto" style="width: 220px; height: auto;" src="images/soundspot_lightbg.png" alt="SoundSpot Logo">
-    </div>
     <div class="row mb-2" data-key="SelectorText_html"></div>
     <div class="row">`;
     soundwalks.forEach(sw => {
         let audiosStr = '';
         for (let lang of Object.keys(sw.audios)) {
-            audiosStr += `<span class="ms-1">${getLangEmoji(lang)}</span>`;
+            audiosStr += `<span class="me-1">${getLangEmoji(lang)}</span>`;
         };
+        let accessibilityIcons = '';
+        if (sw.attributes.greenArea) {
+            accessibilityIcons += `<span class="ms-1">${ICON_NATURE}</span>`;
+        } else if (sw.attributes.urbanArea) {
+            accessibilityIcons += `<span class="ms-1">${ICON_URBAN}</span>`;
+        }
+        if (sw.attributes.wheelchairFriendly) {
+            accessibilityIcons += `<span class="ms-1">${ICON_WHEELCHAIR}</span>`;
+        }
         contentHtml += `<div class="col-sm-6 mb-3 mb-sm-0">
         <div class="card" style="cursor: pointer;" id="card-select-${sw.name}">
             <img class="card-img-top" src="images/soundwalks/${sw.id}/${sw.previewImageFilename}" alt="${sw.name}">
             <div class="card-body fs-small">
-                <h6 class="card-title">${sw.name}</h6>
+                <h6 class="card-title">${audiosStr} ${sw.name} ${accessibilityIcons}</h6>
                 <p class="card-text" data-key="${sw.id}_shortDesc_html"></p>
 
                 <div class="d-flex justify-content-between">
                     <span><i class="fa-solid fa-clock me-2"></i><strong>${sw.durationMin} min</strong></span>
-                    <span><span data-key="Audio"></span>:${audiosStr}</span>
-                    <span class="text-muted">${sw.creationDate}</span>
+                    <span><i class="color-red fa-solid fa-map-pin me-2"></i>${sw.location}</span>
                 </div>
             </div>
             <div class="card-footer">
@@ -771,7 +829,7 @@ function onClickStartButton(data) {
             const modalElement = document.getElementById(modalId);
             const modalInstance = bootstrap.Modal.getInstance(modalElement);
             modalInstance.hide();
-            onSelectSoundWalk(sw.id, preventCloseButton);
+            onSelectSoundWalk({swID: sw.id, preventCloseButton: preventCloseButton});
         }
         
         document.getElementById(`btn-select-${sw.name}`).addEventListener('click', selectThis);
