@@ -7,7 +7,7 @@ import { prepareSoundWalks, loadSoundWalk, unloadSoundWalk, getAvailableSoundWal
 
 // -------- CONSTANTS --------
 
-const VERSION = 'SoundSpot v0.1.28';
+const VERSION = 'SoundSpot v0.1.29';
 const VERSION_DATE = '25/03/2025';
 
 const USER_PREFERENCES = {
@@ -17,6 +17,8 @@ const USER_PREFERENCES = {
     },
 }
 const USER_PREFS_STORAGE_KEY_PREFIX = 'SoundSpot-pref_';
+
+const COOLDOWN_UPDATE_WEATHER_MS = 10 * 60 * 1000; // 10 minutes
 
 const ICON_WHEELCHAIR = `<i class="fa-solid fa-wheelchair color-blue fs-medium"></i>`;
 const ICON_NATURE = `<i class="fa-solid fa-leaf color-green fs-medium"></i>`;
@@ -55,6 +57,10 @@ let loadingDiv = document.getElementById('loading');
 let startStopBtn = document.getElementById('btn_startstop');
 let aboutBtn = document.getElementById('btn_about');
 let chgLangBtn = document.getElementById('btn_chg_lang');
+let navTog = document.getElementById('nav_toggle');
+let navContent = document.getElementById('nav_content');
+let navWeather = document.getElementById('nav_weather');
+
 
 let testAudio;
 
@@ -414,8 +420,16 @@ function createModalPopup(type, title, content, buttons = [], noCloseButton = fa
     modal.addEventListener('hidden.bs.modal', function() {
         modal.remove();
     });
+
+    let modalOptions;
+    if (!notFullscreen) {
+        modalOptions = {
+            backdrop: 'static',
+            keyboard: false
+        };
+    }
     
-    let modalInstance = new bootstrap.Modal(modal);
+    let modalInstance = new bootstrap.Modal(modal, modalOptions);
     modalInstance.show();
     applyTranslations(null, modal);
 
@@ -1052,6 +1066,7 @@ function onClickAboutBtn() {
                                 <li><p><a href="https://leafletjs.com" target="_blank">LeafletJS</a> - BSD 2-Clause "Simplified" License</p></li>
                                 <li><p><a href="https://www.openstreetmap.org" target="_blank">OpenStreetMap</a> - Open Database License (ODbL)</p></li>
                                 <li><p><a href="https://howlerjs.com" target="_blank">Howler.JS</a> - MIT License</p></li>
+                                <li><p><a href="https://open-meteo.com/" target="_blank">Open-Meteo Weather API</a> - AGPLv3 License</p></li>
                             </ul>
                         </li>
 
@@ -1149,6 +1164,37 @@ document.getElementById('goto_player').addEventListener('click', function(evt) {
     }
 });
 
+function hideNavContent() {
+    navContent.style.display = 'none';
+    navTog.classList.remove('color-link');
+    navContent.classList.remove('fadeIn');
+    window.removeEventListener('click', handleClickWindow);
+}
+navContent.querySelectorAll('button').forEach(btn => {
+    if (btn.id === 'btn_chg_lang') return;
+    btn.addEventListener('click', hideNavContent);
+});
+
+function handleClickWindow(evt) {
+    // If click is outside navContent, hide it
+    if (!navContent.contains(evt.target)) {
+        hideNavContent();
+    }
+}
+
+// Nav toggle btn
+navTog.addEventListener('click', function(evt) {
+    evt.stopImmediatePropagation();
+    if (navContent.style.display === 'block') {
+        hideNavContent();
+    } else {
+        navContent.style.display = 'block';
+        navContent.classList.add('fadeIn');
+        navTog.classList.add('color-link');
+        window.addEventListener('click', handleClickWindow);
+    }
+});
+
 function updateUserPreference(key, value) {
     gameInfo.userPreferences[key] = value;
     const prefStorageKey = USER_PREFS_STORAGE_KEY_PREFIX + key;
@@ -1168,9 +1214,8 @@ function loadUserPreferences() {
         let userPref = localStorage.getItem(prefStorageKey);
         if (userPref === 'true') userPref = true;
         else if (userPref === 'false') userPref = false;
-        if (userPref === null) {
+        else if (userPref === null)
             userPref = USER_PREFERENCES[prefKey].defaultValue;
-        }   
         else if (!(USER_PREFERENCES[prefKey].allowedValues.includes(userPref))) {
             userPref = USER_PREFERENCES[prefKey].defaultValue;
             localStorage.setItem(prefStorageKey, userPref);
@@ -1180,6 +1225,87 @@ function loadUserPreferences() {
     console.log("User preferences", userPrefs);
     return userPrefs;
 }
+function getWeatherIcon(code) {
+    const weatherIcons = {
+        0: "☀️",                                   // Clear sky
+        1: "🌤️", 2: "⛅", 3: "☁️",                   // Mainly clear, partly cloudy, overcast
+        45: "🌫️", 48: "🌫️",                         // Fog and depositing rime fog
+        51: "🌦️", 53: "🌦️", 55: "🌧️",               // Drizzle: Light, moderate, dense
+        56: "🌧️❄️", 57: "🌧️❄️",                      // Freezing drizzle: Light, dense
+        61: "🌦️", 63: "🌧️", 65: "🌧️",               // Rain: Slight, moderate, heavy
+        66: "🌧️❄️", 67: "🌧️❄️",                      // Freezing rain: Light, heavy
+        71: "🌨️", 73: "🌨️", 75: "❄️",               // Snowfall: Slight, moderate, heavy
+        77: "🌨️",                                   // Snow grains
+        80: "🌦️", 81: "🌧️", 82: "⛈️",               // Rain showers: Slight, moderate, violent
+        85: "🌨️", 86: "❄️",                         // Snow showers: Slight, heavy
+        95: "⛈️",                                    // Thunderstorm: Slight/moderate
+        96: "⛈️🧊", 99: "⛈️🧊"                         // Thunderstorm with hail: Slight, heavy
+    };
+    return weatherIcons[code] || "❓"; // Default if unknown
+}
+
+function getWeatherCached() {
+    return JSON.parse(localStorage.getItem('savedWeather')) || null;
+}
+
+async function getCurrentWeather() {
+    if (!gameInfo.currentLocation) return;
+
+    const lastWeatherUpdate = localStorage.getItem('lastWeatherUpdate');
+    
+    // Update weather every x minutes
+    if (getWeatherCached()
+        && lastWeatherUpdate && new Date() - new Date(lastWeatherUpdate) < COOLDOWN_UPDATE_WEATHER_MS) {
+        return;
+    }
+    localStorage.setItem('lastWeatherUpdate', new Date().toISOString());
+
+    const latitude = gameInfo.currentLocation.coords.latitude;
+    const longitude = gameInfo.currentLocation.coords.longitude;
+
+    const openMeteoAPI = "https://api.open-meteo.com/v1/forecast?latitude="
+        + latitude + "&longitude="
+        + longitude + "&current=temperature_2m,weathercode";
+    try {
+        const response = await fetch(openMeteoAPI);
+        if (!response.ok) {
+            throw new Error('Failed to fetch weather data');
+        }
+        const weatherData = await response.json();
+        // console.log(weatherData);
+        const currTemp = weatherData.current.temperature_2m;
+        const tempUnit = weatherData.current_units.temperature_2m;
+        const weatherCode = weatherData.current.weathercode;
+        const weatherIcon = getWeatherIcon(weatherCode);
+
+        const savedWeather = { currTemp, tempUnit, weatherIcon };
+        localStorage.setItem('savedWeather', JSON.stringify(savedWeather));
+
+        return savedWeather;
+    } catch (error) {
+        console.error('Failed to fetch weather data:', error);
+    }
+}
+
+function updateWeatherInfo() {
+    getCurrentWeather().then(weatherData => {
+        if (!weatherData) weatherData = getWeatherCached();
+        if (!weatherData) return;
+        console.log(weatherData);
+        const { currTemp, tempUnit, weatherIcon } = weatherData;
+        let weatherText = `${weatherIcon} ${currTemp}${tempUnit}`;
+        navWeather.textContent = weatherText;
+    });
+}
+
+navWeather.addEventListener('click', function() {
+    if (!gameInfo.currentLocation) return;
+    let weatherInfo = transl('WeatherInfo_html');
+    weatherInfo = weatherInfo.replace('{WEATHER_API}', '<strong>Open-meteo</strong> (<a href="https://open-meteo.com/" target="blank">https://open-meteo.com/</a>)');
+    weatherInfo = weatherInfo.replace('{CURRENT_COORDS}', `${gameInfo.currentLocation.coords.latitude}, ${gameInfo.currentLocation.coords.longitude}`);
+    createToastNotif('primary', transl('Weather'), weatherInfo, false);
+});
+
 
 // INITIAL EVENT
 document.addEventListener('DOMContentLoaded', function() {
@@ -1225,4 +1351,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     startWatchingLocation();
+
+    updateWeatherInfo();
+    setInterval(updateWeatherInfo, COOLDOWN_UPDATE_WEATHER_MS / 2);
 });

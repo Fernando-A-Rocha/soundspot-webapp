@@ -115,19 +115,23 @@ const translations = {
         'Urban area': "Urban area",
         'Guidelines': "Guidelines",
         'Guidelines_html': `
-        <h6><i class="fa-solid fa-lightbulb color-orange me-2"></i>General advice</h6>
-        <ul>
-            <li>For a better experience, use headphones.</li>
-            <li>You can pause the audio you are listening to at any time.</li>
-            <li>If needed, you can restart the experience from the beginning.</li>
-        </ul>
-        <h6><i class="fa-solid fa-shield-halved color-blue me-2"></i>Safety recommendations</h6>
-        <ul>
-            <li>Avoid running or cycling during the experience.</li>
-            <li>Respect the privacy and property of others.</li>
-            <li>Be aware of your surroundings and stay safe.</li>
-        </ul>
-        <p>If you need help, click the <strong>About</strong> button to find the Tutorial.</p>
+            <h6><i class="fa-solid fa-lightbulb color-orange me-2"></i>General advice</h6>
+            <ul>
+                <li>For a better experience, use headphones.</li>
+                <li>You can pause the audio you are listening to at any time.</li>
+                <li>If needed, you can restart the experience from the beginning.</li>
+            </ul>
+            <h6><i class="fa-solid fa-shield-halved color-blue me-2"></i>Safety recommendations</h6>
+            <ul>
+                <li>Avoid running or cycling during the experience.</li>
+                <li>Respect the privacy and property of others.</li>
+                <li>Be aware of your surroundings and stay safe.</li>
+            </ul>
+            <p>If you need help, click the <strong>About</strong> button to find the Tutorial.</p>
+        `,
+        'Weather': "Weather",
+        'WeatherInfo_html': `
+            <p>Current weather data is being fetched from {WEATHER_API} for your geographic location ({CURRENT_COORDS}).</p>
         `,
     },
     pt: {
@@ -247,19 +251,23 @@ const translations = {
         'Urban area': "Área Urbana",
         'Guidelines': "Recomendações",
         'Guidelines_html': `
-        <h6><i class="fa-solid fa-lightbulb color-orange me-2"></i>Conselhos gerais</h6>
-        <ul>
-            <li>Para uma melhor experiência, utilize auscultadores.</li>
-            <li>Pode pausar o áudio que está a ouvir a qualquer momento.</li>
-            <li>Se necessário, pode reiniciar a experiência a partir do início.</li>
-        </ul>
-        <h6><i class="fa-solid fa-shield-halved color-blue me-2"></i>Recomendações de segurança</h6>
-        <ul>
-            <li>Evite correr ou andar de bicicleta durante a experiência.</li>
-            <li>Respeite a privacidade e propriedade dos outros.</li>
-            <li>Esteja atento ao seu redor e mantenha-se seguro.</li>
-        </ul>
-        <p>Se precisar de ajuda, clique no botão <strong>Sobre</strong> para encontrar o Tutorial.</p>
+            <h6><i class="fa-solid fa-lightbulb color-orange me-2"></i>Conselhos gerais</h6>
+            <ul>
+                <li>Para uma melhor experiência, utilize auscultadores.</li>
+                <li>Pode pausar o áudio que está a ouvir a qualquer momento.</li>
+                <li>Se necessário, pode reiniciar a experiência a partir do início.</li>
+            </ul>
+            <h6><i class="fa-solid fa-shield-halved color-blue me-2"></i>Recomendações de segurança</h6>
+            <ul>
+                <li>Evite correr ou andar de bicicleta durante a experiência.</li>
+                <li>Respeite a privacidade e propriedade dos outros.</li>
+                <li>Esteja atento ao seu redor e mantenha-se seguro.</li>
+            </ul>
+            <p>Se precisar de ajuda, clique no botão <strong>Sobre</strong> para encontrar o Tutorial.</p>
+        `,
+        'Weather': "Meteorologia",
+        'WeatherInfo_html': `
+            <p>Os dados meteorológicos atuais estão a ser obtidos de {WEATHER_API} sobre a sua localização geográfica ({CURRENT_COORDS}).</p>
         `,
     }
 };
