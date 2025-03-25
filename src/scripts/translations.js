@@ -60,7 +60,6 @@ const translations = {
             <p><i class="fa-solid fa-clock me-2"></i>Duration: approx. <strong>{DURATION} minutes</strong></p>
             <hr>
             <p><i class="fa-solid fa-headphones me-2"></i>Make sure you can hear audio by pressing: <button type="button" class="btn btn-info btn-sm" onclick="playTestAudio()">Test Audio</button></p>
-            <p><i class="fa-solid fa-life-ring me-2"></i>Later, if you get stuck or lost during the experience, click the <strong>About</strong> button to find the Tutorial and other Help instructions.</p>
             <p>Let's begin this adventure?</p>
         `,
         'Audio': "Audio",
@@ -192,7 +191,6 @@ const translations = {
             <p><i class="fa-solid fa-clock me-2"></i>Duração: aprox. <strong>{DURATION} minutos</strong></p>
             <hr>
             <p><i class="fa-solid fa-headphones me-2"></i>Certifique-se de que consegue ouvir som carregando em: <button type="button" class="btn btn-info btn-sm" onclick="playTestAudio()">Testar Áudio</button></p>
-            <p><i class="fa-solid fa-life-ring me-2"></i>Mais tarde, se precisar de ajuda durante a experiência, clique no botão <strong>Sobre</strong> para encontrar o Tutorial.</p>
             <p>Vamos começar esta aventura?</p>
         `,
         'Audio': "Áudio",
