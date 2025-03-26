@@ -8,7 +8,7 @@ import { prepareSoundWalks, loadSoundWalk, unloadSoundWalk, getAvailableSoundWal
 
 // -------- CONSTANTS --------
 
-const VERSION = 'SoundSpot v0.1.32';
+const VERSION = 'SoundSpot v0.1.33';
 const VERSION_DATE = '26/03/2025';
 // const DEBUG_AUTO_START = 'test1';
 const DEBUG_AUTO_START = null;
@@ -1363,7 +1363,12 @@ navWeather.addEventListener('click', function() {
 });
 
 function makeRoutePreviewMarkers(doFitBounds = false) {
-    if (!gameInfo.viewingRoute) return;
+    if (!gameInfo.viewingRoute) {
+        gameInfo.map.fitBounds(gameInfo.mainFGroup.getBounds(), {
+            maxZoom: ZOOM_OPTIONS.max
+        });
+        return;
+    }
 
     // Clear any previously created markers (shouldnt happen)
     for (let marker of Object.values(gameInfo.otherMarkers)) {

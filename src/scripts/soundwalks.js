@@ -17,6 +17,11 @@ let mapIcons = {
         iconSize: [28, 28],
         iconAnchor: [14, 14],
     }),
+    'ignore': L.icon({
+        iconUrl: 'images/mapicons/xcircle.png',
+        iconSize: [28, 28],
+        iconAnchor: [14, 14],
+    }),
     'point': L.icon({
         iconUrl: 'images/mapicons/pin.png',
         iconSize: [40, 40],
@@ -253,7 +258,7 @@ function stopPlayingSoundWalkAudio() {
     }
 }
 
-function createOnePointMarker(point, isFullRoutePreview = false, hasVisitedPoint = null) {
+function createOnePointMarker(point, isFullRoutePreview = false) {
     let mapItemsCreated = [];
 
     let nextPointIds = [];
@@ -275,8 +280,13 @@ function createOnePointMarker(point, isFullRoutePreview = false, hasVisitedPoint
 
         let icon;
         let iconOpacity = isFullRoutePreview ? 0.4 : 1;
-        if (hasVisitedPoint) {
+        const hasVisited = soundWalkInfo.visitedPointIds.includes(point.id);
+        const wontVisit = soundWalkInfo.wontVisitPointIds.includes(point.id);
+        if (hasVisited) {
             icon = mapIcons['done'];
+            iconOpacity = 0.8;
+        } else if (wontVisit) {
+            icon = mapIcons['ignore'];
             iconOpacity = 0.8;
         } else {
             icon = mapIcons[point.icon || pointIcon];
@@ -287,6 +297,10 @@ function createOnePointMarker(point, isFullRoutePreview = false, hasVisitedPoint
                 color: circleColor,
             });
             mapItemsCreated.push(circle);
+            if (!isFullRoutePreview) {
+                circle.addTo(gameInfoRef.mainFGroup);
+                soundWalkInfo.markers.push(circle);
+            }
         }
 
         var marker = L.marker(point.coords, {
@@ -295,15 +309,14 @@ function createOnePointMarker(point, isFullRoutePreview = false, hasVisitedPoint
         });
         marker.bindPopup(point.content[chosenLang].name);
         mapItemsCreated.push(marker);
+        if (!isFullRoutePreview) {
+            marker.addTo(gameInfoRef.mainFGroup);
+            soundWalkInfo.markers.push(marker);
+        }
     }
 
-    
-    if (!isFullRoutePreview) {
-        marker.addTo(gameInfoRef.mainFGroup);
-        circle.addTo(gameInfoRef.mainFGroup);
-        soundWalkInfo.markers.push(marker);
-        soundWalkInfo.markers.push(circle);
-    } else {
+    // Draw lines
+    if (isFullRoutePreview) {
         for (let nextId of nextPointIds) {
             let nextPoint = soundWalkInfo.sw.points.find(p => p.id === nextId);
             let nextPointCoords = nextPoint.coords;
@@ -340,12 +353,8 @@ function createFullRouteMarkers() {
 
     let mapItemsCreated = [];
     // Create markers of all points and return this list
-    let hasVisitedPoint = true;
     for (let point of soundWalkInfo.sw.points) {
-        if (soundWalkInfo.currentPointIds.includes(point.id)) {
-            hasVisitedPoint = false;
-        }
-        let newMapItemsCreated = createOnePointMarker(point, true, hasVisitedPoint);
+        let newMapItemsCreated = createOnePointMarker(point, true);
         mapItemsCreated.push(...newMapItemsCreated);
     }
     return mapItemsCreated;
@@ -400,6 +409,7 @@ function checkPlayerPosition() {
                     if (!anyAudioPlaying) {
                         // Proceed only if audio is not playing
                         if (!soundWalkInfo.listeningLastPoint) {
+                            soundWalkInfo.visitedPointIds.push(withinPointId);
                             // Clear markers and start listening to last point's audio
                             soundWalkInfo.currentPointIds = [];
                             clearSoundWalkMarkers();
@@ -421,6 +431,13 @@ function checkPlayerPosition() {
                     return;
                 }
                 // Advance to next point
+                soundWalkInfo.visitedPointIds.push(withinPointId);
+                // Mark all points of other branches as won't visit
+                for (let pointId2 of soundWalkInfo.currentPointIds) {
+                    if (pointId2 !== withinPointId) {
+                        markBranchAsWontVisit(pointId2);
+                    }        
+                }
                 soundWalkInfo.currentPointIds = nextPointIds;
                 playSoundWalkAudio(withinPointId);
                 gameInfoRef.logGameAction({
@@ -431,6 +448,24 @@ function checkPlayerPosition() {
             }
             return;
         }
+    }
+}
+
+function markBranchAsWontVisit(pointId) {
+    let point = soundWalkInfo.sw.points.find(p => p.id === pointId);
+    let nextPointIds = [];
+    if (Array.isArray(point.next)) {
+        nextPointIds.push(...point.next);
+    } else {
+        if (point.next) {
+            nextPointIds.push(point.next);
+        }
+    }
+    soundWalkInfo.wontVisitPointIds.push(pointId);
+
+    // Recursively call for children
+    for (let nextPointId of nextPointIds) {
+        markBranchAsWontVisit(nextPointId);
     }
 }
 
@@ -549,6 +584,8 @@ function loadSoundWalk(id, chosenAudioLang) {
     // Set 1st point as current
     const firstPointId = sw.points[0].id;
     soundWalkInfo.currentPointIds = [firstPointId];
+    soundWalkInfo.visitedPointIds = [];
+    soundWalkInfo.wontVisitPointIds = [];
 
     // Play start audio
     if (sw.startAudio) {
