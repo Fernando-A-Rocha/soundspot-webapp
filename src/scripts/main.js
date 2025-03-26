@@ -8,7 +8,7 @@ import { prepareSoundWalks, loadSoundWalk, unloadSoundWalk, getAvailableSoundWal
 
 // -------- CONSTANTS --------
 
-const VERSION = 'SoundSpot v0.1.31';
+const VERSION = 'SoundSpot v0.1.32';
 const VERSION_DATE = '26/03/2025';
 // const DEBUG_AUTO_START = 'test1';
 const DEBUG_AUTO_START = null;

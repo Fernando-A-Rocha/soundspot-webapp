@@ -12,6 +12,11 @@ let soundWalkInfo;
 let audioSystemInteraction = false;
 
 let mapIcons = {
+    'done': L.icon({
+        iconUrl: 'images/mapicons/greencheck.png',
+        iconSize: [28, 28],
+        iconAnchor: [14, 14],
+    }),
     'point': L.icon({
         iconUrl: 'images/mapicons/pin.png',
         iconSize: [40, 40],
@@ -248,7 +253,7 @@ function stopPlayingSoundWalkAudio() {
     }
 }
 
-function createOnePointMarker(point, isFullRoutePreview = false) {
+function createOnePointMarker(point, isFullRoutePreview = false, hasVisitedPoint = null) {
     let mapItemsCreated = [];
 
     let nextPointIds = [];
@@ -268,19 +273,28 @@ function createOnePointMarker(point, isFullRoutePreview = false) {
     if ((isFullRoutePreview && !soundWalkInfo.currentPointIds.includes(point.id))
     || (!isFullRoutePreview)) {
 
+        let icon;
+        let iconOpacity = isFullRoutePreview ? 0.4 : 1;
+        if (hasVisitedPoint) {
+            icon = mapIcons['done'];
+            iconOpacity = 0.8;
+        } else {
+            icon = mapIcons[point.icon || pointIcon];
+
+            var circle = L.circle(point.coords, {
+                opacity: 0.1,
+                radius: point.radius || RADIUS_POINT_DEFAULT,
+                color: circleColor,
+            });
+            mapItemsCreated.push(circle);
+        }
+
         var marker = L.marker(point.coords, {
-            icon: mapIcons[point.icon || pointIcon],
-            opacity: isFullRoutePreview ? 0.4 : 1,
+            icon: icon,
+            opacity: iconOpacity,
         });
         marker.bindPopup(point.content[chosenLang].name);
-
-        var circle = L.circle(point.coords, {
-            opacity: 0.1,
-            radius: point.radius || RADIUS_POINT_DEFAULT,
-            color: circleColor,
-        });
         mapItemsCreated.push(marker);
-        mapItemsCreated.push(circle);
     }
 
     
@@ -326,8 +340,12 @@ function createFullRouteMarkers() {
 
     let mapItemsCreated = [];
     // Create markers of all points and return this list
+    let hasVisitedPoint = true;
     for (let point of soundWalkInfo.sw.points) {
-        let newMapItemsCreated = createOnePointMarker(point, true);
+        if (soundWalkInfo.currentPointIds.includes(point.id)) {
+            hasVisitedPoint = false;
+        }
+        let newMapItemsCreated = createOnePointMarker(point, true, hasVisitedPoint);
         mapItemsCreated.push(...newMapItemsCreated);
     }
     return mapItemsCreated;

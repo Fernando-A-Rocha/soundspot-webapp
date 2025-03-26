@@ -118,7 +118,7 @@ const translations = {
             <ul>
                 <li>For a better experience, use headphones.</li>
                 <li>You can pause the audio you are listening to at any time.</li>
-                <li>If needed, you can view the Full Route by clicking the button on the map.</li>
+                <li>If wish, you may view the Full Route by clicking the corresponding button on the map.</li>
             </ul>
             <h6><i class="fa-solid fa-shield-halved color-blue me-2"></i>Safety recommendations</h6>
             <ul>
@@ -252,7 +252,7 @@ const translations = {
             <ul>
                 <li>Para uma melhor experiência, utilize auscultadores.</li>
                 <li>Pode pausar o áudio que está a ouvir a qualquer momento.</li>
-                <li>Se necessário, pode visualizar o mapa completo do percurso clicando no botão correspondente.</li>
+                <li>Se quiser, pode visualizar o mapa completo do percurso clicando no botão correspondente.</li>
             </ul>
             <h6><i class="fa-solid fa-shield-halved color-blue me-2"></i>Recomendações de segurança</h6>
             <ul>
