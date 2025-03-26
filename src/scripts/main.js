@@ -3,12 +3,14 @@ import SessionStats from './sessionstats.js';
 
 import { prepareSoundWalks, loadSoundWalk, unloadSoundWalk, getAvailableSoundWalks,
     getSoundWalkAudioPlaying, hasPointsToGo, isFarFromNextPoints,pauseUnpauseSoundWalkAudio,
-    isSoundWalkAudioManuallyPaused, getAudioProgressNice, getTextOfCurrentAudio } from './soundwalks.js';
+    isSoundWalkAudioManuallyPaused, getAudioProgressNice, getTextOfCurrentAudio,
+    createFullRouteMarkers } from './soundwalks.js';
 
 // -------- CONSTANTS --------
 
-const VERSION = 'SoundSpot v0.1.29';
-const VERSION_DATE = '25/03/2025';
+const VERSION = 'SoundSpot v0.1.30';
+const VERSION_DATE = '26/03/2025';
+// const DEBUG_AUTO_START = 'test1';
 
 const USER_PREFERENCES = {
     consentStats: {
@@ -34,6 +36,7 @@ const ZOOM_OPTIONS = {
     min: 18,
     max: 19
 }
+const MAP_ATTRIBUTION = '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>';
 
 const ACCURACY_TOO_HIGH = 100; // meters
 
@@ -55,6 +58,8 @@ let controllableLocation = false;
 
 let loadingDiv = document.getElementById('loading');
 let startStopBtn = document.getElementById('btn_startstop');
+let btnViewRoute = document.getElementById('btn_viewroute');
+let spanViewRoute = document.getElementById('viewRoute_span');
 let aboutBtn = document.getElementById('btn_about');
 let chgLangBtn = document.getElementById('btn_chg_lang');
 let navTog = document.getElementById('nav_toggle');
@@ -77,12 +82,15 @@ let gameInfo = {
     map: null,
     playerMarker: null,
     playerCircle: null,
-    featureGroup: null,
+    mainFGroup: null,
+    secondFGroup: null,
+    otherMarkers: [],
 
     // Session
     playing: null,
     hasOpenedTextTranscript: false,
     sessionStats: null,
+    viewingRoute: false,
 
     // Geolocation
     watchId: null,
@@ -262,25 +270,26 @@ function initMap() {
     gameInfo.map = L.map('map').setView(DEFAULT_FAKE_LOCATION, ZOOM_OPTIONS.min);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: ZOOM_OPTIONS.max,
-        attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+        attribution: MAP_ATTRIBUTION
     }).addTo(gameInfo.map);
     gameInfo.map.attributionControl.setPrefix(''); // Remove 'Leaflet' from attribution
 
-    gameInfo.featureGroup = L.featureGroup();
+    // Used for other markers
+    gameInfo.secondFGroup = L.featureGroup();
+    gameInfo.secondFGroup.addTo(gameInfo.map);
+
+    gameInfo.mainFGroup = L.featureGroup();
 
     gameInfo.playerMarker = L.marker(DEFAULT_FAKE_LOCATION, {
         icon: MAP_ICONS.player
-    }).addTo(gameInfo.featureGroup);
+    }).addTo(gameInfo.mainFGroup);
     gameInfo.playerCircle = L.circle(DEFAULT_FAKE_LOCATION, {
         opacity: 0.1,
-    }).bindPopup(' ').addTo(gameInfo.featureGroup);
+    }).bindPopup(' ').addTo(gameInfo.mainFGroup);
 
     // Fit the markers in the map view
     // so the user sees even if far away
-    gameInfo.featureGroup.addTo(gameInfo.map);
-
-    // Ensure the map recalculates its size
-    gameInfo.map.invalidateSize();
+    gameInfo.mainFGroup.addTo(gameInfo.map);
 
     gameInfo.map.on('click', onMapClick)
 }
@@ -541,7 +550,7 @@ function beginGame(data) {
         soundWalkId: swID,
     };
 
-    gameInfo.map.fitBounds(gameInfo.featureGroup.getBounds(), {
+    gameInfo.map.fitBounds(gameInfo.mainFGroup.getBounds(), {
         maxZoom: ZOOM_OPTIONS.max
     });
 
@@ -558,7 +567,7 @@ function beginGame(data) {
     else
         console.log("Not tracking session stats due to consent disallow")
 
-    updateStartStopButton();
+    updateNavButtons();
 
     if (!gameInfo.warnedAboutBadAccuracy && gameInfo.currentLocation.coords.accuracy >= ACCURACY_TOO_HIGH) {
         let warnText = transl('location-not-accurate');
@@ -612,7 +621,7 @@ function endGame(reachedTheEnd) {
 
     console.log("Game ended:", reachedTheEnd ? "reached the end" : "manually stopped");
 
-    updateStartStopButton();
+    updateNavButtons();
 }
 
 function userPositionError(err) {
@@ -862,6 +871,12 @@ function showChangelogPopupIfNewVersion() {
 }
 
 function showIntroModal() {
+    if (DEBUG_AUTO_START) {
+        setTimeout(() => {
+            beginGame({swID: DEBUG_AUTO_START, chosenLang: 'pt'});
+        }, 500);
+        return;
+    }
     let btns = [
 
         {
@@ -1129,15 +1144,23 @@ document.getElementById('nav_logo').addEventListener('click', function() {
     onClickAboutBtn();
 });
 
-function updateStartStopButton() {
+function updateNavButtons() {
     if (gameInfo.playing) {
-        startStopBtn.setAttribute('data-key', 'Stop');
+        startStopBtn.setAttribute('data-key', 'Stop Playing');
         startStopBtn.classList.remove('btn-success');
         startStopBtn.classList.add('btn-danger');
+        if (gameInfo.viewingRoute) {
+            spanViewRoute.setAttribute('data-key', 'Hide Route');
+        } else {
+            spanViewRoute.setAttribute('data-key', 'View Route');
+        }
+        btnViewRoute.style.display = 'block';
+        applyTranslations(null, spanViewRoute);
     } else {
         startStopBtn.setAttribute('data-key', 'Start');
         startStopBtn.classList.remove('btn-danger');
         startStopBtn.classList.add('btn-success');
+        btnViewRoute.style.display = 'none';
     }
     applyTranslations(null, startStopBtn);
 }
@@ -1312,6 +1335,59 @@ navWeather.addEventListener('click', function() {
     createToastNotif('primary', transl('Weather'), weatherInfo, false);
 });
 
+function startViewingRoute() {
+    if (!gameInfo.playing) return;
+    if (gameInfo.viewingRoute) return;
+
+    gameInfo.viewingRoute = true;
+    
+    // Clear any previously created markers (shouldnt happen)
+    for (let marker of Object.values(gameInfo.otherMarkers)) {
+        gameInfo.secondFGroup.removeLayer(marker);
+    }
+    gameInfo.otherMarkers = [];
+
+    // Create markers for each location
+    let markers = createFullRouteMarkers();
+    for (let marker of markers) {
+        gameInfo.secondFGroup.addLayer(marker);
+        gameInfo.otherMarkers.push(marker);
+    }
+
+    gameInfo.map.fitBounds(gameInfo.secondFGroup.getBounds(), {
+        maxZoom: ZOOM_OPTIONS.max
+    });
+
+    updateNavButtons();
+}
+function stopViewingRoute() {
+    if (!gameInfo.viewingRoute) return;
+
+    gameInfo.viewingRoute = false;
+
+    // Clear all previously created markers
+    for (let marker of Object.values(gameInfo.otherMarkers)) {
+        gameInfo.secondFGroup.removeLayer(marker);
+    }
+    gameInfo.otherMarkers = [];
+
+    gameInfo.map.fitBounds(gameInfo.mainFGroup.getBounds(), {
+        maxZoom: ZOOM_OPTIONS.max
+    });
+
+    updateNavButtons();
+}
+
+btnViewRoute.addEventListener('click', function() {
+    if (!gameInfo.playing) return;
+    if (gameInfo.viewingRoute) {
+        stopViewingRoute();
+    } else {
+        startViewingRoute();
+    }
+});
+
+
 
 // INITIAL EVENT
 document.addEventListener('DOMContentLoaded', function() {
@@ -1360,4 +1436,9 @@ document.addEventListener('DOMContentLoaded', function() {
 
     updateWeatherInfo();
     setInterval(updateWeatherInfo, COOLDOWN_UPDATE_WEATHER_MS / 2);
+});
+
+window.addEventListener('beforeunload', (event) => {
+    event.preventDefault(); // Some browsers require this
+    event.returnValue = ''; // This triggers the confirmation dialog
 });

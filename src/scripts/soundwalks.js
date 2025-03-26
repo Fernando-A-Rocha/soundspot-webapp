@@ -17,6 +17,11 @@ let mapIcons = {
         iconSize: [40, 40],
         iconAnchor: [20, 30],
     }),
+    'point_decision': L.icon({
+        iconUrl: 'images/mapicons/pin2.png',
+        iconSize: [40, 40],
+        iconAnchor: [20, 30],
+    }),
     'number-1': L.icon({
         iconUrl: 'images/mapicons/1.png',
         iconSize: [40, 40],
@@ -133,7 +138,7 @@ function prepareSoundWalks(gameInfo) {
 
 function clearSoundWalkMarkers() {
     for (let marker of Object.values(soundWalkInfo.markers)) {
-        gameInfoRef.featureGroup.removeLayer(marker);
+        gameInfoRef.mainFGroup.removeLayer(marker);
     }
     soundWalkInfo.markers = [];
 }
@@ -243,31 +248,88 @@ function stopPlayingSoundWalkAudio() {
     }
 }
 
+function createOnePointMarker(point, isFullRoutePreview = false) {
+    let mapItemsCreated = [];
+
+    let nextPointIds = [];
+    let circleColor = 'red';
+    let pointIcon = 'point';
+    
+    if (Array.isArray(point.next)) {
+        nextPointIds.push(...point.next);
+        circleColor = 'blue';
+        pointIcon = 'point_decision';
+    } else if (point.next) {
+        nextPointIds.push(point.next);
+    }
+    const chosenLang = soundWalkInfo.chosenAudioLang;
+
+    // PREVIEW: Don't re-create markers for current point(s)
+    if ((isFullRoutePreview && !soundWalkInfo.currentPointIds.includes(point.id))
+    || (!isFullRoutePreview)) {
+
+        var marker = L.marker(point.coords, {
+            icon: mapIcons[point.icon || pointIcon],
+            opacity: isFullRoutePreview ? 0.6 : 1,
+        });
+        marker.bindPopup(point.content[chosenLang].name);
+
+        var circle = L.circle(point.coords, {
+            opacity: 0.1,
+            radius: point.radius || RADIUS_POINT_DEFAULT,
+            color: circleColor,
+        });
+        mapItemsCreated.push(marker);
+        mapItemsCreated.push(circle);
+    }
+
+    
+    if (!isFullRoutePreview) {
+        marker.addTo(gameInfoRef.mainFGroup);
+        circle.addTo(gameInfoRef.mainFGroup);
+        soundWalkInfo.markers.push(marker);
+        soundWalkInfo.markers.push(circle);
+    } else {
+        for (let nextId of nextPointIds) {
+            let nextPoint = soundWalkInfo.sw.points.find(p => p.id === nextId);
+            let nextPointCoords = nextPoint.coords;
+            let line = L.polyline([nextPointCoords, point.coords], {
+                color: 'grey',
+                opacity: 0.6,
+            });
+            mapItemsCreated.push(line);
+        }
+    }
+
+    return mapItemsCreated;
+}
+
+
 function createSoundWalkPoints() {
     clearSoundWalkMarkers();
 
     let currentPointIds = soundWalkInfo.currentPointIds;
     let currentPoints = currentPointIds.map(id => soundWalkInfo.sw.points.find(p => p.id === id));
 
-    const chosenLang = soundWalkInfo.chosenAudioLang;
-
     // Create markers for current points
     for (let point of currentPoints) {
-        let marker = L.marker(point.coords, {
-            icon: mapIcons[point.icon || 'point']
-        }).addTo(gameInfoRef.featureGroup);
-        marker.bindPopup(point.content[chosenLang].name);
-
-        let circle = L.circle(point.coords, {
-            opacity: 0.1,
-            radius: point.radius || RADIUS_POINT_DEFAULT,
-            color: 'red',
-        }).addTo(gameInfoRef.featureGroup);
-        
-        soundWalkInfo.markers.push(marker);
-        soundWalkInfo.markers.push(circle);
+        createOnePointMarker(point);
     }
 }
+
+function createFullRouteMarkers() {
+    if (!soundWalkInfo) return;
+    if (!soundWalkInfo.sw) return;
+
+    let mapItemsCreated = [];
+    // Create markers of all points and return this list
+    for (let point of soundWalkInfo.sw.points) {
+        let newMapItemsCreated = createOnePointMarker(point, true);
+        mapItemsCreated.push(...newMapItemsCreated);
+    }
+    return mapItemsCreated;
+}
+
 
 function checkPlayerPosition() {
     let playerPosition = gameInfoRef.currentLocation.coords;
@@ -529,4 +591,5 @@ function getAvailableSoundWalks() {
 
 export { prepareSoundWalks, loadSoundWalk, unloadSoundWalk, getAvailableSoundWalks,
     getSoundWalkAudioPlaying, hasPointsToGo, isFarFromNextPoints, getTextOfCurrentAudio,
-    pauseUnpauseSoundWalkAudio, isSoundWalkAudioManuallyPaused, getAudioProgressNice };
+    pauseUnpauseSoundWalkAudio, isSoundWalkAudioManuallyPaused, getAudioProgressNice,
+    createFullRouteMarkers };
