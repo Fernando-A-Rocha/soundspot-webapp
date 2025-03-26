@@ -1205,13 +1205,14 @@ startStopBtn.addEventListener('click', function() {
 // Click goto_player button
 document.getElementById('goto_player').addEventListener('click', function(evt) {
     if (gameInfo.currentLocation) {
-        gameInfo.map.panTo([gameInfo.currentLocation.coords.latitude, gameInfo.currentLocation.coords.longitude]);
         evt.stopImmediatePropagation();
+        gameInfo.map.panTo([gameInfo.currentLocation.coords.latitude, gameInfo.currentLocation.coords.longitude]);
     }
 });
 // Click tog route button
-btnTogRoute.addEventListener('click', function() {
+btnTogRoute.addEventListener('click', function(evt) {
     if (!gameInfo.playing) return;
+    evt.stopImmediatePropagation();
     if (gameInfo.viewingRoute) {
         stopViewingRoute();
     } else {
