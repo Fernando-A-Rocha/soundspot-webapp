@@ -1,7 +1,9 @@
-import SOUND_WALKS from './soundwalks_db.js';
+import {SOUND_WALKS_DB} from './soundwalks_db.js';
 
 const DISTANCE_TOO_FAR_WARNING = 250; // meters
 const RADIUS_POINT_DEFAULT = 15; // meteres
+
+const CHECK_UPDATE_INTERVAL_MS = 1500;
 
 let gameInfoRef;
 let swAudios = {};
@@ -132,7 +134,7 @@ function prepareSoundWalks(gameInfo) {
     gameInfoRef = gameInfo;
 
     // Load translations into gameInfo.swTranslations
-    for (let sw of SOUND_WALKS) {
+    for (let sw of SOUND_WALKS_DB) {
         if (sw.introHtml) {
             for (let lang of Object.keys(sw.introHtml)) {
                 gameInfoRef.swTranslations[lang][sw.id + '_intro_html'] = sw.introHtml[lang];
@@ -360,8 +362,11 @@ function createFullRouteMarkers() {
     return mapItemsCreated;
 }
 
+function dynamicCheckFunction() {
 
-function checkPlayerPosition() {
+}
+
+function fixedCheckFunction() {
     let playerPosition = gameInfoRef.currentLocation.coords;
     let playerCoords = [playerPosition.latitude, playerPosition.longitude];
 
@@ -553,7 +558,7 @@ function loadSoundWalk(id, chosenAudioLang) {
         throw new Error('A sound walk is already loaded');
     }
 
-    let sw = SOUND_WALKS.find(sw => sw.id === id);
+    let sw = SOUND_WALKS_DB.find(sw => sw.id === id);
     if (!sw) {
         throw new Error(`Sound walk not found: ${id}`);
     }
@@ -571,14 +576,18 @@ function loadSoundWalk(id, chosenAudioLang) {
         throw new Error(`Sound walk audio files not found for language: ${chosenLang}`);
     }
     
-    for (let point of sw.points) {
-        loadOneAudio(point.id, null, audioInfo.fileExt, audioInfo.volume);
-    }
-    if (sw.startAudio) {
-        loadOneAudio(null, 'start', audioInfo.fileExt, audioInfo.volume);
-    }
-    if (sw.endAudio) {
-        loadOneAudio(null, 'end', audioInfo.fileExt, audioInfo.volume);
+    try {
+        for (let point of sw.points) {
+            loadOneAudio(point.id, null, audioInfo.fileExt, audioInfo.volume);
+        }
+        if (sw.startAudio) {
+            loadOneAudio(null, 'start', audioInfo.fileExt, audioInfo.volume);
+        }
+        if (sw.endAudio) {
+            loadOneAudio(null, 'end', audioInfo.fileExt, audioInfo.volume);
+        }
+    } catch (err) {
+        throw new Error(`Failed to load sound walk audio files: ${err}`);
     }
 
     // Set 1st point as current
@@ -596,9 +605,16 @@ function loadSoundWalk(id, chosenAudioLang) {
         });
     }
 
-    createSoundWalkPoints();
+    try {
+        createSoundWalkPoints();
+    } catch (err) {
+        throw new Error(`Failed to create sound walk points: ${err}`);
+    }
 
-    checkLocationTimer = setInterval(checkPlayerPosition, 1500);
+    if (sw.type === 'fixed')
+        checkLocationTimer = setInterval(fixedCheckFunction, CHECK_UPDATE_INTERVAL_MS);
+    else
+        checkLocationTimer = setInterval(dynamicCheckFunction, CHECK_UPDATE_INTERVAL_MS);
 
     return sw;
 }
@@ -630,15 +646,16 @@ function finishedSoundWalk() {
 
 function getAvailableSoundWalks() {
     let list = [];
-    for (let sw of SOUND_WALKS) {
+    for (let sw of SOUND_WALKS_DB) {
         if (sw.public) {
             list.push({
                 id: sw.id,
                 name: sw.name,
-                location: sw.location,
-                attributes: sw.attributes,
+                type: sw.type,
                 creationDate: sw.creationDate,
-                previewImageFilename: sw.previewImageFilename,
+                location: sw.location || '',
+                attributes: sw.attributes || [],
+                previewImageFilename: sw.previewImageFilename || '',
                 durationMin: sw.durationMin,
                 audios: sw.audios,
             });

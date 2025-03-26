@@ -1,10 +1,12 @@
 
 // THIS IS OUR TEMPORARY DATABASE
 
-const SOUND_WALKS = [
+const SOUND_WALKS_DB = [
     {
         id: 'test1',
         name: 'FEUP Demo',
+        type: 'fixed',
+
         public: true,
         location: 'Paranhos, Porto',
         creationDate: '01/03/2025',
@@ -238,6 +240,8 @@ const SOUND_WALKS = [
     {
         id: 'playtheodds1',
         name: 'PlayTheOdds Asprela',
+        type: 'fixed',
+
         public: true,
         location: 'Paranhos, Porto',
         attributes: {
@@ -383,7 +387,62 @@ const SOUND_WALKS = [
                 },
             },
         ],
+    },
+
+
+    {
+        id: 'dyn1',
+        name: 'Dynamic Demo',
+        type: 'dynamic',
+
+        public: true,
+        creationDate: '26/03/2025',
+        durationMin: 5,
+        audios: {
+            pt: {
+                fileExt: '.mp3',
+                volume: 1.0,
+            },
+        },
+        previewImageFilename: 'dyn1.jpg',
+        shortDescHtml: {
+            en: 'WIP',
+        },
+        introHtml: {
+            en: 'WIP',
+        },
+        points: [
+            {
+                id: '1',
+                content: {
+                    pt: {
+                        name: 'Início',
+                        transcript: `Bla bla bla bla`,
+                    },
+                },
+                next: '2',
+            },
+            {
+                id: '2',
+                content: {
+                    pt: {
+                        name: 'Segundo ponto',
+                        transcript: `Bla bla bla bla`,
+                    },
+                },
+                next: '3',
+            },
+            {
+                id: '3',
+                content: {
+                    pt: {
+                        name: 'Ponto final',
+                        transcript: `Bla bla bla bla`,
+                    },
+                },
+            },
+        ],
     }
 ];
 
-export default SOUND_WALKS;
+export { SOUND_WALKS_DB };

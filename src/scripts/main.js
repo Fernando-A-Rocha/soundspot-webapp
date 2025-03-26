@@ -738,8 +738,9 @@ function onSelectSoundWalk(data) {
     audioSelector += `</select>
     </div>
     </form>`;
-
-    let contentHtml = `<img class="img-fluid mb-3" src="images/soundwalks/${swID}/${swInfo.previewImageFilename}" alt="${swInfo.name}">`;
+    let contentHtml = '';
+    if (swInfo.previewImageFilename)
+        contentHtml += `<img class="img-fluid mb-3" src="images/soundwalks/${swID}/${swInfo.previewImageFilename}" alt="${swInfo.name}">`;
     contentHtml += audioSelector;
     contentHtml += `<p data-key="${swID}_intro_html"></p>`;
     contentHtml += `<p><i class="color-red fa-solid fa-map-pin me-2"></i>${swInfo.location}</p>`;
@@ -820,8 +821,10 @@ function onClickStartButton(data) {
             accessibilityIcons += `<span class="ms-1">${ICON_WHEELCHAIR}</span>`;
         }
         contentHtml += `<div class="col-sm-6 mb-3 mb-sm-0">
-        <div class="card" style="cursor: pointer;" id="card-select-${sw.name}">
-            <img class="card-img-top" src="images/soundwalks/${sw.id}/${sw.previewImageFilename}" alt="${sw.name}">
+        <div class="card" style="cursor: pointer;" id="card-select-${sw.name}">`;
+        if (sw.previewImageFilename)
+            contentHtml += `<img class="card-img-top" src="images/soundwalks/${sw.id}/${sw.previewImageFilename}" alt="${sw.name}">`;
+        contentHtml += `
             <div class="card-body fs-small">
                 <h6 class="card-title">${audiosStr} ${sw.name} ${accessibilityIcons}</h6>
                 <p class="card-text" data-key="${sw.id}_shortDesc_html"></p>
