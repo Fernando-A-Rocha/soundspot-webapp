@@ -270,7 +270,7 @@ function createOnePointMarker(point, isFullRoutePreview = false) {
 
         var marker = L.marker(point.coords, {
             icon: mapIcons[point.icon || pointIcon],
-            opacity: isFullRoutePreview ? 0.6 : 1,
+            opacity: isFullRoutePreview ? 0.4 : 1,
         });
         marker.bindPopup(point.content[chosenLang].name);
 
@@ -315,6 +315,9 @@ function createSoundWalkPoints() {
     for (let point of currentPoints) {
         createOnePointMarker(point);
     }
+
+    // Update existing full route markers if viewing them
+    gameInfoRef.makeRoutePreviewMarkers();
 }
 
 function createFullRouteMarkers() {

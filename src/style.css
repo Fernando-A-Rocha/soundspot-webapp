@@ -204,18 +204,34 @@ a:hover {
     height: 100%;
 }
 
+.mapBtn {
+    z-index: 900;
+    background-color: var(--background-color);
+    color: var(--text-color);
+    padding: var(--padding-small);
+    border-radius: 4px;
+    box-shadow: 0 0 4px rgba(0, 0, 0, 0.6);
+    cursor: pointer;
+    text-align: center;
+    font-size: 16px;
+    width: 40px;
+    height: 40px;
+}
 #goto_player {
     /* Fixed position top-right of map */
-    font-size: var(--font-size-medium);
     position: absolute;
     top: var(--margin-medium);
     right: var(--margin-medium);
-    z-index: 900;
-    background-color: var(--background-color);
-    padding: var(--padding-small);
-    border-radius: 4px;
-    box-shadow: 0 0 4px rgba(0, 0, 0, 0.1);
-    cursor: pointer;
+}
+#tog_route {
+    /* Fixed position top-right of map below the goto_player btn */
+    position: absolute;
+    top: calc(var(--margin-medium) + 50px);
+    right: var(--margin-medium);
+}
+.tog_route_activated {
+    background-color: rgb(18, 109, 189);
+    color: white;
 }
 
 .custom-horizontal-bar {

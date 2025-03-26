@@ -59,13 +59,12 @@ let controllableLocation = false;
 
 let loadingDiv = document.getElementById('loading');
 let startStopBtn = document.getElementById('btn_startstop');
-let btnViewRoute = document.getElementById('btn_viewroute');
-let spanViewRoute = document.getElementById('viewRoute_span');
 let aboutBtn = document.getElementById('btn_about');
 let chgLangBtn = document.getElementById('btn_chg_lang');
 let navTog = document.getElementById('nav_toggle');
 let navContent = document.getElementById('nav_content');
 let navWeather = document.getElementById('nav_weather');
+let btnTogRoute = document.getElementById('tog_route');
 
 
 let testAudio;
@@ -600,8 +599,9 @@ function endGame(reachedTheEnd) {
         return;
     }
 
-
     unloadSoundWalk();
+
+    stopViewingRoute();
 
     gameInfo.playing = null;
 
@@ -1168,17 +1168,16 @@ function updateNavButtons() {
         startStopBtn.classList.remove('btn-success');
         startStopBtn.classList.add('btn-danger');
         if (gameInfo.viewingRoute) {
-            spanViewRoute.setAttribute('data-key', 'Hide Route');
+            btnTogRoute.classList.add('tog_route_activated');
         } else {
-            spanViewRoute.setAttribute('data-key', 'View Route');
+            btnTogRoute.classList.remove('tog_route_activated');
         }
-        btnViewRoute.style.display = 'block';
-        applyTranslations(null, spanViewRoute);
+        btnTogRoute.style.display = 'block';
     } else {
         startStopBtn.setAttribute('data-key', 'Start');
         startStopBtn.classList.remove('btn-danger');
         startStopBtn.classList.add('btn-success');
-        btnViewRoute.style.display = 'none';
+        btnTogRoute.style.display = 'none';
     }
     applyTranslations(null, startStopBtn);
 }
@@ -1208,6 +1207,15 @@ document.getElementById('goto_player').addEventListener('click', function(evt) {
     if (gameInfo.currentLocation) {
         gameInfo.map.panTo([gameInfo.currentLocation.coords.latitude, gameInfo.currentLocation.coords.longitude]);
         evt.stopImmediatePropagation();
+    }
+});
+// Click tog route button
+btnTogRoute.addEventListener('click', function() {
+    if (!gameInfo.playing) return;
+    if (gameInfo.viewingRoute) {
+        stopViewingRoute();
+    } else {
+        startViewingRoute();
     }
 });
 
@@ -1353,12 +1361,9 @@ navWeather.addEventListener('click', function() {
     createToastNotif('primary', transl('Weather'), weatherInfo, false);
 });
 
-function startViewingRoute() {
-    if (!gameInfo.playing) return;
-    if (gameInfo.viewingRoute) return;
+function makeRoutePreviewMarkers(doFitBounds = false) {
+    if (!gameInfo.viewingRoute) return;
 
-    gameInfo.viewingRoute = true;
-    
     // Clear any previously created markers (shouldnt happen)
     for (let marker of Object.values(gameInfo.otherMarkers)) {
         gameInfo.secondFGroup.removeLayer(marker);
@@ -1372,9 +1377,20 @@ function startViewingRoute() {
         gameInfo.otherMarkers.push(marker);
     }
 
-    gameInfo.map.fitBounds(gameInfo.secondFGroup.getBounds(), {
-        maxZoom: ZOOM_OPTIONS.max
-    });
+    if (doFitBounds) {
+        gameInfo.map.fitBounds(gameInfo.secondFGroup.getBounds(), {
+            maxZoom: ZOOM_OPTIONS.max
+        });
+    }
+}
+
+function startViewingRoute() {
+    if (!gameInfo.playing) return;
+    if (gameInfo.viewingRoute) return;
+
+    gameInfo.viewingRoute = true;
+    
+    makeRoutePreviewMarkers(true);
 
     updateNavButtons();
 }
@@ -1396,14 +1412,6 @@ function stopViewingRoute() {
     updateNavButtons();
 }
 
-btnViewRoute.addEventListener('click', function() {
-    if (!gameInfo.playing) return;
-    if (gameInfo.viewingRoute) {
-        stopViewingRoute();
-    } else {
-        startViewingRoute();
-    }
-});
 
 function destroyAllOpenModals() {
     let modals = document.querySelectorAll('.modal');
@@ -1525,6 +1533,7 @@ document.addEventListener('DOMContentLoaded', function() {
     gameInfo.logGameAction = logGameAction;
     gameInfo.endGame = endGame;
     gameInfo.createModalPopup = createModalPopup;
+    gameInfo.makeRoutePreviewMarkers = makeRoutePreviewMarkers;
 
     if (localStorage.getItem('TEST_controllableLocation') === 'enabled') {
         togControllableLocation();

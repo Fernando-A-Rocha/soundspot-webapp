@@ -118,7 +118,7 @@ const translations = {
             <ul>
                 <li>For a better experience, use headphones.</li>
                 <li>You can pause the audio you are listening to at any time.</li>
-                <li>If needed, you can view the Full Route map from the navigation menu.</li>
+                <li>If needed, you can view the Full Route by clicking the button on the map.</li>
             </ul>
             <h6><i class="fa-solid fa-shield-halved color-blue me-2"></i>Safety recommendations</h6>
             <ul>
@@ -132,8 +132,6 @@ const translations = {
         'WeatherInfo_html': `
             <p>Current weather data is being fetched from {WEATHER_API} for your geographic location ({CURRENT_COORDS}).</p>
         `,
-        'View Route': "View Route",
-        'Hide Route': "Hide Route",
     },
     pt: {
         'CurrLanguageName': "PT",
@@ -254,7 +252,7 @@ const translations = {
             <ul>
                 <li>Para uma melhor experiência, utilize auscultadores.</li>
                 <li>Pode pausar o áudio que está a ouvir a qualquer momento.</li>
-                <li>Se necessário, pode visualizar o mapa completo do percurso a partir do menu de navegação.</li>
+                <li>Se necessário, pode visualizar o mapa completo do percurso clicando no botão correspondente.</li>
             </ul>
             <h6><i class="fa-solid fa-shield-halved color-blue me-2"></i>Recomendações de segurança</h6>
             <ul>
@@ -268,8 +266,6 @@ const translations = {
         'WeatherInfo_html': `
             <p>Os dados meteorológicos atuais estão a ser obtidos de {WEATHER_API} sobre a sua localização geográfica ({CURRENT_COORDS}).</p>
         `,
-        'View Route': "Ver Percurso",
-        'Hide Route': "Esconder Percurso",
     }
 };
 
