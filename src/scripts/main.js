@@ -11,6 +11,7 @@ import { prepareSoundWalks, loadSoundWalk, unloadSoundWalk, getAvailableSoundWal
 const VERSION = 'SoundSpot v0.1.30';
 const VERSION_DATE = '26/03/2025';
 // const DEBUG_AUTO_START = 'test1';
+const DEBUG_AUTO_START = null;
 
 const USER_PREFERENCES = {
     consentStats: {
@@ -529,6 +530,10 @@ function showGuidelinesBeforeBegin(data) {
     ], true);
 }
 
+function warnOnUnloadPage(event) {
+    event.preventDefault(); // Some browsers require this
+    event.returnValue = ''; // This triggers the confirmation dialog
+}
 
 function beginGame(data) {
     if (gameInfo.playing) {
@@ -576,6 +581,9 @@ function beginGame(data) {
         createToastNotif('danger', transl('Attention'), warnText, true);
         gameInfo.warnedAboutBadAccuracy = true;
     }
+
+    window.addEventListener('beforeunload', warnOnUnloadPage);
+
     return true;
 }
 
@@ -620,6 +628,8 @@ function endGame(reachedTheEnd) {
     createModalPopup('success', transl('GameOver'), contentHtml);
 
     console.log("Game ended:", reachedTheEnd ? "reached the end" : "manually stopped");
+
+    window.removeEventListener('beforeunload', warnOnUnloadPage);
 
     updateNavButtons();
 }
@@ -1436,9 +1446,4 @@ document.addEventListener('DOMContentLoaded', function() {
 
     updateWeatherInfo();
     setInterval(updateWeatherInfo, COOLDOWN_UPDATE_WEATHER_MS / 2);
-});
-
-window.addEventListener('beforeunload', (event) => {
-    event.preventDefault(); // Some browsers require this
-    event.returnValue = ''; // This triggers the confirmation dialog
 });
