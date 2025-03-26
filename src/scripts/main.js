@@ -8,7 +8,7 @@ import { prepareSoundWalks, loadSoundWalk, unloadSoundWalk, getAvailableSoundWal
 
 // -------- CONSTANTS --------
 
-const VERSION = 'SoundSpot v0.1.30';
+const VERSION = 'SoundSpot v0.1.31';
 const VERSION_DATE = '26/03/2025';
 // const DEBUG_AUTO_START = 'test1';
 const DEBUG_AUTO_START = null;
@@ -582,6 +582,8 @@ function beginGame(data) {
         gameInfo.warnedAboutBadAccuracy = true;
     }
 
+    pushPageToHistory('game');
+
     window.addEventListener('beforeunload', warnOnUnloadPage);
 
     return true;
@@ -678,6 +680,9 @@ function hideLoadingScreen() {
         
         loadingDiv.innerHTML = '';
         loadingDiv.style.display = 'none';
+
+        if (!restorePageFromURL())
+            showIntroModal();
     }
 }
 
@@ -869,6 +874,10 @@ function onClickStartButton(data) {
         document.getElementById(`card-select-${sw.name}`).addEventListener('click', selectThis);
     });
 
+    pushPageToHistory('selection', {
+        preventCloseButton: preventCloseButton
+    });
+
     return true;
 }
 
@@ -941,6 +950,10 @@ function showIntroModal() {
     `;
     createModalPopup('success', 'transl_Welcome to SoundSpot!', contentHtml, btns, true);
 
+    pushPageToHistory('intro', {
+        preventCloseButton: true
+    });
+
     showChangelogPopupIfNewVersion();
 }
 
@@ -994,8 +1007,6 @@ function userPositionSuccess(position) {
         onPlayerPositionUpdated();
 
         if (gameInfo.waitingInit) {
-            showIntroModal();
-            
             gameInfo.map.panTo([position.coords.latitude, position.coords.longitude]);
 
             hideLoadingScreen();
@@ -1031,9 +1042,6 @@ function togControllableLocation() {
     onPlayerPositionUpdated();
     gameInfo.map.panTo(fakeLocation);
     obtainLocation();
-
-    if (gameInfo.waitingInit)
-        showIntroModal();
 
     hideLoadingScreen();
 }
@@ -1397,6 +1405,86 @@ btnViewRoute.addEventListener('click', function() {
     }
 });
 
+function destroyAllOpenModals() {
+    let modals = document.querySelectorAll('.modal');
+    modals.forEach(modal => {
+        let modalInstance = bootstrap.Modal.getInstance(modal);
+        if (modalInstance) {
+            modalInstance.hide();
+        }
+    });
+}
+
+function pushPageToHistory(page, options = {}) {
+    history.pushState({
+        page: page, options: options
+    }, '', `?page=${page}`);
+}
+function replacePageInHistory(page, options = {}) {
+    history.replaceState({
+        page: page, options: options
+    }, '', `?page=${page}`);
+}
+
+function gotoPage(page, options = {}) {
+
+    if (page === 'selection') {
+        // Force to game if already playing
+        if (gameInfo.playing) {
+            replacePageInHistory('game');
+            return true;
+        }
+
+        // Show selection screen if not playing
+        destroyAllOpenModals();
+        onClickStartButton({
+            preventCloseButton: options.preventCloseButton
+        });
+        return true;
+    }
+    else if (page === 'intro') {
+        // Force to game if already playing
+        if (gameInfo.playing) {
+            replacePageInHistory('game');
+            return true;
+        }
+
+        // Show intro if not playing
+        destroyAllOpenModals();
+        showIntroModal();
+        return true;
+    }
+    else if (page === 'game') {
+        // Do nothing if already playing
+        if (gameInfo.playing) return;
+
+        // Show intro screen if not playing
+        return gotoPage('intro', {
+            preventCloseButton: true
+        });
+    }
+}
+
+function restorePageFromURL() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const page = urlParams.get('page');
+    if (page) {
+        if (gotoPage(page)) {
+            console.log('Restored page from URL:', page);
+            return true;
+        }
+    }
+}
+
+// History navigation
+window.addEventListener("popstate", (event) => {
+    const gotoState = event.state;
+    if (!gotoState) return;
+
+    if (gotoPage(gotoState.page, gotoState.options)) {
+        console.log('Restored page from history:', gotoState.page);
+    }
+});
 
 
 // INITIAL EVENT
