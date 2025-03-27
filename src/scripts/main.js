@@ -1120,8 +1120,11 @@ function onClickAboutBtn() {
                             <h6 data-key="Libraries Used"></h6>
                             <ul>
                                 <li><p><a href="https://leafletjs.com" target="_blank">LeafletJS</a> - BSD 2-Clause "Simplified" License</p></li>
-                                <li><p><a href="https://www.openstreetmap.org" target="_blank">OpenStreetMap</a> - Open Database License (ODbL)</p></li>
                                 <li><p><a href="https://howlerjs.com" target="_blank">Howler.JS</a> - MIT License</p></li>
+                            </ul>
+                            <h6 data-key="Data Sources/APIs Used"></h6>
+                            <ul>
+                                <li><p><a href="https://www.openstreetmap.org" target="_blank">OpenStreetMap</a> - Open Database License (ODbL)</p></li>
                                 <li><p><a href="https://open-meteo.com/" target="_blank">Open-Meteo Weather API</a> - AGPLv3 License</p></li>
                             </ul>
                         </li>

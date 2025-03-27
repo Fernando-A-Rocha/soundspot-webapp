@@ -18,6 +18,7 @@ const translations = {
         'Location accuracy: ': "Accuracy of your geolocation: ",
         'About': "About",
         'Credits': "Credits",
+        'Data Sources/APIs Used': "Data Sources/APIs Used",
         'Contact Us': "Contact Us",
         'credits-text_html': `
             <strong>SoundSpot</strong> (this <em>web app</em>) is a work-in-progress prototype developed by <a href=\"https://frocha.net\" target=\"_blank\">Fernando Rocha</a>
@@ -152,6 +153,7 @@ const translations = {
         'Location accuracy: ': "Precisão da sua geolocalização: ",
         'About': "Sobre",
         'Credits': "Créditos",
+        'Data Sources/APIs Used': "Fontes de Dados/APIs Usadas",
         'Contact Us': "Contacte-nos",
         'credits-text_html': `
             <strong>SoundSpot</strong> (esta <em>web app</em>) é um protótipo em desenvolvimento criado por <a href=\"https://frocha.net\" target=\"_blank\">Fernando Rocha</a>
