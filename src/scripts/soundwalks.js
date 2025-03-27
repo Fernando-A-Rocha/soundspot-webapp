@@ -1,7 +1,7 @@
 import {SOUND_WALKS_DB} from './soundwalks_db.js';
 
 const DISTANCE_TOO_FAR_WARNING = 250; // meters
-const RADIUS_POINT_DEFAULT = 15; // meteres
+const RADIUS_POINT_DEFAULT = 30; // meteres
 
 const CHECK_UPDATE_INTERVAL_MS = 1500;
 

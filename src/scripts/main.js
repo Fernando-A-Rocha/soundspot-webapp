@@ -8,8 +8,9 @@ import { prepareSoundWalks, loadSoundWalk, unloadSoundWalk, getAvailableSoundWal
 
 // -------- CONSTANTS --------
 
-const VERSION = 'SoundSpot v0.1.33';
-const VERSION_DATE = '26/03/2025';
+const VERSION = 'SoundSpot v0.1.34';
+const VERSION_DATE = '27/03/2025';
+const DEBUG_ALLOW_CONTROL_LOCATION = false;
 // const DEBUG_AUTO_START = 'test1';
 const DEBUG_AUTO_START = null;
 
@@ -1020,6 +1021,10 @@ function userPositionSuccess(position) {
 }
 
 function togControllableLocation() {
+    if (!DEBUG_ALLOW_CONTROL_LOCATION) {
+        console.log("Controllable location is currently disabled.");
+        return;
+    }
     controllableLocation = !controllableLocation;
     localStorage.setItem('TEST_controllableLocation', controllableLocation ? 'enabled' : 'disabled');
 
