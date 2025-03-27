@@ -639,16 +639,19 @@ function endGame(reachedTheEnd) {
 
 function userPositionError(err) {
     console.error('Geolocation error:', err);
+    const errorCode = err.code;
 
     // Mark the location as outdated if loaded and not controllable
     if (gameInfo.currentLocation && !controllableLocation) {
         gameInfo.locationIsOutdated = true;
         console.log('Location cached is outdated');
 
-        if (err.code === 1) {
+        if (errorCode === 1) {
             // Geolocation Permission denied
-            createToastNotif('danger', transl('Error'), transl('unable-to-get-location'));
-        } else if (err.code > 1) {
+            createToastNotif('danger', transl('Error'),
+                transl('location-permission-blocked') + `<br><br><strong>` + transl('location-permission-blocked') + `</strong>`
+            );
+        } else if (errorCode > 1) {
             // Position unavailable or timeout
             // Try to obtain location again
             obtainLocation();
@@ -659,12 +662,21 @@ function userPositionError(err) {
     loadingDiv.innerHTML = '';
     var errorImage = document.createElement('img');
     errorImage.src = 'images/error-x.png';
+    errorImage.width = 100;
+    errorImage.height = 100;
     errorImage.alt = 'Error';
     var h2 = document.createElement('h2');
     h2.style.color = '#ff0000';
     h2.textContent = transl('Error');
     var p = document.createElement('p');
-    p.innerHTML = transl('unable-to-get-location');
+    let contentHtml = transl('unable-to-get-location');
+    if (errorCode === 1) {
+        // Inform that browser has blocked permission
+        contentHtml += `<br><br><strong>` + transl('location-permission-blocked') + `</strong>`;
+    }
+    // Add button to reload the webpage
+    contentHtml += `<br><br><button class="btn btn-primary" onclick="window.location.reload();">${transl('Try Again')}</button>`;
+    p.innerHTML = contentHtml;
     loadingDiv.appendChild(errorImage);
     loadingDiv.appendChild(h2);
     loadingDiv.appendChild(p);
