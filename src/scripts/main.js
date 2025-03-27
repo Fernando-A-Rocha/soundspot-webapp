@@ -8,9 +8,12 @@ import { prepareSoundWalks, loadSoundWalk, unloadSoundWalk, getAvailableSoundWal
 
 // -------- CONSTANTS --------
 
-const VERSION = 'SoundSpot v0.1.34';
+const VERSION = 'SoundSpot v0.1.35';
 const VERSION_DATE = '27/03/2025';
+
+// const DEBUG_ALLOW_CONTROL_LOCATION = true;
 const DEBUG_ALLOW_CONTROL_LOCATION = false;
+
 // const DEBUG_AUTO_START = 'test1';
 const DEBUG_AUTO_START = null;
 
@@ -1092,6 +1095,14 @@ chgLangBtn.addEventListener('click', function() {
 });
 
 function onClickAboutBtn() {
+    let appTesting;
+    if (DEBUG_ALLOW_CONTROL_LOCATION) appTesting= `
+        <button onclick="togControllableLocation()" type="button" class="btn btn-info"
+            data-key="Control Location"></button>
+        <span class="ms-1" id="controllableLocation_text">
+            ${controllableLocation ? 'ON' : 'OFF'}
+        </span>`;
+
     let aboutModalHtml = `
     <div class="modal fade" id="aboutModal" tabindex="-1" aria-labelledby="aboutModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-fullscreen">
@@ -1108,6 +1119,11 @@ function onClickAboutBtn() {
                         <li>
                             <h5 data-key="Tutorial"></h5>
                             <p data-key="tutorial-text_html"></p>
+                        </li>
+
+                        <li>
+                            <h5 data-key="Contact Us"></h5>
+                            <p><a href="mailto:hello@frocha.net"><i class="fas fa-envelope ms-2 me-2"></i>hello@frocha.net</a></p>
                         </li>
 
                         <li>
@@ -1136,23 +1152,20 @@ function onClickAboutBtn() {
                             <p>${VERSION} - ${VERSION_DATE}</p>
                         </li>
 
+                        ${appTesting ? `
                         <li>
                             <h5 data-key="TestWarning"></h5>
                             <p>
-                                <button onclick="togControllableLocation()" type="button" class="btn btn-info"
-                                    data-key="Control Location"></button>
-                                <span class="ms-1" id="controllableLocation_text">
-                                    ${controllableLocation ? 'ON' : 'OFF'}
-                                </span>
+                                ${appTesting}
                             </p>
                         </li>
+                        ` : ''}
                     </ol>
                     <p>
                     </p>
                 </div>
                 <div class="modal-footer d-flex justify-content-between">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" data-key="Close"></button>
-                    <a href="mailto:hello@frocha.net" class="btn btn-primary"><i class="fas fa-envelope ms-2 me-2"></i>hello@frocha.net</a>
                 </div>
             </div>
         </div>
