@@ -18,12 +18,19 @@
             --linktext-color: #007bff;
             --header-color: #00b321;
             --bg-color: #fff;
+            --second-bg-color: #b9b9b9;
         }
         [data-theme="dark"] {
             --font-color: #f5f5f5;
             --linktext-color: #3de5ff;
             --header-color: #55ff4c;
             --bg-color: #333;
+            --second-bg-color: #222222;
+        }
+        code {
+            background-color: var(--second-bg-color);
+            padding: 0.2rem 0.4rem;
+            border-radius: 0.25rem;
         }
         #darkModeBtn {
             position: absolute;
@@ -54,6 +61,7 @@
         }
         h2 {
             color: var(--header-color);
+            font-size: 1.2rem;
         }
         a {
             color: var(--linktext-color);
@@ -63,11 +71,39 @@
             text-decoration: underline;
         }
         p {
+            padding-left: 1rem;
             line-height: 1.8;
         }
+        h3 {
+            padding-left: 1rem;
+        }
+        #langSelect {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            padding: 0.5rem;
+            font-size: 1rem;
+            border: none;
+            border-radius: 0.5rem;
+            background-color: var(--font-color);
+            color: var(--bg-color);
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+        }
+        img {
+            max-width: 100%;
+            height: auto;
+            cursor: pointer;
+        }
         #content {
+            margin-top: 3rem;
             padding: 1rem;
         }
+        #footer {
+            margin-top: 42px;
+            text-align: right;
+            font-size: 0.8rem;
+        }        
     </style>
 </head>
 <body>
@@ -75,22 +111,30 @@
     <button onclick="togDarkMode()" type="button" id="darkModeBtn">
         <i class="fas fa-moon"></i>
     </button>
+    <!-- Dropdown to select language Portuguese/English -->
+    <select id="langSelect" onchange="changeLanguage(true)">
+        <option value="en">🇬🇧 English</option>
+        <option value="pt">🇵🇹 Português</option>
+    </select>
     <div id="content"></div>
 
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <script>
-    const content = `
+    const content = { en: `
 # SoundSpot Test Session #1
 
 ## Introduction 📜
 
-Welcome to the **SoundSpot** test session, a prototype by [Fernando Rocha](https://frocha.net) for his **Master's in Informatics and Computing Engineering** at [FEUP](https://www.up.pt/feup/en/), supervised by Prof. António Coelho with support from the [GIG Group](https://web.fe.up.pt/~gig/site/).
+Welcome to the **SoundSpot** test session, a prototype by [Fernando Rocha](https://frocha.net) for
+his **Master's in Informatics and Computing Engineering** at [FEUP](https://www.up.pt/feup/en/),
+supervised by Prof. António Coelho with support from the [GIG Group](https://web.fe.up.pt/~gig/site/).
 
 For questions, contact Fernando via [hello@frocha.net](mailto:hello@frocha.net) or Discord.
 
 ## Context ℹ️
 
-**Sound walks** let participants explore environments through sound, experiencing narratives and stories connected to the surroundings.
+**Sound walks** let participants explore environments through sound, experiencing narratives
+and stories connected to the surroundings.
 They can be artistic, educational, or therapeutic, often using geolocated audio.  
 
 Examples:  
@@ -118,7 +162,8 @@ Future updates will add Procedural Generation for dynamic experiences.
 
 ### To perform the test:
 
-- **Smartphone** with a modern and up-to-date **web browser**: [Firefox](https://www.mozilla.org/firefox) (recommended), Chrome or Safari
+- **Smartphone** with a modern and up-to-date **web browser**: [Firefox](https://www.mozilla.org/firefox)
+(recommended), Chrome or Safari
 - **Internet connection** (required only at the beginning of the experience to download content)
 - **GPS signal** (required throughout the entire experience)
 - **Be present at FEUP** as you will have to walk in this area
@@ -170,8 +215,8 @@ Please play and complete the following sound walk.
 
 Download the gameplay stats file at the end. Submit it via:
 
-- **Discord** — \`#test-submissions\` channel.
-- or Email — address provided.
+- **Discord** — \`#test-submissions\` channel
+- or Email — address provided
 
 ## Task 3 - Answer Survey B 📖
 
@@ -185,10 +230,148 @@ Congratulations on completing the test session.
 
 Your feedback is very important to improve the application.
 
-<div style="margin-top: 42px; text-align: right;">
+<div id="footer">
     <em>Page generated on ${new Date().toLocaleString()}</em>
 </div>
-    `;
+    `,
+
+    pt: `
+# Sessão de Teste SoundSpot nº1
+
+## Introdução 📜
+
+Bem-vindo à sessão de teste do **SoundSpot**, um protótipo desenvolvido por
+[Fernando Rocha](https://frocha.net) para o seu **Mestrado em Engenharia Informática e Computação**
+na [FEUP](https://www.up.pt/feup/pt/), supervisionado pelo Prof. António Coelho,
+com o apoio do [GIG Group](https://web.fe.up.pt/~gig/site/).
+
+Para questões, contacte o Fernando através de [hello@frocha.net](mailto:hello@frocha.net) ou pelo Discord.
+
+## Contexto ℹ️
+
+Os **sound walks** permitem que os participantes explorem ambientes através do som, experienciando narrativas e histórias ligadas ao espaço envolvente.  
+Podem ter um carácter artístico, educativo ou terapêutico, frequentemente utilizando áudio geolocalizado.
+
+Exemplos:  
+- [VoiceMap](https://voicemap.me) — *Audio tours*  
+- [Echoes](https://echoes.xyz/) — Experiências de áudio baseadas em localização  
+
+## Sobre o SoundSpot ❓
+
+O **SoundSpot** é uma aplicação web baseada em localização que permite experiênciar sound walks.
+
+Funciona em espaços exteriores, permitindo aos utilizadores interagir com o espaço envolvente enquanto ouvem sons em pontos de localização fixos (pré-determinados) ou gerados proceduralmente (dinâmicos).
+
+### Trabalho Atual e Futuro
+
+- **Atual**: Sound walks com pontos de localização fixos.  
+- **Futuro**: Sound walks dinâmicos, jogáveis em qualquer lugar — parques, praias ou outras áreas pedonais.
+
+## Objetivo 🎯
+
+Esta sessão tem como objetivo testar funcionalidades de jogabilidade de uma sound walk.  
+Atualizações futuras irão adicionar Geração Procedural para experiências dinâmicas.
+
+## Requisitos 📃
+
+### Para realizar o teste:
+
+- **Smartphone** com um **navegador web** moderno e atualizado: [Firefox](https://www.mozilla.org/firefox) (recomendado), Chrome ou Safari
+- **Ligação à Internet** (necessária apenas no início da experiência para descarregar o conteúdo)
+- **Sinal de GPS** (necessário durante toda a experiência)
+- **Estar presente na FEUP**, uma vez que terá de caminhar nesta área
+
+### Para responder aos questionários:
+
+- Ligação à Internet
+- Navegador web para preencher os formulários online
+
+## Duração ⌚
+
+- 4 minutos para responder ao questionário pré-teste
+- 6 minutos para jogar: envolve caminhar, interagir com a aplicação e ouvir áudio
+- 8 minutos para responder ao questionário pós-teste
+
+A duração total é de aproximadamente 20 minutos, considerando o tempo de deslocação e pausas.
+
+## Tarefa 1 - Responder ao Questionário A 📖
+
+Por favor, responda ao seguinte questionário antes de testar a aplicação. Este passo confirma a sua participação na sessão de teste.
+
+### Questionário Pré-teste A: [https://forms.gle/jMmpx2yuZwvnF1dm8](https://forms.gle/jMmpx2yuZwvnF1dm8)
+
+## Tarefa 2 - Testar a Aplicação 🕹️
+
+Teste a aplicação web SoundSpot no seu smartphone seguindo estes passos:
+
+### Aceda a: [https://frocha.net/soundspot-webapp](https://frocha.net/soundspot-webapp)
+
+Leia a secção de boas-vindas e continue para a página de seleção.
+
+### Sound Walk na FEUP:
+
+Por favor, jogue e complete o seguinte sound walk.
+
+![FEUP Sound Walk](images/testfeupmap.png)
+
+1. Selecione "FEUP Demo". Siga as instruções para iniciar a experiência.
+
+2. Ouça o áudio inicial e dirija-se à escadaria exterior do edifício dos serviços académicos (entrada principal da FEUP).
+
+3. Proceda para o(s) ponto(s) marcado(s) no seu mapa. Ouça o áudio de um ponto e, em seguida, avance para o próximo.
+
+4. Quando solicitado, escolha e dirija-se a um dos dois pontos disponíveis.
+
+5. Termine o sound walk ouvindo o áudio final.
+
+### Partilhe os Seus Resultados:
+
+Descarregue o ficheiro com as estatísticas de gameplay no final. Submeta-o através de:
+
+- **Discord** — Canal \`#test-submissions\`
+- ou Email — endereço fornecido
+
+## Tarefa 3 - Responder ao Questionário B 📖
+
+Por favor, responda ao seguinte questionário após testar a aplicação.
+
+### Questionário Pós-teste B: [https://forms.gle/NXKZsQzrP2DnJe4Q6](https://forms.gle/NXKZsQzrP2DnJe4Q6)
+
+## Obrigado! ❤️
+
+Parabéns, chegou ao fim da sessão de teste.
+
+O seu feedback é muito importante para melhorar a aplicação.
+
+<div id="footer">
+    <em>Page generated on ${new Date().toLocaleString()}</em>
+</div>
+    `,
+    };
+    let contentDiv = document.getElementById('content');
+    let langSelect = document.getElementById('langSelect');
+    function changeLanguage(manuallySet) {
+        const lang = langSelect.value;
+        contentDiv.innerHTML = marked.parse(content[lang]);
+        if (manuallySet) {
+            localStorage.setItem('SoundSpotTest-lang', lang);
+        }
+    }
+    // Set initial language
+    // Try to get from local storage
+    const savedLang = localStorage.getItem('SoundSpotTest-lang');
+    if (savedLang) {
+        langSelect.value = savedLang;
+    } else {
+        // Get from browser if available
+        const browserLanguage = navigator.language || navigator.userLanguage;
+        if (browserLanguage.startsWith('pt')) {
+            langSelect.value = 'pt';
+        } else {
+            langSelect.value = 'en';
+        }
+    }
+    changeLanguage();
 
     const savedDarkMode = localStorage.getItem('SoundSpotTest-darkMode');
     if (savedDarkMode === 'true') {
@@ -207,17 +390,16 @@ Your feedback is very important to improve the application.
         localStorage.setItem('SoundSpotTest-darkMode', !isDarkMode);
     }
 
-    document.getElementById('content').innerHTML = marked.parse(content);
-
-    // Make all h2 clickable with # id links
-    // document.querySelectorAll('h2').forEach((h2) => {
-    //     h2.id = h2.textContent.toLowerCase().replace(/[^a-z0-9]/g, '');
-    //     h2.innerHTML = `<a href="#${h2.id}">${h2.innerHTML}</a>`;
-    // });
-
     // Add target="_blank" to all links
     document.querySelectorAll('a').forEach((a) => {
         a.target = '_blank';
+    });
+
+    // On click images, open them in new tab
+    document.querySelectorAll('img').forEach((img) => {
+        img.addEventListener('click', () => {
+            window.open(img.src, '_blank');
+        });
     });
     </script>
 </body>
