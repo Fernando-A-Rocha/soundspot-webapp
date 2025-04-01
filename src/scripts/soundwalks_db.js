@@ -17,7 +17,7 @@ const SOUND_WALKS_DB = [
         durationMin: 5,
         audios: {
             pt: {
-                fileExt: '.m4a',
+                fileExt: '.mp3',
                 volume: 1.0,
             },
             en: {
@@ -39,25 +39,28 @@ const SOUND_WALKS_DB = [
         startAudio: {
             content: {
                 pt: {
-                    transcript: `Bem-vindo ao primeiro sound walk teste da FEUP.
-                        <br><strong>Dirige-te ao primeiro ponto indicado no mapa.</strong>
-                        <br>Bom passeio!`,
+                    transcript: `Bem-vindo à FEUP!
+                    <br>Vais embarcar num percurso pelo campus, explorando os seus cantos mais icónicos.
+                    <br>No final, regressarás ao ponto de partida.
+                    <br>Fica atento: a certa altura, <strong>terás de fazer uma escolha</strong> entre dois caminhos diferentes.
+                    <br>Pronto para começar? Vamos lá!`,
                 },
                 en: {
-                    transcript: `Welcome to the demo sound walk of the Faculty of Engineering of the University of Porto.
-                        <br>Head to the first point marked on the map.
-                        <br><strong>Enjoy your walk!</strong>`,
+                    transcript: `Welcome to FEUP!
+                    <br>You're about to embark on a journey around the campus, discovering its most iconic spots.
+                    <br>You'll loop back to the starting point, but keep an eye out—later, you'll face <strong>a choice between two paths</strong>.
+                    <br>Ready? Let's go!`,
                 }
             },
             endMessage: {
                 pt: {
                     title: 'Vamos começar!',
-                    body: `Dirige-te à escadaria da entrada principal da FEUP.
+                    body: `Dirige-te à biblioteca da FEUP.
                         <br>Esse local é o <strong>ponto marcado no mapa</strong>, e dará início ao teu passeio.`,
                 },
                 en: {
                     title: 'Let\'s begin!',
-                    body: `Head to the main entrance staircase of FEUP.
+                    body: `Head to the Library of FEUP.
                         <br>That location is the <strong>point marked on the map</strong>, and will start your journey.`,
                 }
             }
@@ -65,174 +68,192 @@ const SOUND_WALKS_DB = [
         endAudio: {
             content: {
                 pt: {
-                    transcript: `Obrigado por teres feito este passeio connosco. Até à próxima!`,
+                    transcript: `Obrigado por teres feito este passeio connosco.
+                    <br>Esperamos que tenhas descoberto a FEUP com novos olhos.
+                    <br>Até à próxima!`,
                 },
                 en: {
-                    transcript: `Thank you for having experienced this sound walk. See you next time!`,
+                    transcript: `Thank you for having experienced this sound walk.
+                    <br>We hope you've seen FEUP with fresh eyes.
+                    <br>See you next time!`,
                 }
             },
         },
         points: [
             {
-                id: 'a1',
-                coords: [41.177988, -8.597939],
+                id: '1',
+                icon: 'number-1',
+                coords: [41.1778, -8.5947],
                 content: {
                     pt: {
-                        name: 'Escadaria principal',
-                        transcript: `Bem-vindo à Faculdade de Engenharia da Universidade do Porto, o coração da inovação e da engenharia no Porto!
-                            <br>Estás a começar a tua jornada nas escadas da secretaria, o ponto de partida para muitos estudantes.
-                            <br>Aqui, os sonhos ganham forma, os projetos começam a ser desenhados e as dúvidas encontram respostas.
-                            <br>Olha à tua volta: este é o lugar onde tudo começa.
-                            <br>Respira fundo e prepara-te para explorar os cantos e recantos desta faculdade que é tão mais do que um edifício — é um universo de possibilidades.
-                            <br><strong>Segue em frente, o próximo ponto já te espera!</strong>`,
+                        name: 'Em frente à Biblioteca',
+                        transcript: `Este é o coração do conhecimento na FEUP: a Biblioteca.
+                        <br>Aqui, ideias ganham vida e projetos tornam-se realidade.
+                        <br>O Bar da Biblioteca é o sítio perfeito para recarregar energias entre estudos.
+                        <br>Agora, dirige-te à cantina, subindo a ponte que atravessa a estrada principal.`,
                     },
                     en: {
-                        name: 'Main staircase',
-                        transcript: `Welcome to the Faculty of Engineering of the University of Porto, the heart of innovation and engineering in Porto!
-                            <br>You are starting your journey on the stairs of the administrative office, the starting point for many students.
-                            <br>Here, dreams take shape, projects begin to be designed, and doubts find answers.
-                            <br>Look around you: this is the place where it all begins.
-                            <br>Take a deep breath and get ready to explore the nooks and crannies of this faculty that is so much more than a building — it's a universe of possibilities.
-                            <br><strong>Keep moving forward, the next point is already waiting for you!</strong>`,
+                        name: 'Near the Library',
+                        transcript: `This is the heart of knowledge at FEUP: the Library.
+                        <br>Here, ideas come to life and projects take shape.
+                        <br>The Library Bar is the perfect spot to recharge between study sessions.
+                        <br>Now, head toward the canteen by climbing the bridge over the main street.`,
+                    }
+                },
+                next: '2',
+            },
+            {
+                id: '2',
+                icon: 'number-2',
+                coords: [41.1766, -8.5949],
+                content: {
+                    pt: {
+                        name: 'Jardim da Cantina',
+                        transcript: `Estás agora perto da cantina da FEUP.
+                        <br>Aqui, alunos partilham refeições, conversas e, às vezes, soluções para problemas impossíveis.
+                        <br>Respira fundo e aproveita o momento.
+                        <br>O próximo destino é a Associação de Estudantes, símbolo do espírito coletivo da FEUP.
+                        <br>Segue pelo jardim até ao passeio daquela rua secundária.`,
+                    },
+                    en: {
+                        name: 'Canteen Garden',
+                        transcript: `You are now near FEUP's canteen.
+                        <br>Here, students share meals, conversations, and sometimes solutions to impossible problems.
+                        <br>Take a deep breath and enjoy the moment.
+                        <br>The next stop is the Students' Association, a symbol of FEUP's collective spirit.
+                        <br>Go through the garden to that secondary street.`,
+                    }
+                },
+                next: '3',
+            },
+            {
+                id: '3',
+                icon: 'number-3',
+                coords: [41.1764, -8.5964],
+                content: {
+                    pt: {
+                        name: 'AE FEUP',
+                        transcript: `Esta é a casa da energia estudantil!
+                        <br>A Associação de Estudantes da FEUP organiza festivais, debates e projetos que moldam a vida na FEUP.
+                        <br>É onde as vozes dos alunos ecoam.
+                        <br>Agora, rumo à entrada principal do campus.
+                        <br>Caminha em direção à FEUP atravessando a rua.`,
+                    },
+                    en: {
+                        name: 'AE FEUP',
+                        transcript: `This is the home of student energy!
+                        <br>The Students' Association hosts festivals, debates, and projects that shape life at FEUP.
+                        <br>It's where student voices ring loud.
+                        <br>Now, head to the main entrance of the faculty.
+                        <br>Walk across the street towards FEUP.`,
+                    }
+                },
+                next: '4',
+            },
+            {
+                id: '4',
+                icon: 'number-4',
+                coords: [41.1775, -8.5975],
+                content: {
+                    pt: {
+                        name: 'Entrada principal',
+                        transcript: `A entrada principal marca o início de muitas histórias na FEUP.
+                        Aqui, tens uma escolha: seguir para o animado Bar de Minas
+                        <br>ou explorar o tranquilo jardim em direção aos anfiteatros.
+                        <br>Escolhe o teu caminho!`,
+                    },
+                    en: {
+                        name: 'Main entrance',
+                        transcript: `The main entrance is where countless FEUP stories begin.
+                        <br>Now, you face a choice: head to the lively Bar de Minas
+                        <br>or explore the serene garden toward the amphitheaters.
+                        <br>Pick your path!`,
+                    }
+                },
+                next: ['a1', 'b1'],
+            },
+
+            // Branch A
+            {
+                id: 'a1',
+                coords: [41.1783, -8.5973],
+                content: {
+                    pt: {
+                        name: 'Bar de Minas',
+                        transcript: `O Bar de Minas é lendário!
+                        <br>Aqui, o café é forte, as conversas são longas e os jogos de mesa testam amizades.
+                        <br>É o lugar onde as pausas se transformam em memórias.
+                        <br>Agora, segue para as traseiras do Departamento de Informática, o fim desta aventura!`,
+                    },
+                    en: {
+                        name: 'Bar de Minas',
+                        transcript: `Bar de Minas is legendary!
+                        <br>Here, coffee is strong, conversations run long, and board games test friendships.
+                        <br>It's where breaks turn into memories.
+                        <br>Now, head to the back of the Informatics Department, your final stop on this path.`,
                     }
                 },
                 next: 'a2',
             },
             {
                 id: 'a2',
-                coords: [41.177855, -8.597236],
+                coords: [41.1785, -8.5955],
                 content: {
                     pt: {
-                        name: 'Início do corredor',
-                        transcript: `Estás agora no início do corredor do Edifício B, um dos eixos principais da FEUP.
-                            <br>Este corredor já viu milhares de estudantes a caminhar, a correr para as aulas, a discutir projetos ou até a encontrar inspiração para aquela ideia que parecia impossível.
-                            <br>Repara nas salas à tua volta: aqui, a teoria encontra a prática, e os desafios transformam-se em soluções.
-                            <br><strong>Continua a caminhar e deixa-te levar pelo ritmo deste espaço que pulsa com energia e criatividade.</strong>`,
+                        name: 'Traseiras do DEI',
+                        transcript: `Chegaste ao departamento onde a magia da tecnologia acontece.
+                        <br>Engenharia Informática e Eletrotécnica são os motores do futuro.
+                        <br>Esta é a meta do teu caminho!`,
                     },
                     en: {
-                        name: 'Start of the corridor',
-                        transcript: `You are now at the beginning of the corridor in Building B, one of the main axes of FEUP.
-                            <br>This corridor has seen thousands of students walking, running to classes, discussing projects, or even finding inspiration for that idea that once seemed impossible.
-                            <br>Notice the rooms around you: here, theory meets practice, and challenges turn into solutions.
-                            <br><strong>Keep walking and let yourself be carried by the rhythm of this space that pulses with energy and creativity.</strong>`,
+                        name: 'Behind DEI',
+                        transcript: `You've reached the department where tech magic happens.
+                        <br>Computer and Electrical Engineering power the future.
+                        <br>This is your path's end!`,
                     }
                 },
-                next: 'a3'
+                // end of branch.
             },
-            {
-                id: 'a3',
-                coords: [41.177639, -8.595903],
-                content: {
-                    pt: {
-                        name: 'Perto dos anfiteatros',
-                        transcript: `Chegaste a um dos pontos mais emblemáticos da FEUP: os anfiteatros.
-                            <br>Aqui, as grandes mentes da engenharia partilham conhecimento, e os estudantes dão os primeiros passos para se tornarem os profissionais do futuro.
-                            <br>Escuta o silêncio — ou talvez o eco de uma palestra recente.
-                            <br><strong>Tens agora uma escolha</strong>: segue em frente até ao fim do corredor</strong>, onde a aventura continua, ou vira à esquerda e deixa-te levar pelo jardim, um refúgio de tranquilidade no meio do caos académico.
-                            <br><strong>A decisão é tua!</strong>`,
-                    },
-                    en: {
-                        name: 'Near the amphitheaters',
-                        transcript: `You have reached one of the most iconic spots at FEUP: the lecture halls.
-                            <br>Here, the great minds of engineering share knowledge, and students take their first steps toward becoming the professionals of the future.
-                            <br>Listen to the silence — or perhaps the echo of a recent lecture.
-                            <br><strong>You now have a choice</strong>: keep going straight to the end of the corridor, where the adventure continues, or turn left and let yourself be carried away by the garden, a refuge of tranquility in the midst of academic chaos.
-                            <br><strong>The decision is yours!</strong>`
-                    }
-                },
-                next: ['b1', 'c1'],
-                endMessage: {
-                    pt: {
-                        title: 'Escolhe um caminho',
-                        body: `Segue em frente até ao fim do corredor ou vira à esquerda saindo para o jardim.`,
-                    },
-                    en: {
-                        title: 'Choose a path',
-                        body: `Keep going straight to the end of the corridor or turn left to exit to the garden.`,
-                    }
-                }
-            },
+
+
+            // Branch B
             {
                 id: 'b1',
-                coords: [41.177976, -8.595919],
+                coords: [41.1779, -8.5966],
                 content: {
                     pt: {
-                        name: 'Em frente ao dep. de Civil',
-                        transcript: `Estás agora em frente ao Departamento de Engenharia Civil, o lugar onde se constroem pontes — tanto literais como metafóricas.
-                            <br>Aqui, os estudantes aprendem a moldar o mundo, a criar estruturas que desafiam a gravidade e a pensar em soluções que duram gerações.
-                            <br>Repara na atmosfera: há uma sensação de solidez, de algo que está a ser construído, tijolo a tijolo.
-                            <br><strong>Continua a tua caminhada e descobre o que te espera no próximo ponto.</strong>`,
+                        name: 'Jardim Principal',
+                        transcript: `Este jardim é um refúgio verde no meio do betão.
+                        <br>Aqui, a natureza inspira criatividade e as sombras das árvores acolhem momentos de paz.
+                        <br>Continua até à entrada do Departamento de Informática, o teu destino final!`,
                     },
                     en: {
-                        name: 'In front of Civil Eng. Dept.',
-                        transcript: `You are now in front of the Department of Civil Engineering, the place where bridges are built — both literal and metaphorical.
-                            <br>Here, students learn to shape the world, create structures that defy gravity, and think of solutions that last for generations.
-                            <br>Notice the atmosphere: there is a sense of solidity, of something being built, brick by brick.
-                            <br><strong>Keep walking and discover what awaits you at the next point.</strong>`,
+                        name: 'Main Garden',
+                        transcript: `This garden is a green refuge amid concrete.
+                        <br>Here, nature sparks creativity, and tree shadows offer peace.
+                        <br>Walk on to the Informatics Department's entrance, your final stop!`,
                     }
                 },
-                next: 'b2'
+                next: 'b2',
             },
             {
                 id: 'b2',
-                coords: [41.178337, -8.597231],
+                coords: [41.1780, -8.5951],
                 content: {
                     pt: {
-                        name: 'Perto do bar de Minas',
-                        transcript: `Chegaste ao Bar de Minas, um dos locais mais icónicos da FEUP.
-                            <br>Este é o ponto de encontro de estudantes, o lugar onde se partilham histórias, se discutem ideias e se fazem amizades para a vida.
-                            <br>O cheiro a café mistura-se com o som das risadas e das conversas animadas.
-                            <br>Pára um momento, absorve a energia deste espaço e, se quiseres, aproveita para recarregar energias.
-                            <br>Afinal, a jornada de um engenheiro também é feita de pequenos momentos como este.`,
+                        name: 'Entrada do DEI',
+                        transcript: `Eis a porta para o futuro!
+                        <br>O Departamento de Informática é onde linhas de código se transformam em revolução.
+                        <br>Parabéns, completaste o percurso!`,
                     },
                     en: {
-                        name: 'Near <em>Bar de Minas</em>',
-                        transcript: `You have reached Bar de Minas, one of the most iconic places at FEUP.
-                            <br>This is the meeting point for students, a place where stories are shared, ideas are discussed, and lifelong friendships are made.
-                            <br>The smell of coffee blends with the sound of laughter and lively conversations.
-                            <br>Stop for a moment, absorb the energy of this space, and, if you wish, take the chance to recharge.
-                            <br>After all, an engineer's journey is also made up of small moments like this.`
+                        name: 'DEI Entrance',
+                        transcript: `Behold the door to the future!
+                        <br>The Informatics Department is where code lines become revolution.
+                        <br>Congrats, you’ve completed the trail!`,
                     }
                 },
-            },
-            {
-                id: 'c1',
-                coords: [41.177522, -8.594986],
-                content: {
-                    pt: {
-                        name: 'Perto do Bar da Biblioteca',
-                        transcript: `Estás agora perto do Bar da Biblioteca, um oásis para quem precisa de uma pausa entre os livros e os projetos.
-                            <br>Este é o lugar onde as ideias se fermentam, onde se discute aquele problema que parece não ter solução ou onde simplesmente se descontrai depois de horas de estudo.
-                            <br>Olha à tua volta: este espaço é um misto de tranquilidade e movimento, de silêncio e conversa.
-                            <br><strong>Continua a tua caminhada e descobre o que te espera no próximo ponto.</strong>`,
-                    },
-                    en: {
-                        name: 'Near the Library Bar',
-                        transcript: `You are now near the Library Bar, an oasis for those who need a break between books and projects.
-                            <br>This is the place where ideas ferment, where that problem that seems unsolvable is discussed, or where you simply unwind after hours of studying.
-                            <br>Look around you: this space is a mix of tranquility and movement, of silence and conversation.
-                            <br><strong>Keep walking and discover what awaits you at the next point.</strong>`
-                    }
-                },
-                next: 'c2'
-            },
-            {
-                id: 'c2',
-                coords: [41.177806, -8.594358],
-                content: {
-                    pt: {
-                        name: 'Parque de estacionamento para estudantes',
-                        transcript: `Chegaste ao parque de estacionamento para estudantes, o ponto final da tua jornada por hoje.
-                            <br>Este é o lugar onde muitos começam e terminam o seu dia na FEUP, onde se preparam para enfrentar os desafios que a faculdade traz e onde refletem sobre tudo o que aprenderam.
-                            <br>Olha para trás e pensa em tudo o que viste e ouviste: a FEUP é mais do que um conjunto de edifícios — é um lugar onde se constroem sonhos.`,
-                    },
-                    en: {
-                        name: 'Student parking lot',
-                        transcript: `You have reached the student parking lot, the final point of your journey for today.  
-                            <br>This is where many start and end their day at FEUP, where they prepare to face the challenges that the faculty brings and reflect on everything they have learned.  
-                            <br>Look back and think about everything you have seen and heard: FEUP is more than a collection of buildings — it is a place where dreams are built.`
-                    }
-                },
+                // end of branch.
             },
         ],
     },
@@ -242,7 +263,7 @@ const SOUND_WALKS_DB = [
         name: 'PlayTheOdds Asprela',
         type: 'fixed',
 
-        public: true,
+        public: false,
         location: 'Paranhos, Porto',
         attributes: {
             wheelchairFriendly: true,

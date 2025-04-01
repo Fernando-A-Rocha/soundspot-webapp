@@ -94,7 +94,8 @@ function handleAudioEnded(evt) {
         }
         if (pointInfo && pointInfo.endMessage) {
             const chosenLang = soundWalkInfo.chosenAudioLang;
-            gameInfoRef.createModalPopup('primary',
+            gameInfoRef.destroyAudioTextModalIfExists();
+            gameInfoRef.createModalPopup('success',
                 pointInfo.endMessage[chosenLang].title,
                 pointInfo.endMessage[chosenLang].body,
                 [], false, true
@@ -347,6 +348,8 @@ function createSoundWalkPoints() {
 
     // Update existing full route markers if viewing them
     gameInfoRef.makeRoutePreviewMarkers();
+
+    updateLinesToNextPonts();
 }
 
 function createFullRouteMarkers() {
@@ -362,6 +365,38 @@ function createFullRouteMarkers() {
     return mapItemsCreated;
 }
 
+// Draws line from player marker to next point(s)
+function updateLinesToNextPonts() {
+    if (!soundWalkInfo) return;
+
+    let playerPosition = gameInfoRef.currentLocation.coords;
+    let playerCoords = [playerPosition.latitude, playerPosition.longitude];
+    let nextPoints = [];
+    for (let pointId of soundWalkInfo.currentPointIds) {
+        const point = soundWalkInfo.sw.points.find(p => p.id === pointId);
+        if (point.coords) {
+            nextPoints.push(point.coords);
+        }
+    }
+    
+    
+    let existingLines = soundWalkInfo.existingLines || null;
+    if (existingLines) {
+        for (let line of existingLines) {
+            gameInfoRef.mainFGroup.removeLayer(line);
+        }
+    }
+    soundWalkInfo.existingLines = [];
+    for (let point of nextPoints) {
+        let line = L.polyline([playerCoords, point], {
+            color: '#008cff',
+            opacity: 0.6,
+        });
+        line.addTo(gameInfoRef.mainFGroup);
+        soundWalkInfo.existingLines.push(line);
+    }
+}
+
 function dynamicCheckFunction() {
 
 }
@@ -373,11 +408,10 @@ function fixedCheckFunction() {
     const anyAudioPlaying = getSoundWalkAudioPlaying();
 
     if (soundWalkInfo.listeningLastPoint && !anyAudioPlaying) {
-        // Already listened to last point's audio
         if (soundWalkInfo.sw.endAudio) {
             // SW has end audio, listen to it before ending
             if (soundWalkInfo.listeningEndAudio) {
-                // Already listened to end audio
+                // Already listened to last point's audio
                 // End the sound walk
                 finishedSoundWalk();
             } else {
@@ -415,9 +449,10 @@ function fixedCheckFunction() {
                         // Proceed only if audio is not playing
                         if (!soundWalkInfo.listeningLastPoint) {
                             soundWalkInfo.visitedPointIds.push(withinPointId);
-                            // Clear markers and start listening to last point's audio
+                            // Clear points and update the map
                             soundWalkInfo.currentPointIds = [];
-                            clearSoundWalkMarkers();
+                            createSoundWalkPoints();
+                            // Start listening to last point's audio
                             soundWalkInfo.listeningLastPoint = true;
                             playSoundWalkAudio(withinPointId);
                             gameInfoRef.logGameAction({
@@ -481,6 +516,8 @@ function isFarFromNextPoints() {
 
     for (let pointId of soundWalkInfo.currentPointIds) {
         const point = soundWalkInfo.sw.points.find(p => p.id === pointId);
+        if (!point.coords) return; // Point not ready yet
+
         const distance = L.latLng(point.coords).distanceTo(playerCoords);
 
         let formattedDistance = distance.toFixed(0);
@@ -605,18 +642,122 @@ function loadSoundWalk(id, chosenAudioLang) {
         });
     }
 
-    try {
-        createSoundWalkPoints();
-    } catch (err) {
-        throw new Error(`Failed to create sound walk points: ${err}`);
+    if (sw.type === 'fixed') {
+        try {
+            createSoundWalkPoints();
+        } catch (err) {
+            throw new Error(`Failed to create sound walk points: ${err}`);
+        }
+
+        checkLocationTimer = setInterval(fixedCheckFunction, CHECK_UPDATE_INTERVAL_MS);
+    } else {
+        autoLocateSoundWalkPoints();
+
+        checkLocationTimer = setInterval(dynamicCheckFunction, CHECK_UPDATE_INTERVAL_MS);
     }
 
-    if (sw.type === 'fixed')
-        checkLocationTimer = setInterval(fixedCheckFunction, CHECK_UPDATE_INTERVAL_MS);
-    else
-        checkLocationTimer = setInterval(dynamicCheckFunction, CHECK_UPDATE_INTERVAL_MS);
+    gameInfoRef.logGameAction({
+        action: 'start_soundwalk',
+    });
 
     return sw;
+}
+
+/**
+ * highway cycleway foot = passadiços / ciclovias
+ *  tipo corredor verde do leça e Rio Tinto
+ * highway pedestrian = 
+ */
+function buildOverpassQuery(lat, lon, radius, preferences = {}) {
+    let query = `
+[out:json];
+(
+    way(around:${radius}, ${lat}, ${lon}) ["leisure"="park"];
+    map_to_area -> .park;
+    way(area.park) ["highway"="footway"];
+    `;
+    
+    if (!preferences.onlyParks) query += `
+    way(around:${radius}, ${lat}, ${lon}) ["highway"="pedestrian"];
+    way(around:${radius}, ${lat}, ${lon}) ["highway"="cycleway"]["foot"~"yes|designated"];
+    way(around:${radius}, ${lat}, ${lon}) ["highway"="path"]["foot"~"yes|designated"];
+    `;
+
+    query += `
+);
+(._;>;);
+out skel;
+    `;
+    return query;
+}
+
+async function fetchWalkablePaths(lat, lon, radius) {
+    // const query = buildOverpassQuery(lat, lon, radius, {
+    //     onlyParks: true,
+    // });
+    const query = `
+    [out:json];
+(
+    way(around:${radius}, ${lat}, ${lon}) ["highway"="pedestrian"];
+);
+(._;>;);
+out skel;`;
+    console.log("Overpass query:", query);
+
+    const url = "https://overpass-api.de/api/interpreter";
+    try {
+        const response = await fetch(url, {
+            method: "POST",
+            body: query,
+            headers: { "Content-Type": "application/x-www-form-urlencoded" }
+        });
+
+        if (!response.ok) {
+            throw new Error(`Error: ${response.status} ${response.statusText}`);
+        }
+
+        const data = await response.json();
+        console.log("Fetched paths:", data);
+
+        // Visualize on map
+        const geoJsonData = osmtogeojson(data);
+        console.log(geoJsonData);
+        L.geoJSON(geoJsonData).addTo(gameInfoRef.map);
+        
+
+
+        console.log("Took", new Date() - (soundWalkInfo.processing.startedAt), "ms");
+        soundWalkInfo.processing = null;
+
+    } catch (error) {
+        console.error("Failed to fetch/parse Overpass data:", error);
+        soundWalkInfo.processing = null;
+    }
+}
+
+function autoLocateSoundWalkPoints() {
+    if (!soundWalkInfo) return;
+    if (soundWalkInfo.processing) return;
+    
+
+    soundWalkInfo.processing = {
+        startedAt: new Date(),
+    }
+
+    // Get user location
+    let userPosition = gameInfoRef.currentLocation.coords;
+    let userLat = userPosition.latitude;
+    let userLon = userPosition.longitude;
+    
+    console.log("Fetching walkable paths...");
+    
+    fetchWalkablePaths(userLat, userLon, 30000);
+
+}
+
+function isProcessing() {
+    if (!soundWalkInfo) return;
+    return soundWalkInfo.processing;
 }
 
 function unloadSoundWalk() {
@@ -641,6 +782,9 @@ function unloadSoundWalk() {
 }
 
 function finishedSoundWalk() {
+    gameInfoRef.logGameAction({
+        action: 'finish_soundwalk',
+    });
     gameInfoRef.endGame(true);
 }
 
@@ -667,4 +811,4 @@ function getAvailableSoundWalks() {
 export { prepareSoundWalks, loadSoundWalk, unloadSoundWalk, getAvailableSoundWalks,
     getSoundWalkAudioPlaying, hasPointsToGo, isFarFromNextPoints, getTextOfCurrentAudio,
     pauseUnpauseSoundWalkAudio, isSoundWalkAudioManuallyPaused, getAudioProgressNice,
-    createFullRouteMarkers };
+    createFullRouteMarkers, isProcessing, updateLinesToNextPonts };

@@ -89,10 +89,10 @@ const translations = {
             <p>If you wish to help us, please enable statistics collection in the main menu.</p>
         `,
         'Download': "Download",
-        'ConsentStatsQuestion': "Collect statistics during this session",
+        'ConsentStatsQuestion': "Record statistics during this session",
         'StatsInfo_html': `
-            <p>The collected data (time elapsed, distance walked, etc.) <strong>is not sent to any server</strong> and is stored only locally on your device.</p>
-            <p>At the end of each experience, you can download the data of your session for further analysis.</p>
+            <p>The data collected (time elapsed, distance walked, etc.) <strong>is not sent to any server</strong> and is stored only locally on your device.
+            <br>At the end of each experience, you can download the data of your session for further analysis.</p>
         `,
         'Control Location': "Control Location",
         'NotReadyToStart_html': `
@@ -107,7 +107,8 @@ const translations = {
         'Open Source': "Open Source",
         'New Version': "New Version",
         'HasBeenUpdated_html': `
-            <h6>SoundSpot has been updated since your last visit!</h6>
+            <h5>SoundSpot has been updated since your last visit!</h5>
+            <p>You are now using the newest version: <strong>{VERSION}</strong>.</p>
             <p>Thank you for participating in this research project. Your experience is really important to us. Please share your feedback and suggestions by contacting us.</p>
             <p><strong>Have a great day!</strong></p>
         `,
@@ -135,6 +136,8 @@ const translations = {
         'WeatherInfo_html': `
             <p>Current weather data is being fetched from {WEATHER_API} for your geographic location ({CURRENT_COORDS}).</p>
         `,
+        'error-loading-scripts_html': "There was an error loading the SoundSpot system. Please contact us for assistance.",
+        'Loading...': "Loading...",
     },
     pt: {
         'CurrLanguageName': "PT",
@@ -225,11 +228,11 @@ const translations = {
             <p>Se desejar ajudar-nos, por favor ative a recolha de estatísticas no menu principal.</p>
         `,
         'Download': "Descarregar",
-        'ConsentStatsQuestion': "Recolher estatísticas durante esta sessão",
+        'ConsentStatsQuestion': "Gravar estatísticas durante esta sessão",
         'StatsInfo_html': `
             <p>Os dados recolhidos (tempo decorrido, distância caminhada, etc.) <strong>não são enviados para nenhum servidor</strong>
-            e são armazenados apenas localmente no seu dispositivo.</p>
-            <p>No final de cada experiência, pode descarregar os dados da sua sessão para análise posterior.</p>
+            e são armazenados apenas localmente no seu dispositivo.
+            <br>No final de cada experiência, pode descarregar os dados da sua sessão para análise posterior.</p>
         `,
         'Control Location': "Controlar Localização",
         'NotReadyToStart_html': `
@@ -244,7 +247,8 @@ const translations = {
         'Open Source': "Código Aberto",
         'New Version': "Nova Versão",
         'HasBeenUpdated_html': `
-            <h6>O SoundSpot recebeu uma nova atualização desde a sua última visita!</h6>
+            <h5>O SoundSpot recebeu uma nova atualização desde a sua última visita!</h5>
+            <p>Agora está a usar a versão mais recente: <strong>{VERSION}</strong>.</p>
             <p>Obrigado por participar neste projeto de investigação. A sua experiência é muito importante para nós. Por favor partilhe o seu feedback e sugestões contactando-nos.</p>
             <p><strong>Tenha um ótimo dia!</strong></p>
         `,
@@ -272,6 +276,8 @@ const translations = {
         'WeatherInfo_html': `
             <p>Os dados meteorológicos atuais estão a ser obtidos de {WEATHER_API} sobre a sua localização geográfica ({CURRENT_COORDS}).</p>
         `,
+        'error-loading-scripts_html': "Ocorreu um erro ao carregar o sistema SoundSpot. Por favor contacte-nos para assistência.",
+        'Loading...': "A Carregar...",
     }
 };
 

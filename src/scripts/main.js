@@ -4,18 +4,21 @@ import SessionStats from './sessionstats.js';
 import { prepareSoundWalks, loadSoundWalk, unloadSoundWalk, getAvailableSoundWalks,
     getSoundWalkAudioPlaying, hasPointsToGo, isFarFromNextPoints,pauseUnpauseSoundWalkAudio,
     isSoundWalkAudioManuallyPaused, getAudioProgressNice, getTextOfCurrentAudio,
-    createFullRouteMarkers } from './soundwalks.js';
+    createFullRouteMarkers, isProcessing, updateLinesToNextPonts } from './soundwalks.js';
 
 // -------- CONSTANTS --------
 
-const VERSION = 'SoundSpot v0.1.35';
-const VERSION_DATE = '27/03/2025';
+const VERSION = 'SoundSpot v0.1.36';
+const VERSION_DATE = '31/03/2025';
 
-// const DEBUG_ALLOW_CONTROL_LOCATION = true;
-const DEBUG_ALLOW_CONTROL_LOCATION = false;
+const DEBUG_ALLOW_CONTROL_LOCATION = true;
+// const DEBUG_ALLOW_CONTROL_LOCATION = false;
 
 // const DEBUG_AUTO_START = 'test1';
-const DEBUG_AUTO_START = null;
+const DEBUG_AUTO_START = false;
+
+// FEUP Parque de estacionamento para visitas junto à secretaria
+const DEFAULT_FAKE_LOCATION = [41.177848, -8.598588];
 
 const USER_PREFERENCES = {
     consentStats: {
@@ -52,9 +55,6 @@ const MAP_ICONS = {
         iconAnchor: [20, 35],
     }),
 }
-
-// FEUP Parque de estacionamento para visitas junto à secretaria
-const DEFAULT_FAKE_LOCATION = [41.177821, -8.598202];
 
 
 // --------VARIABLES --------
@@ -122,8 +122,12 @@ function onPlayerPositionUpdated() {
     gameInfo.playerCircle.setPopupContent(transl('Location accuracy: ')
         + (gameInfo.currentLocation.coords.accuracy).toFixed(2) + 'm');
 
-    if (gameInfo.playing && gameInfo.sessionStats)
-        gameInfo.sessionStats.updateWalkedDistance(gameInfo.currentLocation);
+    if (gameInfo.playing) {
+        updateLinesToNextPonts();
+
+        if (gameInfo.sessionStats)
+            gameInfo.sessionStats.updateWalkedDistance(gameInfo.currentLocation);
+    }
 }
 
 // Function to get the user's preferred language
@@ -226,6 +230,9 @@ function updateInfoBar() {
         let additionalStr = "";
         if (gameInfo.locationIsOutdated) {
             additionalStr += `<span class="text-secondary"><strong>${transl('Location outdated')}</strong></span>`;
+        } else if (isProcessing()) {
+            additionalStr += `<img src="images/loading-circle.gif" width="16" height="16"
+            alt="Loading..."><span class="text-secondary"><strong>${transl('Loading...')}</strong></span>`;
         } else if (hasPointsToGo()) {
             // Check if too far from the next point
             let isFar = isFarFromNextPoints();
@@ -267,6 +274,10 @@ function onMapClick(e) {
     // alert(`[Test] Moved to: ${coords.lat}, ${coords.lng}`);
     gameInfo.currentLocation.coords.latitude = coords.lat;
     gameInfo.currentLocation.coords.longitude = coords.lng;
+    // Save in local storage
+    localStorage.setItem('TEST_lastLocation', JSON.stringify(
+        [coords.lat, coords.lng]
+    ));
     onPlayerPositionUpdated();
 }
 
@@ -303,7 +314,8 @@ function createToastNotif(type, title, content, autoHide = false) {
     // Check in DOM if toast with the same id already exists, delete it if so
     let existingToast = document.getElementById(toastId);
     if (existingToast) {
-        existingToast.remove();
+        const toastInstance = bootstrap.Toast.getInstance(existingToast);
+        toastInstance.hide();
     }
     let toast = document.createElement('div');
     toast.classList.add('toast', 'fade', 'custom-centered-notif');
@@ -449,14 +461,19 @@ function createModalPopup(type, title, content, buttons = [], noCloseButton = fa
     return modalId;
 }
 
-function showAudioTextModal() {
-    if (!gameInfo.playing) return;
-    let audioTextModalId = 'audioTextModal';
-    let audioTextModal = document.getElementById(audioTextModalId);
+function destroyAudioTextModalIfExists() {
+    let audioTextModal = document.getElementById('audioTextModal');
     // Delete if already exists
     if (audioTextModal) {
-        audioTextModal.remove();
+        const modalInstance = bootstrap.Modal.getInstance(audioTextModal);
+        modalInstance.hide();
     }
+}
+
+function showAudioTextModal() {
+    if (!gameInfo.playing) return;
+    destroyAudioTextModalIfExists();
+
     if (!getSoundWalkAudioPlaying(true)) return;
 
     let textInfo = getTextOfCurrentAudio();
@@ -475,7 +492,7 @@ function showAudioTextModal() {
 
     gameInfo.hasOpenedTextTranscript = true;
 
-    createModalPopup('primary', title, textInfo[0], [], false, true, audioTextModalId);
+    createModalPopup('primary', title, textInfo[0], [], false, true, 'audioTextModal');
 }
 
 function stopTestAudio() {
@@ -534,6 +551,7 @@ function showGuidelinesBeforeBegin(data) {
 }
 
 function warnOnUnloadPage(event) {
+    if (DEBUG_ALLOW_CONTROL_LOCATION) return;
     event.preventDefault(); // Some browsers require this
     event.returnValue = ''; // This triggers the confirmation dialog
 }
@@ -805,15 +823,6 @@ function onSelectSoundWalk(data) {
 
 function onClickStartButton(data) {
     const preventCloseButton = data.preventCloseButton;
-    const applyConsentChoice = data.applyConsentChoice;
-
-    if (applyConsentChoice) {
-        const consentCheckbox = document.getElementById('sessionStatsConsent');
-        if (consentCheckbox) {
-            updateUserPreference('consentStats', consentCheckbox.checked);
-        }
-    }
-    
     const soundwalks = getAvailableSoundWalks()
 
     // <div class="row">
@@ -903,7 +912,9 @@ function onClickStartButton(data) {
 function showChangelogPopupIfNewVersion() {
     const lastVersionSaved = localStorage.getItem('SoundSpot-lastVersion');
     if (lastVersionSaved && lastVersionSaved !== VERSION) {
-        createModalPopup('primary', transl('New Version'), transl('HasBeenUpdated_html'));
+        let contentHtml = transl('HasBeenUpdated_html');
+        contentHtml = contentHtml.replace('{VERSION}', VERSION);
+        createModalPopup('primary', transl('New Version'), contentHtml);
     }
     localStorage.setItem('SoundSpot-lastVersion', VERSION);
 }
@@ -931,7 +942,6 @@ function showIntroModal() {
             onclick_func: onClickStartButton,
             onclick_func_data: {
                 preventCloseButton: true,
-                applyConsentChoice: true,
             },
             closeOnFuncSuccess: true,
         },
@@ -953,9 +963,10 @@ function showIntroModal() {
         </div>
         <div class="row">
             <div class="alert alert-info" role="alert">
-                <div class="form-check">
-                    <input class="form-check-input" type="checkbox" value=""
-                        id="sessionStatsConsent" ${getUserPreference('consentStats') ? 'checked' : ''}>
+                <div class="form-check form-switch form-check-inline">
+                    <input class="form-check-input" role="switch" type="checkbox" value=""
+                        id="sessionStatsConsent" ${getUserPreference('consentStats') ? 'checked' : ''}
+                        onchange="updateUserPreference('consentStats', this.checked)">
                     <label class="form-check-label" for="sessionStatsConsent">
                         <span data-key="ConsentStatsQuestion"></span>
                     </label>
@@ -1051,6 +1062,15 @@ function togControllableLocation() {
     }
 
     let fakeLocation = DEFAULT_FAKE_LOCATION;
+    let savedLocation = localStorage.getItem('TEST_lastLocation');
+    if (savedLocation) {
+        try {
+            let coords = JSON.parse(savedLocation);
+            fakeLocation = [coords[0], coords[1]];
+        } catch (error) {
+            fakeLocation = DEFAULT_FAKE_LOCATION;
+        }
+    }
     gameInfo.currentLocation = {
         coords: {
             latitude: fakeLocation[0],
@@ -1178,7 +1198,8 @@ function onClickAboutBtn() {
     // Delete modal with that id if any
     let aboutModal = document.getElementById('aboutModal');
     if (aboutModal) {
-        aboutModal.remove();
+        const modalInstance = bootstrap.Modal.getInstance(aboutModal);
+        modalInstance.hide();
     }
 
     document.body.insertAdjacentHTML('beforeend', aboutModalHtml);
@@ -1536,7 +1557,6 @@ window.addEventListener("popstate", (event) => {
     }
 });
 
-
 // INITIAL EVENT
 document.addEventListener('DOMContentLoaded', function() {
     gameInfo.currentLanguage = getPreferredLanguage();
@@ -1544,25 +1564,23 @@ document.addEventListener('DOMContentLoaded', function() {
 
     gameInfo.userPreferences = loadUserPreferences();
 
-    // if (!('customElements' in window)) {
-    //     loadingDiv.innerHTML = '';
-    //     var errorImage = document.createElement('img');
-    //     errorImage.src = 'images/error-x.png';
-    //     errorImage.alt = 'Error';
-    //     var h2 = document.createElement('h2');
-    //     h2.style.color = '#ff0000';
-    //     h2.textContent = transl('Incompatible Web Browser');
-    //     var p = document.createElement('p');
-    //     p.innerHTML = transl('browser-not-supported_html');
-    //     loadingDiv.appendChild(errorImage);
-    //     loadingDiv.appendChild(h2);
-    //     loadingDiv.appendChild(p);
-    //     return;
-    // }
-
-    initMap();
-
-    setInterval(updateInfoBar, 500);
+    // Check if any of the libraries failed to load
+    // HowlerJS and LeafletJS
+    if (!window.Howler || !window.L) {
+        loadingDiv.innerHTML = '';
+        var errorImage = document.createElement('img');
+        errorImage.src = 'images/error-x.png';
+        errorImage.alt = 'Error';
+        var h2 = document.createElement('h2');
+        h2.style.color = '#ff0000';
+        h2.textContent = transl('Error');
+        var p = document.createElement('p');
+        p.innerHTML = transl('error-loading-scripts_html');
+        loadingDiv.appendChild(errorImage);
+        loadingDiv.appendChild(h2);
+        loadingDiv.appendChild(p);
+        return;
+    }
 
     window.pauseUnpauseSoundWalkAudio = pauseUnpauseSoundWalkAudio;
     window.showAudioTextModal = showAudioTextModal;
@@ -1570,12 +1588,18 @@ document.addEventListener('DOMContentLoaded', function() {
     window.togControllableLocation = togControllableLocation;
     window.playTestAudio = playTestAudio;
     window.downloadSessionDataFile = downloadSessionDataFile;
+    window.updateUserPreference = updateUserPreference;
+
+    initMap();
+
+    setInterval(updateInfoBar, 500);
     
-    prepareSoundWalks(gameInfo);
     gameInfo.logGameAction = logGameAction;
     gameInfo.endGame = endGame;
     gameInfo.createModalPopup = createModalPopup;
     gameInfo.makeRoutePreviewMarkers = makeRoutePreviewMarkers;
+    gameInfo.destroyAudioTextModalIfExists = destroyAudioTextModalIfExists;
+    prepareSoundWalks(gameInfo);
 
     if (localStorage.getItem('TEST_controllableLocation') === 'enabled') {
         togControllableLocation();
