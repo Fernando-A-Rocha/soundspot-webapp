@@ -595,7 +595,7 @@ function beginGame(data) {
 
     updateNavButtons();
 
-    if (!gameInfo.warnedAboutBadAccuracy && gameInfo.currentLocation.coords.accuracy >= ACCURACY_TOO_HIGH) {
+    if (!gameInfo.warnedAboutBadAccuracy && gameInfo.currentLocation.coords.accuracy > ACCURACY_TOO_HIGH) {
         let warnText = transl('location-not-accurate');
         warnText = warnText.replace('{ACCURACY}', ACCURACY_TOO_HIGH);
         
