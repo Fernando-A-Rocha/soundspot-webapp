@@ -11,10 +11,10 @@ import { prepareSoundWalks, loadSoundWalk, unloadSoundWalk, getAvailableSoundWal
 const VERSION = 'SoundSpot v0.1.38';
 const VERSION_DATE = '02/04/2025';
 
-const DEBUG_ALLOW_CONTROL_LOCATION = true;
-// const DEBUG_ALLOW_CONTROL_LOCATION = false;
+// const DEBUG_ALLOW_CONTROL_LOCATION = true;
+const DEBUG_ALLOW_CONTROL_LOCATION = false;
 
-// const DEBUG_AUTO_START = 'test1';
+// const DEBUG_AUTO_START = 'dyn1';
 const DEBUG_AUTO_START = false;
 
 // FEUP Parque de estacionamento para visitas junto à secretaria

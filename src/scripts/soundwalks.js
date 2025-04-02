@@ -664,9 +664,14 @@ function loadSoundWalk(id, chosenAudioLang) {
 }
 
 /**
+ * highway footway = caminhos exclusivos pessoas em parques/jardins (leisure park)
+ *  tipo parque da cidade ou parque da Asprela
+ * highway pedestrian/path = outras zonas a pé
+ *  tipo passeio frente praia Matosinhos
  * highway cycleway foot = passadiços / ciclovias
  *  tipo corredor verde do leça e Rio Tinto
- * highway pedestrian = 
+ * highway track = caminhos rurais
+ *  tipo serra Valongo
  */
 function buildOverpassQuery(lat, lon, radius, preferences = {}) {
     let query = `
@@ -679,8 +684,9 @@ function buildOverpassQuery(lat, lon, radius, preferences = {}) {
     
     if (!preferences.onlyParks) query += `
     way(around:${radius}, ${lat}, ${lon}) ["highway"="pedestrian"];
-    way(around:${radius}, ${lat}, ${lon}) ["highway"="cycleway"]["foot"~"yes|designated"];
     way(around:${radius}, ${lat}, ${lon}) ["highway"="path"]["foot"~"yes|designated"];
+    way(around:${radius}, ${lat}, ${lon}) ["highway"="cycleway"]["foot"~"yes|designated"];
+    way(around:${radius}, ${lat}, ${lon}) ["highway"="track"]["foot"~"yes|designated"];
     `;
 
     query += `
@@ -692,16 +698,18 @@ out skel;
 }
 
 async function fetchWalkablePaths(lat, lon, radius) {
-    // const query = buildOverpassQuery(lat, lon, radius, {
-    //     onlyParks: true,
-    // });
-    const query = `
-    [out:json];
-(
-    way(around:${radius}, ${lat}, ${lon}) ["highway"="pedestrian"];
-);
-(._;>;);
-out skel;`;
+    const query = buildOverpassQuery(lat, lon, radius, {
+        onlyParks: true,
+    });
+//     const query = `
+//     [out:json];
+// (
+//     way(around:${radius}, ${lat}, ${lon}) ["leisure"="park"];
+//     map_to_area -> .park;
+//     way(area.park) ["highway"="footway"];
+// );
+// (._;>;);
+// out skel;`;
     console.log("Overpass query:", query);
 
     const url = "https://overpass-api.de/api/interpreter";
