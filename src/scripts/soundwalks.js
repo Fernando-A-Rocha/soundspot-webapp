@@ -1,5 +1,6 @@
 import {SOUND_WALKS_DB} from './soundwalks_db.js';
 
+
 const DISTANCE_TOO_FAR_WARNING = 250; // meters
 const RADIUS_POINT_DEFAULT = 30; // meteres
 
@@ -663,6 +664,81 @@ function loadSoundWalk(id, chosenAudioLang) {
     return sw;
 }
 
+function testShortestPath() {
+
+    // Create a new graph instance
+    const graph = new graphology.Graph();
+
+    // Add nodes to the graph
+    graph.addNode('A');
+    graph.addNode('B');
+    graph.addNode('C');
+    graph.addNode('D');
+
+    // Add weighted edges between nodes
+    graph.addEdge('A', 'B', { weight: 1 });
+    graph.addEdge('B', 'C', { weight: 2 });
+    graph.addEdge('A', 'C', { weight: 4 });
+    graph.addEdge('C', 'D', { weight: 1 });
+
+    // Compute the shortest path from node 'A' to node 'D' using Dijkstra's algorithm
+    const path = graphologyLibrary.shortestPath.dijkstra.bidirectional(graph, 'A', 'D', 'weight');
+
+    console.log('Shortest path from A to D:', path);
+}   
+
+
+function findNearestNode(userCoords, graph) {
+    let nearestNode = null;
+    let minDistance = Infinity;
+  
+    graph.forEachNode((node, attributes) => {
+      const distance = turf.distance(
+        turf.point(userCoords),
+        turf.point(attributes.coordinates)
+      );
+      if (distance < minDistance) {
+        minDistance = distance;
+        nearestNode = node;
+      }
+    });
+    return nearestNode;
+}
+
+function findShortestPath(graph, startNode, endNode) {
+    const path = dijkstra.bidirectional(graph, startNode, endNode, 'weight');
+    return path ? path.map((node) => graph.getNodeAttribute(node, 'coordinates')) : null;
+}
+
+function buildGraph(geojson) {
+    const graph = new graphology.UndirectedGraph();
+  
+    geojson.features.forEach((feature) => {
+      if (feature.geometry.type === 'LineString') {
+        const coords = feature.geometry.coordinates;
+        for (let i = 0; i < coords.length - 1; i++) {
+          const nodeA = coords[i].join(',');
+          const nodeB = coords[i + 1].join(',');
+  
+          const distance = turf.distance(
+            turf.point(coords[i]),
+            turf.point(coords[i + 1])
+          );
+  
+          if (!graph.hasNode(nodeA)) graph.addNode(nodeA, { coordinates: coords[i] });
+          if (!graph.hasNode(nodeB)) graph.addNode(nodeB, { coordinates: coords[i + 1] });
+  
+          if (!graph.hasEdge(nodeA, nodeB)) {
+            graph.addEdge(nodeA, nodeB, { weight: distance });
+          }
+        }
+      }
+    });
+  
+    return graph;
+}
+
+
 /**
  * highway footway = caminhos exclusivos pessoas em parques/jardins (leisure park)
  *  tipo parque da cidade ou parque da Asprela
@@ -675,24 +751,24 @@ function loadSoundWalk(id, chosenAudioLang) {
  */
 function buildOverpassQuery(lat, lon, radius, preferences = {}) {
     let query = `
-[out:json];
-(
-    way(around:${radius}, ${lat}, ${lon}) ["leisure"="park"];
-    map_to_area -> .park;
-    way(area.park) ["highway"="footway"];
+    [out:json];
+    (
+        way(around:${radius}, ${lat}, ${lon}) ["leisure"="park"];
+        map_to_area -> .park;
+        way(area.park) ["highway"="footway"];
     `;
     
     if (!preferences.onlyParks) query += `
-    way(around:${radius}, ${lat}, ${lon}) ["highway"="pedestrian"];
-    way(around:${radius}, ${lat}, ${lon}) ["highway"="path"]["foot"~"yes|designated"];
-    way(around:${radius}, ${lat}, ${lon}) ["highway"="cycleway"]["foot"~"yes|designated"];
-    way(around:${radius}, ${lat}, ${lon}) ["highway"="track"]["foot"~"yes|designated"];
+        way(around:${radius}, ${lat}, ${lon}) ["highway"="pedestrian"];
+        way(around:${radius}, ${lat}, ${lon}) ["highway"="path"]["foot"~"yes|designated"];
+        way(around:${radius}, ${lat}, ${lon}) ["highway"="cycleway"]["foot"~"yes|designated"];
+        way(around:${radius}, ${lat}, ${lon}) ["highway"="track"]["foot"~"yes|designated"];
     `;
 
     query += `
-);
-(._;>;);
-out skel;
+    );
+    (._;>;);
+    out skel;
     `;
     return query;
 }
@@ -725,14 +801,20 @@ async function fetchWalkablePaths(lat, lon, radius) {
         }
 
         const data = await response.json();
-        console.log("Fetched paths:", data);
+        console.log("Fetched data:", data);
+
+        // Convert to GeoJSON
+        const geoJsonData = osmtogeojson(data);
+        console.log("Geo JSON data", geoJsonData);
 
         // Visualize on map
-        const geoJsonData = osmtogeojson(data);
-        console.log(geoJsonData);
         L.geoJSON(geoJsonData).addTo(gameInfoRef.map);
-        
 
+        // Convert to graph
+        const graph = buildGraph(geoJsonData);
+        console.log('graph', graph);
+
+        testShortestPath();
 
         console.log("Took", new Date() - (soundWalkInfo.processing.startedAt), "ms");
         soundWalkInfo.processing = null;

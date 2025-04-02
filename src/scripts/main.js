@@ -110,6 +110,11 @@ let gameInfo = {
 
 // -------- FUNCTIONS --------
 
+// Checks if dependencies loaded
+function isEnvironmentOK() {
+    return window.Howler && window.L;
+}
+
 function onPlayerPositionUpdated() {
     if (!(gameInfo.currentLocation && gameInfo.map)) {
         return;
@@ -1557,6 +1562,7 @@ window.addEventListener("popstate", (event) => {
     }
 });
 
+
 // INITIAL EVENT
 document.addEventListener('DOMContentLoaded', function() {
     gameInfo.currentLanguage = getPreferredLanguage();
@@ -1566,7 +1572,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Check if any of the libraries failed to load
     // HowlerJS and LeafletJS
-    if (!window.Howler || !window.L) {
+    if (!isEnvironmentOK()) {
         loadingDiv.innerHTML = '';
         var errorImage = document.createElement('img');
         errorImage.src = 'images/error-x.png';
