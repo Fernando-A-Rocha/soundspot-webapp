@@ -101,6 +101,16 @@ const SOUND_WALKS_DB = [
                     }
                 },
                 next: '2',
+                endMessage: {
+                    pt: {
+                        title: 'Atravessa a ponte para a Cantina',
+                        body: `Agora que já sabes onde estás, dirige-te à cantina da FEUP, atravessando a ponte que passa por cima da estrada principal.`,
+                    },
+                    en: {
+                        title: 'Cross the bridge to the Canteen',
+                        body: `Now that you know where you are, head to the FEUP canteen, crossing the bridge over the main road.`,
+                    }
+                }
             },
             {
                 id: '2',
@@ -125,6 +135,16 @@ const SOUND_WALKS_DB = [
                     }
                 },
                 next: '3',
+                endMessage: {
+                    pt: {
+                        title: 'Entra no jardim à tua direita',
+                        body: `Percorre os caminhos do jardim em direção à parte de trás da cantina, onde poderás ver a Associação de Estudantes da FEUP.`,
+                    },
+                    en: {
+                        title: 'Enter the garden to your right',
+                        body: `Walk through the garden paths towards the back of the canteen, where you can see the Students' Association of FEUP.`,
+                    }
+                }
             },
             {
                 id: '3',
@@ -149,6 +169,16 @@ const SOUND_WALKS_DB = [
                     }
                 },
                 next: '4',
+                endMessage: {
+                    pt: {
+                        title: 'Vai até à estrada principal e atravessa-a',
+                        body: `Segue em direção à estrada principal, atravessa na passadeira e caminha pelo passeio até estares perto da entrada principal.`,
+                    },
+                    en: {
+                        title: 'Go to the main road and cross it',
+                        body: `Walk towards the main road, cross at the crosswalk, and walk along the sidewalk until you are near the main entrance.`,
+                    }
+                }
             },
             {
                 id: '4',
@@ -171,6 +201,17 @@ const SOUND_WALKS_DB = [
                     }
                 },
                 next: ['a1', 'b1'],
+                endMessage: {
+                    pt: {
+                        title: 'Escolhe: passar pelo Bar ou pelo Jardim',
+                        body: `Tens agora a opção de continuar sempre em frente passando pelo lado direito
+                        do Bar de Minas <strong>ou</strong> seguir em frente e virar à direita subindo as escadas/rampa para o jardim da FEUP.`,
+                    },
+                    en: {
+                        title: 'Choose: pass by the Bar or the Garden',
+                        body: `You now have the option to continue straight ahead, passing by the right side of Bar de Minas <strong>or</strong> continue straight and turn right up the stairs/ramp to the FEUP garden.`,
+                    }
+                }
             },
 
             // Branch A
@@ -194,6 +235,18 @@ const SOUND_WALKS_DB = [
                     }
                 },
                 next: 'a2',
+                endMessage: {
+                    pt: {
+                        title: 'Continua em frente',
+                        body: `Segue até à rua que passa atrás dos departamentos e vira à direita,
+                        continuando até às traseiras do Dep. de Informática, onde começaste.`,
+                    },
+                    en: {
+                        title: 'Continue straight',
+                        body: `Walk to the street that runs behind the departments and turn right,
+                        continuing until you reach the back of the Informatics Department, where you started.`,
+                    }
+                }
             },
             {
                 id: 'a2',
@@ -235,6 +288,18 @@ const SOUND_WALKS_DB = [
                     }
                 },
                 next: 'b2',
+                endMessage: {
+                    pt: {
+                        title: 'Continua em frente',
+                        body: `Segue pelo jardim até à entrada principal do Departamento de Informática,
+                        onde terminará o teu percurso.`,
+                    },
+                    en: {
+                        title: 'Continue straight',
+                        body: `Walk through the garden until you reach the main entrance of the Informatics Department,
+                        where your journey will end.`,
+                    }
+                }
             },
             {
                 id: 'b2',

@@ -99,7 +99,7 @@ function handleAudioEnded(evt) {
             gameInfoRef.createModalPopup('success',
                 pointInfo.endMessage[chosenLang].title,
                 pointInfo.endMessage[chosenLang].body,
-                [], false, true
+                [], false, true, 'pointEndMessage', 'OK'
             );
         }
         soundWalkInfo.listeningToPointAudio.hasListenedOnce = true;
@@ -399,10 +399,12 @@ function updateLinesToNextPonts() {
 }
 
 function dynamicCheckFunction() {
-
+    if (gameInfoRef.isViewingTutorial()) return;
 }
 
 function fixedCheckFunction() {
+    if (gameInfoRef.isViewingTutorial()) return;
+
     let playerPosition = gameInfoRef.currentLocation.coords;
     let playerCoords = [playerPosition.latitude, playerPosition.longitude];
 
@@ -634,6 +636,38 @@ function loadSoundWalk(id, chosenAudioLang) {
     soundWalkInfo.visitedPointIds = [];
     soundWalkInfo.wontVisitPointIds = [];
 
+    try {
+        if (sw.type === 'fixed') {
+            createSoundWalkPoints();
+        } else {
+            autoLocateSoundWalkPoints();
+        }
+    } catch (err) {
+        throw new Error(`Failed to create sound walk points: ${err}`);
+    }
+
+    gameInfoRef.logGameAction({
+        action: 'load_soundwalk',
+    });
+
+    return sw;
+}
+
+function startSoundWalk() {
+    if (!soundWalkInfo || !soundWalkInfo.sw) {
+        throw new Error('Sound walk not loaded');
+    }
+    if (checkLocationTimer) {
+        throw new Error('A sound walk is already started');
+    }
+    
+    const sw = soundWalkInfo.sw;
+    if (sw.type === 'fixed') {
+        checkLocationTimer = setInterval(fixedCheckFunction, CHECK_UPDATE_INTERVAL_MS);
+    } else {
+        checkLocationTimer = setInterval(dynamicCheckFunction, CHECK_UPDATE_INTERVAL_MS);
+    }
+
     // Play start audio
     if (sw.startAudio) {
         playSoundWalkAudio(sw.id, '_start');
@@ -643,25 +677,9 @@ function loadSoundWalk(id, chosenAudioLang) {
         });
     }
 
-    if (sw.type === 'fixed') {
-        try {
-            createSoundWalkPoints();
-        } catch (err) {
-            throw new Error(`Failed to create sound walk points: ${err}`);
-        }
-
-        checkLocationTimer = setInterval(fixedCheckFunction, CHECK_UPDATE_INTERVAL_MS);
-    } else {
-        autoLocateSoundWalkPoints();
-
-        checkLocationTimer = setInterval(dynamicCheckFunction, CHECK_UPDATE_INTERVAL_MS);
-    }
-
     gameInfoRef.logGameAction({
         action: 'start_soundwalk',
     });
-
-    return sw;
 }
 
 function testShortestPath() {
@@ -901,4 +919,4 @@ function getAvailableSoundWalks() {
 export { prepareSoundWalks, loadSoundWalk, unloadSoundWalk, getAvailableSoundWalks,
     getSoundWalkAudioPlaying, hasPointsToGo, isFarFromNextPoints, getTextOfCurrentAudio,
     pauseUnpauseSoundWalkAudio, isSoundWalkAudioManuallyPaused, getAudioProgressNice,
-    createFullRouteMarkers, isProcessing, updateLinesToNextPonts };
+    createFullRouteMarkers, isProcessing, updateLinesToNextPonts, startSoundWalk };

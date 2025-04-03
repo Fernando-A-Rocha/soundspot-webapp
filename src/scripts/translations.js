@@ -42,7 +42,6 @@ const translations = {
         `,
         'Tutorial': "Tutorial",
         'Libraries Used': "Libraries Used",
-        'tutorial-text_html': "<em>Coming soon...</em>",
         'Stop Playing': "Stop Playing",
         'stop_playing_confirm_html': `
             <h5>Confirmation</h5>
@@ -66,7 +65,7 @@ const translations = {
         `,
         'Audio': "Audio",
         'Not Playing': "Not Playing",
-        'click_start_text': "Press Start to begin playing!",
+        'Back to Menu': "Back to Menu",
         'Location outdated': "Your geolocation may be outdated...",
         'Too far from next point': "You are {DISTANCE} away from the next point(s)!",
         'Proceed to a point': "Go to a point to proceed!",
@@ -138,6 +137,35 @@ const translations = {
         `,
         'error-loading-scripts_html': "There was an error loading the SoundSpot system. Please contact us for assistance.",
         'Loading...': "Loading...",
+        'Back': "Back",
+        'TutorialTitle_html': "Showing <strong>Tutorial</strong>",
+        'Finish Tutorial': "Finish Tutorial",
+        'Show Tutorial': "Show Tutorial",
+        'Tutorial_1_html': `<h4>Hi!</h4>
+            <p>Welcome to the SoundSpot tutorial!
+            <br>We will guide you through the main features of the application.</p>`,
+        'Tutorial_2_html': `<h4>Interface</h4>
+            <div class="mapBtn mb-2"><i class="fas fa-location-crosshairs"></i></div>
+            <p>This button (top-right of map) lets you go to your current location on the interactive map.</p>`,
+        'Tutorial_3_html': `<h4>Interface</h4>
+            <div class="mapBtn mb-2"><i class="fas fa-route"></i></div>
+            <p>This button (below the "locate me" button) shows/hides the full route of the sound walk.</p>`,
+        'Tutorial_4_html': `<h4>How to Play</h4>
+            <p><ul>
+                <li>Listen to audio instructions</li>
+                <li>Click the transcript button to read what you're listening to:
+                    <button class="btn btn-sm btn-secondary position-relative"><i class="fa-solid fa-book-open"></i>
+                </li>
+                <li>Walk to a point when asked</li>
+                <li>Your location updates on the map</li>
+                <li>Read any on-screen text instructions</li>
+                <li>Audio corresponding to the point will play when you are close enough</li>
+                <li>You can listen to the audio again by clicking the button:
+                    <button class="btn btn-sm btn-primary position-relative"><i class="fa-solid fa-rotate-left"></i>
+                </li>
+                <li>Complete the sound walk by visiting all points following the instructions</li>
+            </ul></p>`,
+        'Tutorial_5_html': `<p>That's it! Access the <strong>About</strong> section if you need help. Have fun!</p>`,
     },
     pt: {
         'CurrLanguageName': "PT",
@@ -180,7 +208,6 @@ const translations = {
         `,
         'Tutorial': "Tutorial",
         'Libraries Used': "Bibiliotecas Usadas",
-        'tutorial-text_html': "<em>Brevemente...</em>",
         'Stop Playing': "Parar de Jogar",
         
         'stop_playing_confirm_html': `
@@ -205,7 +232,7 @@ const translations = {
         `,
         'Audio': "Áudio",
         'Not Playing': "Fora de Jogo",
-        'click_start_text': "Carregue em Iniciar para jogar!",
+        'Back to Menu': "Voltar ao Menu",
         'Location outdated': "A sua geolocalização pode estar desatualizada...",
         'Too far from next point': "Está a {DISTANCE} do(s) próximo(s) ponto(s)!",
         'Proceed to a point': "Dirija-se a um ponto para prosseguir!",
@@ -278,6 +305,35 @@ const translations = {
         `,
         'error-loading-scripts_html': "Ocorreu um erro ao carregar o sistema SoundSpot. Por favor contacte-nos para assistência.",
         'Loading...': "A Carregar...",
+        'Back': "Voltar",
+        'TutorialTitle_html': "<strong>Tutorial</strong> Ativo",
+        'Finish Tutorial': "Finalizar Tutorial",
+        'Show Tutorial': "Mostrar Tutorial",
+        'Tutorial_1_html': `<h4>Olá</h4>
+        <p>Bem-vindo ao tutorial do <strong>SoundSpot</strong>!
+            <br>Iremos explicar-lhe principais funcionalidades da aplicação.</p>`,
+        'Tutorial_2_html': `<h4>Interface</h4>
+        <div class="mapBtn mb-2"><i class="fas fa-location-crosshairs"></i></div>
+            <p>Este botão (canto superior direito do mapa) permite-lhe ir à sua localização atual no mapa interativo.</p>`,
+        'Tutorial_3_html': `<h4>Interface</h4>
+        <div class="mapBtn mb-2"><i class="fas fa-route"></i></div>
+            <p>Este botão (abaixo do botão "localizar-me") mostra/esconde o percurso completo do sound walk.</p>`,
+        'Tutorial_4_html': `<h4>Como Jogar</h4>
+            <p><ul>
+                <li>Ouça as instruções em áudio</li>
+                <li>Clique no botão de transcrição para ler o que está a ouvir:
+                    <button class="btn btn-sm btn-secondary position-relative"><i class="fa-solid fa-book-open"></i>
+                </li>
+                <li>Desloque-se até um ponto quando lhe for solicitado</li>
+                <li>A sua localização será atualizada no mapa</li>
+                <li>Leia as instruções apresentadas no ecrã</li>
+                <li>O áudio correspondente ao ponto será reproduzido quando estiver suficientemente perto</li>
+                <li>Pode voltar a ouvir o áudio clicando no botão:
+                    <button class="btn btn-sm btn-primary position-relative"><i class="fa-solid fa-rotate-left"></i>
+                </li>
+                <li>Complete o percurso sonoro visitando todos os pontos e seguindo as instruções</li>
+            </ul></p>`,
+        'Tutorial_5_html': `<p>Está pronto! Aceda à secção <strong>Sobre</strong> se precisar de ajuda. Divirta-se!</p>`,
     }
 };
 

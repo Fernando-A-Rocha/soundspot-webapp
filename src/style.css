@@ -251,6 +251,7 @@ a:hover {
     align-items: center;
     text-align: center;
     font-size: var(--font-size-small);
+    color: rgba(0, 0, 0, 0.3);
     width: 100%;
     gap: var(--margin-small);
 }

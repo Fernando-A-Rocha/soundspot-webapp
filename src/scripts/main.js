@@ -4,17 +4,17 @@ import SessionStats from './sessionstats.js';
 import { prepareSoundWalks, loadSoundWalk, unloadSoundWalk, getAvailableSoundWalks,
     getSoundWalkAudioPlaying, hasPointsToGo, isFarFromNextPoints,pauseUnpauseSoundWalkAudio,
     isSoundWalkAudioManuallyPaused, getAudioProgressNice, getTextOfCurrentAudio,
-    createFullRouteMarkers, isProcessing, updateLinesToNextPonts } from './soundwalks.js';
+    createFullRouteMarkers, isProcessing, updateLinesToNextPonts, startSoundWalk } from './soundwalks.js';
 
 // -------- CONSTANTS --------
 
-const VERSION = 'SoundSpot v0.1.38';
-const VERSION_DATE = '02/04/2025';
+const VERSION = 'SoundSpot v0.1.39';
+const VERSION_DATE = '03/04/2025';
 
 // const DEBUG_ALLOW_CONTROL_LOCATION = true;
 const DEBUG_ALLOW_CONTROL_LOCATION = false;
 
-// const DEBUG_AUTO_START = 'dyn1';
+// const DEBUG_AUTO_START = 'test1';
 const DEBUG_AUTO_START = false;
 
 // FEUP Parque de estacionamento para visitas junto à secretaria
@@ -92,6 +92,8 @@ let gameInfo = {
 
     // Session
     playing: null,
+    viewingTutorial: null,
+    pendingStartAfterTutorial: true,
     hasOpenedTextTranscript: false,
     sessionStats: null,
     viewingRoute: false,
@@ -113,6 +115,69 @@ let gameInfo = {
 // Checks if dependencies loaded
 function isEnvironmentOK() {
     return window.Howler && window.L;
+}
+
+function isViewingTutorial() {
+    return gameInfo.viewingTutorial !== null;
+}
+
+function destroyTutorialStep() {
+    let tutStep = document.getElementById('tutorialStep');
+    if (tutStep) {
+        const toastInstance = bootstrap.Toast.getInstance(tutStep);
+        toastInstance.hide();
+    }
+}
+
+function createTutorialStep(step, update = false) {
+    if (update) {
+        gameInfo.viewingTutorial.step = step;
+    }
+
+    let tutContent = transl('Tutorial_'+step+'_html');
+    let tutHTML = tutContent;
+    // Add button to continue or finish
+    if (step < 5) {
+        tutHTML += `<button class="btn btn-sm btn-dark" onclick="createTutorialStep(${step + 1}, true)">
+            <i class="fa-solid fa-arrow-right me-2"></i>${transl('Continue')}
+        </button>`;
+    }
+    else {
+        tutHTML += `<button class="btn btn-sm btn-success" onclick="toggleTutorial()">
+            <i class="fa-solid fa-circle-check me-2"></i>${transl('Finish Tutorial')}
+        </button>`;
+    }
+    if (step > 1) {
+        tutHTML += `<button class="btn btn-sm btn-warning ms-2" onclick="createTutorialStep(${step - 1}, true)">
+            <i class="fa-solid fa-arrow-left me-2"></i>${transl('Back')}
+        </button>`;
+    }
+
+
+    createToastNotif('primary', transl('Tutorial') + ' » ' + step, tutHTML, false, 'tutorialStep', 'light', true);
+}
+
+function toggleTutorial() {
+    destroyTutorialStep();
+    closeAboutModal();
+
+    if (gameInfo.viewingTutorial) {
+        // Turn off
+        // and start a sound walk if it was pending
+        gameInfo.viewingTutorial = null;
+        
+        if (gameInfo.pendingStartAfterTutorial) {
+            gameInfo.pendingStartAfterTutorial = null;
+
+            beginSoundWalk();
+        }
+    } else {
+        // Turn on
+        gameInfo.viewingTutorial = {
+            step: 1,
+        }
+        createTutorialStep(1);
+    }
 }
 
 function onPlayerPositionUpdated() {
@@ -201,8 +266,12 @@ function updateInfoBar() {
     let warningBar = document.getElementById('warning_bar');
     let additionalBar = document.getElementById('additional_bar');
     let wrnStr = "";
-    if (!gameInfo.playing) {
-        wrnStr += `<span class="text-success"><strong>${transl('click_start_text')}</strong></span>`;
+    if (isViewingTutorial()) {
+        wrnStr += `<h5 class="text-primary">${transl('TutorialTitle_html')}</h5>`;
+    } else if (!gameInfo.playing) {
+        wrnStr += `<button style="width: 100%;" class="btn btn-success"
+            onclick="clickStartButton()">${transl('Back to Menu')}</button>
+        `;
         if (additionalBar.style.display !== 'none')
             additionalBar.style.display = 'none';
     } else {
@@ -260,7 +329,7 @@ function updateInfoBar() {
     let infoBar = document.getElementById('info_bar');
     let infoStr = `<span>${VERSION}</span>`;
     let currDateStr = new Date().toLocaleString();
-    infoStr += `<span class="text-muted">${currDateStr}</span>`;
+    infoStr += `<span>${currDateStr}</span>`;
     infoBar.innerHTML = infoStr;
 }
 
@@ -314,8 +383,10 @@ function initMap() {
     gameInfo.map.on('click', onMapClick)
 }
 
-function createToastNotif(type, title, content, autoHide = false) {
-    const toastId = 'notif-' + type + '-' + title;
+function createToastNotif(type, title, content,
+        autoHide = false, customId = null, customBg = null, preventClose = false
+) {
+    const toastId = customId || 'notif-' + type + '-' + title;
     // Check in DOM if toast with the same id already exists, delete it if so
     let existingToast = document.getElementById(toastId);
     if (existingToast) {
@@ -324,6 +395,9 @@ function createToastNotif(type, title, content, autoHide = false) {
     }
     let toast = document.createElement('div');
     toast.classList.add('toast', 'fade', 'custom-centered-notif');
+    if (customBg) {
+        toast.classList.add('text-bg-' + customBg);
+    }
     toast.setAttribute('id', toastId);
     toast.setAttribute('role', 'alert');
     toast.setAttribute('aria-live', 'assertive');
@@ -338,7 +412,8 @@ function createToastNotif(type, title, content, autoHide = false) {
     } else {
         toastHTML += `<strong class="me-auto text-${type}">${title}</strong>`;
     }
-    toastHTML += `<button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>`;
+    if (!preventClose)
+        toastHTML += `<button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>`;
     
     toastHTML += `</div>`;
 
@@ -363,10 +438,20 @@ function createToastNotif(type, title, content, autoHide = false) {
     applyTranslations(null, toast);
 }
 
-function createModalPopup(type, title, content, buttons = [], noCloseButton = false, notFullscreen = false, customId = null) {
+function createModalPopup(type, title, content, buttons = [],
+    noCloseButton = false, notFullscreen = false, customId = null,
+    closeBtnText = 'Close')
+{
+    const modalId = customId || 'modalPopup-' + type + '-' + Math.floor(Math.random() * 1000);
+    // Check in DOM if modal with the same id already exists, delete it if so
+    let existingModal = document.getElementById(modalId);
+    if (existingModal) {
+        const modalInstance = bootstrap.Modal.getInstance(existingModal);
+        modalInstance.hide();
+    }
+
     let modal = document.createElement('div');
     modal.classList.add('modal', 'fade');
-    const modalId = customId || 'modalPopup-' + type + '-' + Math.floor(Math.random() * 1000);
     modal.setAttribute('id', modalId);
     modal.setAttribute('tabindex', '-1');
     modal.setAttribute('role', 'dialog');
@@ -390,7 +475,7 @@ function createModalPopup(type, title, content, buttons = [], noCloseButton = fa
 
     if (!noCloseButton) {
         modalHTML += `
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="${closeBtnText}"></button>
         `;
     }
     modalHTML += `</div>`;
@@ -405,7 +490,7 @@ function createModalPopup(type, title, content, buttons = [], noCloseButton = fa
     modalHTML += `<div class="modal-footer d-flex justify-content-between text-center">`;
     if (!noCloseButton) {
         modalHTML += `
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" data-key="Close"></button>`;
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" data-key="${closeBtnText}"></button>`;
     }
     if (buttons) {
         buttons.forEach(btn => {
@@ -461,6 +546,7 @@ function createModalPopup(type, title, content, buttons = [], noCloseButton = fa
     
     let modalInstance = new bootstrap.Modal(modal, modalOptions);
     modalInstance.show();
+    
     applyTranslations(null, modal);
 
     return modalId;
@@ -547,8 +633,8 @@ function showGuidelinesBeforeBegin(data) {
         {
             type: 'success',
             key: 'Start',
-            id: 'button_beginGame',
-            onclick_func: beginGame,
+            id: 'button_initSoundWalk',
+            onclick_func: initSoundWalk,
             onclick_func_data: data,
             closeOnFuncSuccess: true
         },
@@ -561,7 +647,19 @@ function warnOnUnloadPage(event) {
     event.returnValue = ''; // This triggers the confirmation dialog
 }
 
-function beginGame(data) {
+function beginSoundWalk() {
+    startSoundWalk();
+    
+    gameInfo.map.fitBounds(gameInfo.mainFGroup.getBounds(), {
+        maxZoom: ZOOM_OPTIONS.max
+    });
+
+    
+    // Force visual bar update
+    updateInfoBar();
+}
+
+function initSoundWalk(data) {
     if (gameInfo.playing) {
         return false;
     }
@@ -580,12 +678,6 @@ function beginGame(data) {
     gameInfo.playing = {
         soundWalkId: swID,
     };
-
-    gameInfo.map.fitBounds(gameInfo.mainFGroup.getBounds(), {
-        maxZoom: ZOOM_OPTIONS.max
-    });
-
-    console.log('Game started');
 
     // destroy previous session data if any
     if (gameInfo.sessionStats) {
@@ -611,6 +703,17 @@ function beginGame(data) {
     pushPageToHistory('game');
 
     window.addEventListener('beforeunload', warnOnUnloadPage);
+
+    if (!gameInfo.pendingStartAfterTutorial) {
+        // If no tutorial, start
+        beginSoundWalk();
+    } else if (!gameInfo.viewingTutorial) {
+        // Show tutorial if still pending to start a soundwalk after
+        toggleTutorial();
+    }
+
+    // Force visual bar update
+    updateInfoBar();
 
     return true;
 }
@@ -655,8 +758,6 @@ function endGame(reachedTheEnd) {
 
     // Create ended info game modal
     createModalPopup('success', transl('GameOver'), contentHtml);
-
-    console.log("Game ended:", reachedTheEnd ? "reached the end" : "manually stopped");
 
     window.removeEventListener('beforeunload', warnOnUnloadPage);
 
@@ -803,7 +904,7 @@ function onSelectSoundWalk(data) {
             type: 'warning',
             content: '<i class="fa-solid fa-arrow-left"></i>',
             id: 'button_tgoBack',
-            onclick_func: onClickStartButton,
+            onclick_func: showSelectionMenu,
             onclick_func_data: {
                 preventCloseButton: preventCloseButton
             },
@@ -826,9 +927,9 @@ function onSelectSoundWalk(data) {
     return true;
 }
 
-function onClickStartButton(data) {
+function showSelectionMenu(data) {
     const preventCloseButton = data.preventCloseButton;
-    const soundwalks = getAvailableSoundWalks()
+    const soundwalks = getAvailableSoundWalks();
 
     // <div class="row">
     //     <img class="d-block mx-auto" style="width: 220px; height: auto;" src="images/soundspot_lightbg.png" alt="SoundSpot Logo">
@@ -927,7 +1028,7 @@ function showChangelogPopupIfNewVersion() {
 function showIntroModal() {
     if (DEBUG_AUTO_START) {
         setTimeout(() => {
-            beginGame({swID: DEBUG_AUTO_START, chosenLang: 'pt'});
+            initSoundWalk({swID: DEBUG_AUTO_START, chosenLang: 'pt'});
         }, 500);
         return;
     }
@@ -944,7 +1045,7 @@ function showIntroModal() {
             type: 'success',
             key: 'Continue',
             id: 'button_continue',
-            onclick_func: onClickStartButton,
+            onclick_func: showSelectionMenu,
             onclick_func_data: {
                 preventCloseButton: true,
             },
@@ -1119,14 +1220,35 @@ chgLangBtn.addEventListener('click', function() {
     onClickChgLangBtn();
 });
 
+function closeAboutModal() {
+    
+    // Delete modal with that id if any
+    let aboutModal = document.getElementById('aboutModal');
+    if (aboutModal) {
+        const modalInstance = bootstrap.Modal.getInstance(aboutModal);
+        modalInstance.hide();
+    }
+}
+
 function onClickAboutBtn() {
     let appTesting;
-    if (DEBUG_ALLOW_CONTROL_LOCATION) appTesting= `
+    if (DEBUG_ALLOW_CONTROL_LOCATION) appTesting = `
         <button onclick="togControllableLocation()" type="button" class="btn btn-info"
             data-key="Control Location"></button>
         <span class="ms-1" id="controllableLocation_text">
             ${controllableLocation ? 'ON' : 'OFF'}
         </span>`;
+    
+    const tutorialBtn = isViewingTutorial() ? `
+    <button style="width: 100%;" class="btn btn-success" onclick="toggleTutorial()"><i
+        class="fas fa-circle-check me-2"></i><span
+        data-key="Finish Tutorial"></span></button></p>
+    </button>
+    ` : `
+    <button style="width: 100%;" class="btn btn-primary" onclick="toggleTutorial()"><i
+        class="fas fa-circle-question me-2"></i><span
+        data-key="Show Tutorial"></span></button></p>
+    </button>`;
 
     let aboutModalHtml = `
     <div class="modal fade" id="aboutModal" tabindex="-1" aria-labelledby="aboutModalLabel" aria-hidden="true">
@@ -1143,7 +1265,7 @@ function onClickAboutBtn() {
                     <ol>
                         <li>
                             <h5 data-key="Tutorial"></h5>
-                            <p data-key="tutorial-text_html"></p>
+                            <p>${tutorialBtn}</p>
                         </li>
 
                         <li>
@@ -1200,18 +1322,19 @@ function onClickAboutBtn() {
     </div>
     `;
 
-    // Delete modal with that id if any
-    let aboutModal = document.getElementById('aboutModal');
-    if (aboutModal) {
-        const modalInstance = bootstrap.Modal.getInstance(aboutModal);
-        modalInstance.hide();
-    }
+    closeAboutModal();
 
     document.body.insertAdjacentHTML('beforeend', aboutModalHtml);
 
     // show modal
     let aboutModalElement = document.getElementById('aboutModal');
     applyTranslations(null, aboutModalElement);
+
+    // Delete modal when hidden
+    aboutModalElement.addEventListener('hidden.bs.modal', function() {
+        aboutModalElement.remove();
+    });
+
     let aboutModalInstance = new bootstrap.Modal(aboutModalElement);
     aboutModalInstance.show();
 }
@@ -1244,6 +1367,15 @@ function updateNavButtons() {
     applyTranslations(null, startStopBtn);
 }
 
+function clickStartButton() {
+    if (gameInfo.playing) return;
+
+    showSelectionMenu({
+        preventCloseButton: false
+    });
+}
+
+
 // Start/Stop button
 startStopBtn.addEventListener('click', function() {
     if (gameInfo.playing) {
@@ -1258,9 +1390,7 @@ startStopBtn.addEventListener('click', function() {
         ]);
     }
     else {
-        onClickStartButton({
-            preventCloseButton: false
-        });
+        clickStartButton();
     }
 });
 
@@ -1513,7 +1643,7 @@ function gotoPage(page, options = {}) {
 
         // Show selection screen if not playing
         destroyAllOpenModals();
-        onClickStartButton({
+        showSelectionMenu({
             preventCloseButton: options.preventCloseButton
         });
         return true;
@@ -1595,6 +1725,9 @@ document.addEventListener('DOMContentLoaded', function() {
     window.playTestAudio = playTestAudio;
     window.downloadSessionDataFile = downloadSessionDataFile;
     window.updateUserPreference = updateUserPreference;
+    window.toggleTutorial = toggleTutorial;
+    window.clickStartButton = clickStartButton;
+    window.createTutorialStep = createTutorialStep;
 
     initMap();
 
@@ -1605,6 +1738,7 @@ document.addEventListener('DOMContentLoaded', function() {
     gameInfo.createModalPopup = createModalPopup;
     gameInfo.makeRoutePreviewMarkers = makeRoutePreviewMarkers;
     gameInfo.destroyAudioTextModalIfExists = destroyAudioTextModalIfExists;
+    gameInfo.isViewingTutorial = isViewingTutorial;
     prepareSoundWalks(gameInfo);
 
     if (localStorage.getItem('TEST_controllableLocation') === 'enabled') {
