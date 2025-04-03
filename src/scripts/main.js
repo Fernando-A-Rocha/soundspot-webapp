@@ -8,7 +8,7 @@ import { prepareSoundWalks, loadSoundWalk, unloadSoundWalk, getAvailableSoundWal
 
 // -------- CONSTANTS --------
 
-const VERSION = 'SoundSpot v0.1.39';
+const VERSION = 'SoundSpot v0.1.40';
 const VERSION_DATE = '03/04/2025';
 
 // const DEBUG_ALLOW_CONTROL_LOCATION = true;
@@ -150,6 +150,11 @@ function createTutorialStep(step, update = false) {
     if (step > 1) {
         tutHTML += `<button class="btn btn-sm btn-warning ms-2" onclick="createTutorialStep(${step - 1}, true)">
             <i class="fa-solid fa-arrow-left me-2"></i>${transl('Back')}
+        </button>`;
+    } else {
+        // Skip btn
+        tutHTML += `<button class="btn btn-sm btn-danger ms-2" onclick="toggleTutorial()">
+            <i class="fa-solid fa-xmark me-2"></i>${transl('Skip')}
         </button>`;
     }
 
@@ -1019,7 +1024,7 @@ function showChangelogPopupIfNewVersion() {
     const lastVersionSaved = localStorage.getItem('SoundSpot-lastVersion');
     if (lastVersionSaved && lastVersionSaved !== VERSION) {
         let contentHtml = transl('HasBeenUpdated_html');
-        contentHtml = contentHtml.replace('{VERSION}', VERSION);
+        contentHtml = contentHtml.replace('{VERSION}', VERSION + ' (' + VERSION_DATE + ')');
         createModalPopup('primary', transl('New Version'), contentHtml);
     }
     localStorage.setItem('SoundSpot-lastVersion', VERSION);

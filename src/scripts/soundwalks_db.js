@@ -115,6 +115,7 @@ const SOUND_WALKS_DB = [
             {
                 id: '2',
                 icon: 'number-2',
+                radius: 50,
                 coords: [41.1766, -8.5949],
                 content: {
                     pt: {
@@ -148,6 +149,7 @@ const SOUND_WALKS_DB = [
             },
             {
                 id: '3',
+                radius: 40,
                 icon: 'number-3',
                 coords: [41.1764, -8.5964],
                 content: {
@@ -217,7 +219,7 @@ const SOUND_WALKS_DB = [
             // Branch A
             {
                 id: 'a1',
-                coords: [41.1783, -8.5973],
+                coords: [41.178418, -8.597212],
                 content: {
                     pt: {
                         name: 'Bar de Minas',
@@ -250,7 +252,7 @@ const SOUND_WALKS_DB = [
             },
             {
                 id: 'a2',
-                coords: [41.1785, -8.5955],
+                coords: [41.178440, -8.594967],
                 content: {
                     pt: {
                         name: 'Traseiras do DEI',

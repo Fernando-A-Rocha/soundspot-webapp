@@ -140,6 +140,7 @@ const translations = {
         'Back': "Back",
         'TutorialTitle_html': "Showing <strong>Tutorial</strong>",
         'Finish Tutorial': "Finish Tutorial",
+        'Skip': "Skip",
         'Show Tutorial': "Show Tutorial",
         'Tutorial_1_html': `<h4>Hi!</h4>
             <p>Welcome to the SoundSpot tutorial!
@@ -308,6 +309,7 @@ const translations = {
         'Back': "Voltar",
         'TutorialTitle_html': "<strong>Tutorial</strong> Ativo",
         'Finish Tutorial': "Finalizar Tutorial",
+        'Skip': "Saltar",
         'Show Tutorial': "Mostrar Tutorial",
         'Tutorial_1_html': `<h4>Olá</h4>
         <p>Bem-vindo ao tutorial do <strong>SoundSpot</strong>!
