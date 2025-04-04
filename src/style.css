@@ -154,7 +154,8 @@ a:hover {
     position: absolute;
     top: 66px;
     right: 0;
-    width: 160px;
+    width: 200px;
+    max-width: 100%;
     background-color: var(--background-color);
     z-index: 9960;
 }
@@ -217,6 +218,7 @@ a:hover {
     width: 40px;
     height: 40px;
 }
+    
 #goto_player {
     /* Fixed position top-right of map */
     position: absolute;
@@ -234,6 +236,7 @@ a:hover {
     color: white;
 }
 
+
 .custom-horizontal-bar {
     display: flex;
     flex-direction: row;
@@ -241,7 +244,6 @@ a:hover {
     align-items: center;
     text-align: center;
     width: 100%;
-    gap: var(--margin-medium);
 }
 
 #info_bar {

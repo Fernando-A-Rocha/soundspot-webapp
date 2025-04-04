@@ -8,13 +8,13 @@ import { prepareSoundWalks, loadSoundWalk, unloadSoundWalk, getAvailableSoundWal
 
 // -------- CONSTANTS --------
 
-const VERSION = 'SoundSpot v0.1.40';
-const VERSION_DATE = '03/04/2025';
+const VERSION = 'SoundSpot v0.1.41';
+const VERSION_DATE = '04/04/2025';
 
 // const DEBUG_ALLOW_CONTROL_LOCATION = true;
-const DEBUG_ALLOW_CONTROL_LOCATION = false;
-
 // const DEBUG_AUTO_START = 'test1';
+
+const DEBUG_ALLOW_CONTROL_LOCATION = false;
 const DEBUG_AUTO_START = false;
 
 // FEUP Parque de estacionamento para visitas junto à secretaria
@@ -36,8 +36,8 @@ const ICON_URBAN = `<i class="fa-solid fa-tree-city color-brown fs-medium"></i>`
 
 const GEOLOCATION_OPTIONS = {
     enableHighAccuracy: true,
-    timeout: 60000,
-    maximumAge: 30000
+    timeout: 30000,
+    maximumAge: 0
 };
 
 const ZOOM_OPTIONS = {
@@ -63,6 +63,7 @@ let controllableLocation = false;
 
 let loadingDiv = document.getElementById('loading');
 let startStopBtn = document.getElementById('btn_startstop');
+let reloadPosBtn = document.getElementById('btn_reload_pos');
 let aboutBtn = document.getElementById('btn_about');
 let chgLangBtn = document.getElementById('btn_chg_lang');
 let navTog = document.getElementById('nav_toggle');
@@ -274,7 +275,7 @@ function updateInfoBar() {
     if (isViewingTutorial()) {
         wrnStr += `<h5 class="text-primary">${transl('TutorialTitle_html')}</h5>`;
     } else if (!gameInfo.playing) {
-        wrnStr += `<button style="width: 100%;" class="btn btn-success"
+        wrnStr += `<button style="width: 100%;" class="btn btn-lg btn-success"
             onclick="clickStartButton()">${transl('Back to Menu')}</button>
         `;
         if (additionalBar.style.display !== 'none')
@@ -286,17 +287,21 @@ function updateInfoBar() {
             if (isSoundWalkAudioManuallyPaused() || hasAudioEnded) {
                 // Play button to unpause audio
                 if (hasAudioEnded)
-                    wrnStr += `<button class="btn btn-primary" onclick="pauseUnpauseSoundWalkAudio()"><i class="fa-solid fa-rotate-left"></i></button>`;
+                    wrnStr += `<button class="btn btn-lg btn-primary" onclick="pauseUnpauseSoundWalkAudio()"><i class="fa-solid fa-rotate-left"></i></button>`;
                 else
-                    wrnStr += `<button class="btn btn-primary" onclick="pauseUnpauseSoundWalkAudio()"><i class="fa-solid fa-play"></i></button>`;
+                    wrnStr += `<button class="btn btn-lg btn-info" onclick="pauseUnpauseSoundWalkAudio()"><i class="fa-solid fa-play"></i></button>`;
             } else {
                 // Pause button
-                wrnStr += `<button class="btn btn-primary" onclick="pauseUnpauseSoundWalkAudio()"><i class="fa-solid fa-pause"></i></button>`;
+                wrnStr += `<button class="btn btn-lg btn-primary" onclick="pauseUnpauseSoundWalkAudio()"><i class="fa-solid fa-pause"></i></button>`;
             }
-            wrnStr += `${getAudioProgressNice()}`;
+            const audioProgress = getAudioProgressNice();
+            if (audioProgress)
+                wrnStr += audioProgress;
+            else
+                warnStr += `<span class="text-muted"><strong>${transl('Audio loading...')}</strong></span>`;
             if (getTextOfCurrentAudio()) {
                 // Open text modal button
-                wrnStr += `<button class="btn btn-secondary position-relative"
+                wrnStr += `<button class="btn btn-lg btn-secondary position-relative"
                 onclick="showAudioTextModal()"><i class="fa-solid fa-book-open"></i>`;
                 if (!gameInfo.hasOpenedTextTranscript) {
                     wrnStr += `<span class="position-absolute top-0 start-100 translate-middle p-2 bg-danger border border-light rounded-circle">
@@ -308,9 +313,9 @@ function updateInfoBar() {
         }
         let additionalStr = "";
         if (gameInfo.locationIsOutdated) {
-            additionalStr += `<span class="text-secondary"><strong>${transl('Location outdated')}</strong></span>`;
+            additionalStr = `<span class="text-secondary"><strong>${transl('Location outdated')}</strong></span>`;
         } else if (isProcessing()) {
-            additionalStr += `<img src="images/loading-circle.gif" width="16" height="16"
+            additionalStr = `<img src="images/loading-circle.gif" width="16" height="16"
             alt="Loading..."><span class="text-secondary"><strong>${transl('Loading...')}</strong></span>`;
         } else if (hasPointsToGo()) {
             // Check if too far from the next point
@@ -318,9 +323,9 @@ function updateInfoBar() {
             if (isFar) {
                 let distanceText = transl('Too far from next point');
                 distanceText = distanceText.replace('{DISTANCE}', isFar[1]);
-                additionalStr += `<span class="text-danger"><strong>${distanceText}</strong></span>`;
+                additionalStr = `<span class="text-danger"><strong>${distanceText}</strong></span>`;
             } else if (!audioPlaying || hasAudioEnded) {
-                additionalStr += `<span class="text-success"><strong>${transl('Proceed to a point')}</strong></span>`;
+                additionalStr = `<span class="text-success"><strong>${transl('Proceed to a point')}</strong></span>`;
             }
         }
         if (additionalBar.innerHTML !== additionalStr) {
@@ -769,6 +774,13 @@ function endGame(reachedTheEnd) {
     updateNavButtons();
 }
 
+function stopWatchingPosition() {
+    if (gameInfo.watchId) {
+        navigator.geolocation.clearWatch(gameInfo.watchId);
+        gameInfo.watchId = null;
+    }
+}
+
 function userPositionError(err) {
     console.error('Geolocation error:', err);
     const errorCode = err.code;
@@ -783,10 +795,6 @@ function userPositionError(err) {
             createToastNotif('danger', transl('Error'),
                 transl('location-permission-blocked') + `<br><br><strong>` + transl('location-permission-blocked') + `</strong>`
             );
-        } else if (errorCode > 1) {
-            // Position unavailable or timeout
-            // Try to obtain location again
-            obtainLocation();
         }
         return;
     }
@@ -809,14 +817,15 @@ function userPositionError(err) {
     // Add button to reload the webpage
     contentHtml += `<br><br><button class="btn btn-primary" onclick="window.location.reload();">${transl('Try Again')}</button>`;
     p.innerHTML = contentHtml;
+    loadingDiv.style.display = 'flex';
     loadingDiv.appendChild(errorImage);
     loadingDiv.appendChild(h2);
     loadingDiv.appendChild(p);
 
-    if (gameInfo.watchId) {
-        navigator.geolocation.clearWatch(gameInfo.watchId);
-        gameInfo.watchId = null;
-    }
+    // Try obtain location anyway as this may fix the unable to get issue
+    obtainLocation();
+
+    stopWatchingPosition();
 }
 
 function hideLoadingScreen() {
@@ -1206,7 +1215,7 @@ function obtainLocation() {
     }
 }
 
-function startWatchingLocation() {
+function startWatchingPosition() {
     if (navigator.geolocation) {
         gameInfo.watchId = navigator.geolocation.watchPosition(userPositionSuccess, userPositionError, GEOLOCATION_OPTIONS);
     } else {
@@ -1216,6 +1225,7 @@ function startWatchingLocation() {
 
 function onClickChgLangBtn() {
     gameInfo.currentLanguage = gameInfo.currentLanguage === 'en' ? 'pt' : 'en';
+    document.documentElement.lang = gameInfo.currentLanguage;
     localStorage.setItem('language', gameInfo.currentLanguage); // Save preference
     applyTranslations();
 }
@@ -1399,12 +1409,23 @@ startStopBtn.addEventListener('click', function() {
     }
 });
 
+function reloadPositionWatch() {
+    stopWatchingPosition();
+    startWatchingPosition();
+}
+
+// Reload position button
+reloadPosBtn.addEventListener('click', function() {
+    reloadPositionWatch();
+});
+
 // Click goto_player button
 document.getElementById('goto_player').addEventListener('click', function(evt) {
     if (gameInfo.currentLocation) {
         evt.stopImmediatePropagation();
         gameInfo.map.panTo([gameInfo.currentLocation.coords.latitude, gameInfo.currentLocation.coords.longitude]);
     }
+    reloadPositionWatch();
 });
 // Click tog route button
 btnTogRoute.addEventListener('click', function(evt) {
@@ -1750,8 +1771,8 @@ document.addEventListener('DOMContentLoaded', function() {
         togControllableLocation();
     }
 
-    startWatchingLocation();
-
     updateWeatherInfo();
     setInterval(updateWeatherInfo, COOLDOWN_UPDATE_WEATHER_MS / 2);
+
+    setInterval(startWatchingPosition, 1000);
 });

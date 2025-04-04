@@ -220,18 +220,15 @@ function formatTime(seconds) {
     return `${minutes}:${secs.toString().padStart(2, '0')}`;
 }
 function getAudioProgressNice() {
-    if (!soundWalkInfo.currentAudio) return '0:00 / 0:00';
+    if (!soundWalkInfo.currentAudio) return;
     let currentAudioTime = soundWalkInfo.currentAudio.currentTime;
     let duration = soundWalkInfo.currentAudio.duration;
     if (!duration) {
-        return `<div>
-            <span>${formatTime(currentAudioTime)} / ??:??</span>
-            <br><progress value="0" max="1"></progress>
-        </div>`;
+        return;
     }
-    return `<div>
-        <span>${formatTime(currentAudioTime)} / ${formatTime(duration)}</span>
-        <br><progress value="${currentAudioTime}" max="${duration}"></progress>
+    return `<div style="flex: 1;" class="p-2">
+        <div>${formatTime(currentAudioTime)} / ${formatTime(duration)}</div>
+        <div><progress value="${currentAudioTime}" max="${duration}"></progress></div>
     </div>`;
 }
 

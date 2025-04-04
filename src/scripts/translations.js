@@ -167,6 +167,8 @@ const translations = {
                 <li>Complete the sound walk by visiting all points following the instructions</li>
             </ul></p>`,
         'Tutorial_5_html': `<p>That's it! Access the <strong>About</strong> section if you need help. Have fun!</p>`,
+        'Reload Geolocation': "Reload Geolocation",
+        'Audio loading...': "Áudio loading...",
     },
     pt: {
         'CurrLanguageName': "PT",
@@ -336,6 +338,8 @@ const translations = {
                 <li>Complete o percurso sonoro visitando todos os pontos e seguindo as instruções</li>
             </ul></p>`,
         'Tutorial_5_html': `<p>Está pronto! Aceda à secção <strong>Sobre</strong> se precisar de ajuda. Divirta-se!</p>`,
+        'Reload Geolocation': "Recarregar Geolocalização",
+        'Audio loading...': "Áudio a carregar...",
     }
 };
 
