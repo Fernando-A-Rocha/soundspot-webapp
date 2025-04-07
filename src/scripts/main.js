@@ -8,8 +8,8 @@ import { prepareSoundWalks, loadSoundWalk, unloadSoundWalk, getAvailableSoundWal
 
 // -------- CONSTANTS --------
 
-const VERSION = 'SoundSpot v0.1.41';
-const VERSION_DATE = '04/04/2025';
+const VERSION = 'SoundSpot v0.1.42';
+const VERSION_DATE = '07/04/2025';
 
 // const DEBUG_ALLOW_CONTROL_LOCATION = true;
 // const DEBUG_AUTO_START = 'test1';
@@ -25,6 +25,10 @@ const USER_PREFERENCES = {
         defaultValue: true,
         allowedValues: [true, false],
     },
+    dontShowAgainTut: {
+        defaultValue: false,
+        allowedValues: [true, false],
+    },
 }
 const USER_PREFS_STORAGE_KEY_PREFIX = 'SoundSpot-pref_';
 
@@ -36,7 +40,7 @@ const ICON_URBAN = `<i class="fa-solid fa-tree-city color-brown fs-medium"></i>`
 
 const GEOLOCATION_OPTIONS = {
     enableHighAccuracy: true,
-    timeout: 30000,
+    timeout: 20000,
     maximumAge: 0
 };
 
@@ -62,13 +66,17 @@ const MAP_ICONS = {
 let controllableLocation = false;
 
 let loadingDiv = document.getElementById('loading');
+
+let chgLangBtn = document.getElementById('btn_chg_lang');
 let startStopBtn = document.getElementById('btn_startstop');
 let reloadPosBtn = document.getElementById('btn_reload_pos');
+let userPrefsBtn = document.getElementById('btn_userprefs');
 let aboutBtn = document.getElementById('btn_about');
-let chgLangBtn = document.getElementById('btn_chg_lang');
+
 let navTog = document.getElementById('nav_toggle');
 let navContent = document.getElementById('nav_content');
 let navWeather = document.getElementById('nav_weather');
+
 let btnTogRoute = document.getElementById('tog_route');
 
 
@@ -115,7 +123,7 @@ let gameInfo = {
 
 // Checks if dependencies loaded
 function isEnvironmentOK() {
-    return window.Howler && window.L;
+    return window.L;
 }
 
 function isViewingTutorial() {
@@ -137,7 +145,21 @@ function createTutorialStep(step, update = false) {
 
     let tutContent = transl('Tutorial_'+step+'_html');
     let tutHTML = tutContent;
-    // Add button to continue or finish
+
+    // Don't show again checkbox
+    if (step === 1 || step === 5)
+        tutHTML += `
+        <div class="form-check form-switch mb-3">
+            <input class="form-check-input" role="switch" type="checkbox" value=""
+                id="dontShowAgainTut" ${getUserPreference('dontShowAgainTut') ? 'checked' : ''}
+                onchange="updateUserPreference('dontShowAgainTut', this.checked)">
+            <label class="form-check-label" for="dontShowAgainTut">
+                <span data-key="DontShowAgainTut"></span>
+            </label>
+        </div>
+    `;
+
+    // Continue or Finish button
     if (step < 5) {
         tutHTML += `<button class="btn btn-sm btn-dark" onclick="createTutorialStep(${step + 1}, true)">
             <i class="fa-solid fa-arrow-right me-2"></i>${transl('Continue')}
@@ -148,17 +170,17 @@ function createTutorialStep(step, update = false) {
             <i class="fa-solid fa-circle-check me-2"></i>${transl('Finish Tutorial')}
         </button>`;
     }
+
+    // Back or Skip button
     if (step > 1) {
         tutHTML += `<button class="btn btn-sm btn-warning ms-2" onclick="createTutorialStep(${step - 1}, true)">
             <i class="fa-solid fa-arrow-left me-2"></i>${transl('Back')}
         </button>`;
     } else {
-        // Skip btn
         tutHTML += `<button class="btn btn-sm btn-danger ms-2" onclick="toggleTutorial()">
             <i class="fa-solid fa-xmark me-2"></i>${transl('Skip')}
         </button>`;
     }
-
 
     createToastNotif('primary', transl('Tutorial') + ' » ' + step, tutHTML, false, 'tutorialStep', 'light', true);
 }
@@ -298,7 +320,7 @@ function updateInfoBar() {
             if (audioProgress)
                 wrnStr += audioProgress;
             else
-                warnStr += `<span class="text-muted"><strong>${transl('Audio loading...')}</strong></span>`;
+                wrnStr += `<span class="text-muted"><strong>${transl('Audio loading...')}</strong></span>`;
             if (getTextOfCurrentAudio()) {
                 // Open text modal button
                 wrnStr += `<button class="btn btn-lg btn-secondary position-relative"
@@ -404,7 +426,7 @@ function createToastNotif(type, title, content,
         toastInstance.hide();
     }
     let toast = document.createElement('div');
-    toast.classList.add('toast', 'fade', 'custom-centered-notif');
+    toast.classList.add('toast', 'fade', 'custom-centered-notif', 'shadow-lg', 'border', ('border-'+type));
     if (customBg) {
         toast.classList.add('text-bg-' + customBg);
     }
@@ -461,7 +483,7 @@ function createModalPopup(type, title, content, buttons = [],
     }
 
     let modal = document.createElement('div');
-    modal.classList.add('modal', 'fade');
+    modal.classList.add('modal', 'fade', 'shadow-lg', 'border', ('border-'+type));
     modal.setAttribute('id', modalId);
     modal.setAttribute('tabindex', '-1');
     modal.setAttribute('role', 'dialog');
@@ -597,17 +619,18 @@ function showAudioTextModal() {
 }
 
 function stopTestAudio() {
-    if (testAudio)
-        testAudio.stop();
+    if (testAudio) {
+        testAudio.pause();
+        testAudio.currentTime = 0;
+    }
 }
 function playTestAudio() {
     if (!testAudio)
-        testAudio = new Howl({
-            src: ['audio/test_guitar.mp3']
-        });
+        testAudio = new Audio('audio/test_guitar.mp3');
     
-    if (testAudio.playing()) {
-        testAudio.stop();
+    if (testAudio.currentTime > 0 && !testAudio.ended) {
+        testAudio.pause();
+        testAudio.currentTime = 0;
         return;
     }
     
@@ -717,7 +740,7 @@ function initSoundWalk(data) {
     if (!gameInfo.pendingStartAfterTutorial) {
         // If no tutorial, start
         beginSoundWalk();
-    } else if (!gameInfo.viewingTutorial) {
+    } else if (!gameInfo.viewingTutorial && !getUserPreference('dontShowAgainTut')) {
         // Show tutorial if still pending to start a soundwalk after
         toggleTutorial();
     }
@@ -910,7 +933,7 @@ function onSelectSoundWalk(data) {
 
     contentHtml += transl('SoundWalkIntro_html');
 
-    contentHtml = contentHtml.replace('{CREATION_DATE}', swInfo.creationDate);
+    // contentHtml = contentHtml.replace('{CREATION_DATE}', swInfo.creationDate);
     contentHtml = contentHtml.replace('{DURATION}', swInfo.durationMin);
 
     createModalPopup('success', swInfo.name, contentHtml, [
@@ -980,7 +1003,7 @@ function showSelectionMenu(data) {
                 </div>
             </div>
             <div class="card-footer">
-                <button type="button" id="btn-select-${sw.name}" class="btn btn-sm btn-primary" data-key='Select'></button>
+                <button type="button" style="width: 100%;" id="btn-select-${sw.name}" class="btn btn-lg btn-primary" data-key='Select'></button>
             </div>
         </div></div>`;
     });
@@ -1298,7 +1321,6 @@ function onClickAboutBtn() {
                             <h6 data-key="Libraries Used"></h6>
                             <ul>
                                 <li><p><a href="https://leafletjs.com" target="_blank">LeafletJS</a> - BSD 2-Clause "Simplified" License</p></li>
-                                <li><p><a href="https://howlerjs.com" target="_blank">Howler.JS</a> - MIT License</p></li>
                             </ul>
                             <h6 data-key="Data Sources/APIs Used"></h6>
                             <ul>
@@ -1417,6 +1439,35 @@ function reloadPositionWatch() {
 // Reload position button
 reloadPosBtn.addEventListener('click', function() {
     reloadPositionWatch();
+});
+
+// Open user preferences window
+userPrefsBtn.addEventListener('click', function() {
+    let contentHtml = `
+        ${transl('PrefsIntro_html')}
+        <hr>
+        <div class="form-check form-switch form-check-inline">
+            <input class="form-check-input" role="switch" type="checkbox" value=""
+                id="sessionStatsConsent" ${getUserPreference('consentStats') ? 'checked' : ''}
+                onchange="updateUserPreference('consentStats', this.checked)">
+            <label class="form-check-label" for="sessionStatsConsent">
+                <span data-key="ConsentStatsQuestion"></span>
+            </label>
+        </div>
+        <div class="fs-small mt-3">
+            ${transl('StatsInfo_html')}
+        </div>
+        <hr>
+        <div class="form-check form-switch form-check-inline">
+            <input class="form-check-input" role="switch" type="checkbox" value=""
+                id="dontShowAgainTut" ${getUserPreference('dontShowAgainTut') ? 'checked' : ''}
+                onchange="updateUserPreference('dontShowAgainTut', this.checked)">
+            <label class="form-check-label" for="dontShowAgainTut">
+                <span data-key="DontShowAgainTut"></span>
+            </label>
+        </div>
+    `;
+    createModalPopup('primary', transl('Preferences'), contentHtml, [], false, true, 'userPrefsPopup', 'OK');
 });
 
 // Click goto_player button
@@ -1670,7 +1721,7 @@ function gotoPage(page, options = {}) {
         // Show selection screen if not playing
         destroyAllOpenModals();
         showSelectionMenu({
-            preventCloseButton: options.preventCloseButton
+            preventCloseButton: options.preventCloseButton || true
         });
         return true;
     }
@@ -1727,7 +1778,6 @@ document.addEventListener('DOMContentLoaded', function() {
     gameInfo.userPreferences = loadUserPreferences();
 
     // Check if any of the libraries failed to load
-    // HowlerJS and LeafletJS
     if (!isEnvironmentOK()) {
         loadingDiv.innerHTML = '';
         var errorImage = document.createElement('img');

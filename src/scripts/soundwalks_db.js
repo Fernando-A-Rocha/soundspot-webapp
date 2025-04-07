@@ -14,7 +14,7 @@ const SOUND_WALKS_DB = [
             wheelchairFriendly: true,
             urbanArea: true,
         },
-        durationMin: 5,
+        durationMin: 15,
         audios: {
             pt: {
                 fileExt: '.mp3',
@@ -32,9 +32,9 @@ const SOUND_WALKS_DB = [
         },
         introHtml: {
             pt: `<p>Vai experienciar uma <em>sound walk</em> pela Faculdade de Engenharia.
-                Irá ouvir uma história enquanto caminha pelo campus, passando de um ponto para outro.</p>`,
+                É uma visita guiada à FEUP e ao seu campus pelos seus pontos mais icónicos.`,
             en: `<p>You will experience a <em>sound walk</em> through the Faculty of Engineering.
-                You will hear a story as you walk around the campus, moving from one spot to another.</p>`,
+                It is a guided tour of FEUP and its campus, highlighting its most iconic spots.`,
         },
         startAudio: {
             content: {

@@ -34,11 +34,6 @@
     integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
     crossorigin=""/>
 
-    <!-- Howler JS -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/howler/2.2.4/howler.core.min.js"
-    integrity="sha512-d00Brs/+XQUUaO0Y9Uo8Vw63o7kS6ZcLM2P++17kALrI8oihAfL4pl1jQObeRBgv06j7xG0GHOhudAW0BdrycA=="
-    crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-
     <!-- OSM to GeoJSON -->
     <script src='scripts/vendor/osmtogeojson.js'></script>
 
@@ -53,7 +48,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" integrity="sha512-Evv84Mr4kqVGRNSgIGL/F/aIDqQb7xQ2vcrdIwxfjThSH8CSR7PBEakCr51Ck+w+/U6swU2Im1vVX0SVk9ABhg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
     
     <!-- Custom CSS -->
-    <link rel="stylesheet" href="style.css?v=41">
+    <link rel="stylesheet" href="style.css?v=42">
 </head>
 <body>
     <div id="main">
@@ -68,16 +63,16 @@
             </div>
             <div id="nav_content" style="display: none;">
                 <ul>
-                    <li><button id="btn_chg_lang" class="btn btn-dark btn-sm"><i class="fas fa-language"></i><span class="ms-2" data-key="CurrLanguageName"></span></button></li>
                     <li><button id="btn_startstop" class="btn btn-success btn-sm" data-key="Start"></button></li>
-                    <li><button style="display: none;" id="btn_viewroute"
-                        class="btn btn-info btn-sm">
-                        <i class="fa-solid fa-route me-2"></i><span id="viewRoute_span" data-key="View Route"></span></button>
-                    </li>
                     <li><button id="btn_reload_pos" class="btn btn-primary btn-sm">
                         <i class="fa-solid fa-location-crosshairs me-2"></i><span data-key="Reload Geolocation"></span></button>
                     </li>
+                    <li><button id="btn_userprefs" class="btn btn-info btn-sm" data-key="Preferences"></button></li>
                     <li><button id="btn_about" class="btn btn-secondary btn-sm" data-key="About"></button></li>
+                    <li><button id="btn_chg_lang" class="btn btn-dark btn-sm">
+                        <i class="fas fa-language"></i>
+                        <span class="ms-2" data-key="CurrLanguageName"></span>
+                    </button></li>
                 </ul>
             </div>
             <div id="map">
@@ -99,6 +94,6 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
 
     <!-- Custom JS -->
-    <script type="module" src="scripts/main.js?v=41"></script>
+    <script type="module" src="scripts/main.js?v=42"></script>
 </body>
 </html>

@@ -56,8 +56,8 @@ const translations = {
             <p><strong>Enjoy!</strong></p>
         `,
         'SelectorText_html': `<p>Choose one of the following location-based sound experiences, that are called <em>sound walks</em>.</p>`,
+            // <p><i class="fa-solid fa-calendar-days me-2"></i>Published: <strong>{CREATION_DATE}</strong></p>
         'SoundWalkIntro_html': `
-            <p><i class="fa-solid fa-calendar-days me-2"></i>Published: <strong>{CREATION_DATE}</strong></p>
             <p><i class="fa-solid fa-clock me-2"></i>Duration: approx. <strong>{DURATION} minutes</strong></p>
             <hr>
             <p><i class="fa-solid fa-headphones me-2"></i>Make sure you can hear audio by pressing: <button type="button" class="btn btn-info btn-sm" onclick="playTestAudio()">Test Audio</button></p>
@@ -88,7 +88,7 @@ const translations = {
             <p>If you wish to help us, please enable statistics collection in the main menu.</p>
         `,
         'Download': "Download",
-        'ConsentStatsQuestion': "Record statistics during this session",
+        'ConsentStatsQuestion': "Record statistics during sessions",
         'StatsInfo_html': `
             <p>The data collected (time elapsed, distance walked, etc.) <strong>is not sent to any server</strong> and is stored only locally on your device.
             <br>At the end of each experience, you can download the data of your session for further analysis.</p>
@@ -121,7 +121,7 @@ const translations = {
             <ul>
                 <li>For a better experience, use headphones.</li>
                 <li>You can pause the audio you are listening to at any time.</li>
-                <li>If wish, you may view the Full Route by clicking the corresponding button on the map.</li>
+                <li>You may view the Full Route by clicking the corresponding button on the map.</li>
             </ul>
             <h6><i class="fa-solid fa-shield-halved color-blue me-2"></i>Safety recommendations</h6>
             <ul>
@@ -169,6 +169,12 @@ const translations = {
         'Tutorial_5_html': `<p>That's it! Access the <strong>About</strong> section if you need help. Have fun!</p>`,
         'Reload Geolocation': "Reload Geolocation",
         'Audio loading...': "Áudio loading...",
+        'Preferences': "Preferences",
+        'DontShowAgainTut': "Don't show the Tutorial again",
+        'PrefsIntro_html': `
+            <p>In this section, you can set your preferences for the application.</p>
+            <p>All settings are <strong>saved locally on your web browser</strong>, so they will be available the next time you visit this site.</p>
+        `,
     },
     pt: {
         'CurrLanguageName': "PT",
@@ -226,8 +232,8 @@ const translations = {
             <p><strong>Divirta-se!</strong></p>
         `,
         'SelectorText_html': `<p>Escolha uma das seguintes experiências sonoras baseadas em localização, chamadas <em>sound walks</em>.</p>`,
+            // <p><i class="fa-solid fa-calendar-days me-2"></i>Publicado: <strong>{CREATION_DATE}</strong></p>
         'SoundWalkIntro_html': `
-            <p><i class="fa-solid fa-calendar-days me-2"></i>Publicado: <strong>{CREATION_DATE}</strong></p>
             <p><i class="fa-solid fa-clock me-2"></i>Duração: aprox. <strong>{DURATION} minutos</strong></p>
             <hr>
             <p><i class="fa-solid fa-headphones me-2"></i>Certifique-se de que consegue ouvir som carregando em: <button type="button" class="btn btn-info btn-sm" onclick="playTestAudio()">Testar Áudio</button></p>
@@ -258,7 +264,7 @@ const translations = {
             <p>Se desejar ajudar-nos, por favor ative a recolha de estatísticas no menu principal.</p>
         `,
         'Download': "Descarregar",
-        'ConsentStatsQuestion': "Gravar estatísticas durante esta sessão",
+        'ConsentStatsQuestion': "Gravar estatísticas durante as sessões",
         'StatsInfo_html': `
             <p>Os dados recolhidos (tempo decorrido, distância caminhada, etc.) <strong>não são enviados para nenhum servidor</strong>
             e são armazenados apenas localmente no seu dispositivo.
@@ -292,7 +298,7 @@ const translations = {
             <ul>
                 <li>Para uma melhor experiência, utilize auscultadores.</li>
                 <li>Pode pausar o áudio que está a ouvir a qualquer momento.</li>
-                <li>Se quiser, pode visualizar o mapa completo do percurso clicando no botão correspondente.</li>
+                <li>Pode visualizar o mapa completo do percurso clicando no botão correspondente.</li>
             </ul>
             <h6><i class="fa-solid fa-shield-halved color-blue me-2"></i>Recomendações de segurança</h6>
             <ul>
@@ -340,7 +346,13 @@ const translations = {
         'Tutorial_5_html': `<p>Está pronto! Aceda à secção <strong>Sobre</strong> se precisar de ajuda. Divirta-se!</p>`,
         'Reload Geolocation': "Recarregar Geolocalização",
         'Audio loading...': "Áudio a carregar...",
-    }
+        'Preferences': "Preferências",
+        'DontShowAgainTut': "Não mostrar o Tutorial novamente",
+        'PrefsIntro_html': `
+            <p>Nesta secção, pode alterar as suas preferências para a aplicação.</p>
+            <p>Todas as definições são <strong>guardadas localmente no seu navegador web</strong> e estarão disponíveis na sua próxima visita a este site.</p>
+        `,
+    },
 };
 
 export default translations;
