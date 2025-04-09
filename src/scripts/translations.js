@@ -88,6 +88,7 @@ const translations = {
             <p>If you wish to help us, please enable statistics collection in the main menu.</p>
         `,
         'Download': "Download",
+        'Download Session Stats': "Download Session Stats",
         'ConsentStatsQuestion': "Record statistics during sessions",
         'StatsInfo_html': `
             <p>The data collected (time elapsed, distance walked, etc.) <strong>is not sent to any server</strong> and is stored only locally on your device.
@@ -264,6 +265,7 @@ const translations = {
             <p>Se desejar ajudar-nos, por favor ative a recolha de estatísticas no menu principal.</p>
         `,
         'Download': "Descarregar",
+        'Download Session Stats': "Descarregar Estatísticas da Sessão",
         'ConsentStatsQuestion': "Gravar estatísticas durante as sessões",
         'StatsInfo_html': `
             <p>Os dados recolhidos (tempo decorrido, distância caminhada, etc.) <strong>não são enviados para nenhum servidor</strong>

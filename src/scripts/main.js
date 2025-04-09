@@ -8,8 +8,8 @@ import { prepareSoundWalks, loadSoundWalk, unloadSoundWalk, getAvailableSoundWal
 
 // -------- CONSTANTS --------
 
-const VERSION = 'SoundSpot v0.1.42';
-const VERSION_DATE = '07/04/2025';
+const VERSION = 'SoundSpot v0.1.43';
+const VERSION_DATE = '09/04/2025';
 
 // const DEBUG_ALLOW_CONTROL_LOCATION = true;
 // const DEBUG_AUTO_START = 'test1';
@@ -69,6 +69,7 @@ let loadingDiv = document.getElementById('loading');
 
 let chgLangBtn = document.getElementById('btn_chg_lang');
 let startStopBtn = document.getElementById('btn_startstop');
+let dlStatsListItem = document.getElementById('li_dl_stats');
 let reloadPosBtn = document.getElementById('btn_reload_pos');
 let userPrefsBtn = document.getElementById('btn_userprefs');
 let aboutBtn = document.getElementById('btn_about');
@@ -320,7 +321,7 @@ function updateInfoBar() {
             if (audioProgress)
                 wrnStr += audioProgress;
             else
-                wrnStr += `<span class="text-muted"><strong>${transl('Audio loading...')}</strong></span>`;
+                wrnStr += `<span class="ms-2 me-2 text-muted">${transl('Audio loading...')}</span>`;
             if (getTextOfCurrentAudio()) {
                 // Open text modal button
                 wrnStr += `<button class="btn btn-lg btn-secondary position-relative"
@@ -723,6 +724,9 @@ function initSoundWalk(data) {
     else
         console.log("Not tracking session stats due to consent disallow")
 
+    // Hide previously shown download stats nav btn
+    dlStatsListItem.style.display = 'none';
+
     updateNavButtons();
 
     if (!gameInfo.warnedAboutBadAccuracy && gameInfo.currentLocation.coords.accuracy > ACCURACY_TOO_HIGH) {
@@ -771,6 +775,10 @@ function endGame(reachedTheEnd) {
     let contentHtml = transl('GameOver_html');
     if (gameInfo.sessionStats) {
         gameInfo.sessionStats.finish();
+        
+        // Show additional button in nav
+        dlStatsListItem.style.display = 'block';
+
         contentHtml += `
         <div class="alert alert-info" role="alert">
             ${transl('SessionDataDL_html')}
@@ -1065,7 +1073,8 @@ function showChangelogPopupIfNewVersion() {
 function showIntroModal() {
     if (DEBUG_AUTO_START) {
         setTimeout(() => {
-            initSoundWalk({swID: DEBUG_AUTO_START, chosenLang: 'pt'});
+            if (initSoundWalk({swID: DEBUG_AUTO_START, chosenLang: 'pt'}));
+                beginSoundWalk();
         }, 500);
         return;
     }
