@@ -878,7 +878,7 @@ function initSoundWalk(data) {
 
     window.addEventListener('beforeunload', warnOnUnloadPage);
 
-    if (!gameInfo.pendingStartAfterTutorial) {
+    if (!gameInfo.pendingStartAfterTutorial || getUserPreference('dontShowAgainTut')) {
         // If no tutorial, start
         beginSoundWalk();
     } else if (!gameInfo.viewingTutorial && !getUserPreference('dontShowAgainTut')) {
