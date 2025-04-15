@@ -9,7 +9,7 @@ import { prepareSoundWalks, loadSoundWalk, unloadSoundWalk, getAvailableSoundWal
 
 // -------- CONSTANTS --------
 
-const VERSION = 'SoundSpot v0.1.54';
+const VERSION = 'SoundSpot v0.1.55';
 const VERSION_DATE = '15/04/2025';
 
 // const DEBUG_DONT_SHOW_INTRO = true;
@@ -94,8 +94,9 @@ let navWeather = document.getElementById('nav_weather');
 
 let btnTogRoute = document.getElementById('tog_route');
 
-// Store the previous rotation angle to avoid unnecessary updates
+
 let lastRotationAngle = null;
+let isRotationInverted = false;
 
 let testAudio;
 
@@ -201,71 +202,70 @@ let gameInfo = {
 })();
 
 function handleOrientation(event) {
-    // Check if we have compass data
-    if (event.webkitCompassHeading !== undefined) {
-        // iOS uses webkitCompassHeading (degrees clockwise from magnetic north)
-        const compassHeading = event.webkitCompassHeading;
-        const rotationAngle = calculateRotationAngle(compassHeading);
-        updateMarkerRotation(rotationAngle);
-    } else if (event.alpha !== null) {
-        // For other devices, we need to calculate from alpha, beta, gamma
-        const rotationAngle = calculateRotationAngleFromAlpha(event);
-        updateMarkerRotation(rotationAngle);
+    if (event.alpha === null) return; // No compass data
+    
+    // Calculate raw heading (corrected for device orientation)
+    let heading = calculateHeadingFromAlpha(event);
+
+    // On first run, detect if rotation is inverted
+    if (lastRotationAngle === null) {
+        isRotationInverted = shouldInvertRotation(event);
     }
+
+    // Apply inversion if needed
+    if (isRotationInverted) {
+        heading = (360 - heading) % 360;
+    }
+
+    updateMarkerRotation(heading);
 }
 
-function calculateRotationAngle(compassHeading) {
-    // The marker's arrow points up (0°) when facing north
-    // So the rotation angle is simply the compass heading
-    return compassHeading;
-}
+function calculateHeadingFromAlpha(event) {
+    const alpha = event.alpha;
+    const isPortrait = window.matchMedia("(orientation: portrait)").matches;
 
-function calculateRotationAngleFromAlpha(event) {
-    const alpha = event.alpha;  // compass direction (0-360)
-    const beta = event.beta;   // front-to-back tilt
-    const gamma = event.gamma; // left-to-right tilt
-    
-    let isPortrait = window.matchMedia("(orientation: portrait)").matches;
-    
-    // The calculation depends on device orientation
     if (isPortrait) {
-        // For portrait mode, alpha is enough
-        return alpha;
+        return alpha; // Portrait: No adjustment
     } else {
-        // For landscape, we need to adjust based on which way the device is held
+        // Landscape: Adjust for device rotation
         if (window.orientation === 90) {
-            // Landscape left (device turned clockwise)
-            return (alpha - 90 + 360) % 360;
+            return (alpha - 90 + 360) % 360; // Landscape left
         } else {
-            // Landscape right (device turned counter-clockwise)
-            return (alpha + 90) % 360;
+            return (alpha + 90) % 360; // Landscape right
         }
     }
 }
 
-function updateMarkerRotation(angle) {
-    // Only update if the angle changed significantly (to reduce unnecessary updates)
-    if (lastRotationAngle === null || Math.abs(angle - lastRotationAngle) > 2) {
+// Detect if rotation is inverted (only runs once)
+function shouldInvertRotation(event) {
+    // If we have webkitCompassHeading (iOS), never invert
+    if (event.webkitCompassHeading !== undefined) return false;
 
+    // For other browsers, check if alpha increases when turning left
+    // (If it does, we need to invert)
+    // Note: This is a heuristic and may need tuning
+    return true; // Default to true for non-iOS (most Android devices need it)
+}
+
+function updateMarkerRotation(angle) {
+    if (lastRotationAngle === null || Math.abs(angle - lastRotationAngle) > 2) {
         if (!gameInfo.playerMarker) {
             gameInfo.playerMarker = L.marker(DEFAULT_FAKE_LOCATION, {
                 icon: MAP_ICONS.user_arrow
             }).addTo(gameInfo.mainFGroup);
         }
-
         gameInfo.playerMarker.setRotationAngle(angle);
         lastRotationAngle = angle;
     }
 }
 
-
 function initHandleOrientation() {
     if (gameInfo.orientationHandling) return;
 
-    // Add event listener
+    // Start listening (with iOS permission)
     if (window.DeviceOrientationEvent) {
         if (typeof DeviceOrientationEvent.requestPermission === 'function') {
-            // iOS 13+ requires permission
+            // iOS 13+ needs permission
             DeviceOrientationEvent.requestPermission()
                 .then(permissionState => {
                     if (permissionState === 'granted') {
@@ -274,11 +274,9 @@ function initHandleOrientation() {
                 })
                 .catch(console.error);
         } else {
-            // For other devices
+            // Android/other browsers
             window.addEventListener('deviceorientation', handleOrientation);
         }
-    } else {
-        console.log("Device orientation not supported");
     }
 
     gameInfo.orientationHandling = true;
