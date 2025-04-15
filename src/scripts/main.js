@@ -6,19 +6,79 @@ import { prepareSoundWalks, loadSoundWalk, unloadSoundWalk, getAvailableSoundWal
     isSoundWalkAudioManuallyPaused, getAudioProgressNice, getTextOfCurrentAudio,
     createFullRouteMarkers, isProcessing, updateLinesToNextPonts, startSoundWalk } from './soundwalks.js';
 
+
+// Leaflet JS : Rotate Marker
+(function() {
+    // save these original methods before they are overwritten
+    var proto_initIcon = L.Marker.prototype._initIcon;
+    var proto_setPos = L.Marker.prototype._setPos;
+
+    var oldIE = (L.DomUtil.TRANSFORM === 'msTransform');
+
+    L.Marker.addInitHook(function () {
+        var iconOptions = this.options.icon && this.options.icon.options;
+        var iconAnchor = iconOptions && this.options.icon.options.iconAnchor;
+        if (iconAnchor) {
+            iconAnchor = (iconAnchor[0] + 'px ' + iconAnchor[1] + 'px');
+        }
+        this.options.rotationOrigin = this.options.rotationOrigin || iconAnchor || 'center bottom' ;
+        this.options.rotationAngle = this.options.rotationAngle || 0;
+
+        // Ensure marker keeps rotated during dragging
+        this.on('drag', function(e) { e.target._applyRotation(); });
+    });
+
+    L.Marker.include({
+        _initIcon: function() {
+            proto_initIcon.call(this);
+        },
+
+        _setPos: function (pos) {
+            proto_setPos.call(this, pos);
+            this._applyRotation();
+        },
+
+        _applyRotation: function () {
+            if(this.options.rotationAngle) {
+                this._icon.style[L.DomUtil.TRANSFORM+'Origin'] = this.options.rotationOrigin;
+
+                if(oldIE) {
+                    // for IE 9, use the 2D rotation
+                    this._icon.style[L.DomUtil.TRANSFORM] = 'rotate(' + this.options.rotationAngle + 'deg)';
+                } else {
+                    // for modern browsers, prefer the 3D accelerated version
+                    this._icon.style[L.DomUtil.TRANSFORM] += ' rotateZ(' + this.options.rotationAngle + 'deg)';
+                }
+            }
+        },
+
+        setRotationAngle: function(angle) {
+            this.options.rotationAngle = angle;
+            this.update();
+            return this;
+        },
+
+        setRotationOrigin: function(origin) {
+            this.options.rotationOrigin = origin;
+            this.update();
+            return this;
+        }
+    });
+})();
+
 // -------- CONSTANTS --------
 
 const VERSION = 'SoundSpot v0.1.44';
 const VERSION_DATE = '14/04/2025';
 
-const DEBUG_DONT_SHOW_INTRO = true;
-const DEBUG_IGNORE_CLOSE_PAGE_WRN = true;
-const DEBUG_ALLOW_CONTROL_LOCATION = true;
+// const DEBUG_DONT_SHOW_INTRO = true;
+// const DEBUG_IGNORE_CLOSE_PAGE_WRN = true;
+// const DEBUG_ALLOW_CONTROL_LOCATION = true;
 // const DEBUG_AUTO_START = 'test1';
 
-// const DEBUG_DONT_SHOW_INTRO = false;
-// const DEBUG_IGNORE_CLOSE_PAGE_WRN = false;
-// const DEBUG_ALLOW_CONTROL_LOCATION = false;
+const DEBUG_DONT_SHOW_INTRO = false;
+const DEBUG_IGNORE_CLOSE_PAGE_WRN = false;
+const DEBUG_ALLOW_CONTROL_LOCATION = false;
 const DEBUG_AUTO_START = false;
 
 // FEUP Parque de estacionamento para visitas junto à secretaria
@@ -57,11 +117,18 @@ const MAP_ATTRIBUTION = '&copy; <a href="http://www.openstreetmap.org/copyright"
 const ACCURACY_TOO_HIGH = 100; // meters
 
 const MAP_PLAYER_ICON_CLASS = 'leaflet-customIcon_player';
+
 const MAP_ICONS = {
-    'player': L.icon({
-        iconUrl: 'images/mapicons/player.png',
+    'user_pin': L.icon({
+        iconUrl: 'images/mapicons/user_pin.png',
         iconSize: [40, 40],
         iconAnchor: [20, 35],
+        className: MAP_PLAYER_ICON_CLASS
+    }),
+    'user_arrow': L.icon({
+        iconUrl: 'images/mapicons/user_arrow.png',
+        iconSize: [30, 30],
+        iconAnchor: [15, 15],
         className: MAP_PLAYER_ICON_CLASS
     }),
 }
@@ -131,21 +198,13 @@ let gameInfo = {
 
 // -------- FUNCTIONS --------
 
-// Checks if dependencies loaded
-function isEnvironmentOK() {
-    return window.L;
-}
-
 function rotatePlayerMarker(deg) {
-    document.querySelectorAll('.' + MAP_PLAYER_ICON_CLASS).forEach(function (el) {
-        var rotate = 'rotate(' + deg + 'deg) scale(0.5,0.5)';
-        el.style.webkitTransform = rotate;
-        el.style.mozTransform = rotate;
-        el.style.oTransform = rotate;
-        el.style.msTransform = rotate;
-        el.style.transform = rotate;
-        console.log('Rotating icon:', el, 'by', deg, 'degrees');
-    });
+    // if (!gameInfo.hasPlayerRotated) {
+    //     gameInfo.playerMarker.setIcon(MAP_ICONS.user_arrow);
+    //     gameInfo.hasPlayerRotated = true;
+    // }        
+    gameInfo.playerMarker.setRotationAngle(deg);
+    console.log("Rotated player marker", deg);
 }
 
 function initHandleOrientation() {
@@ -486,7 +545,7 @@ function initMap() {
     gameInfo.mainFGroup = L.featureGroup();
 
     gameInfo.playerMarker = L.marker(DEFAULT_FAKE_LOCATION, {
-        icon: MAP_ICONS.player
+        icon: MAP_ICONS.user_arrow
     }).addTo(gameInfo.mainFGroup);
     gameInfo.playerCircle = L.circle(DEFAULT_FAKE_LOCATION, {
         opacity: 0.1,
@@ -497,8 +556,6 @@ function initMap() {
     gameInfo.mainFGroup.addTo(gameInfo.map);;
 
     gameInfo.map.on('click', onMapClick);
-
-    rotatePlayerMarker(0);
 }
 
 function createToastNotif(type, title, content,
@@ -1874,23 +1931,6 @@ document.addEventListener('DOMContentLoaded', function() {
     applyTranslations();
 
     gameInfo.userPreferences = loadUserPreferences();
-
-    // Check if any of the libraries failed to load
-    if (!isEnvironmentOK()) {
-        loadingDiv.innerHTML = '';
-        var errorImage = document.createElement('img');
-        errorImage.src = 'images/error-x.png';
-        errorImage.alt = 'Error';
-        var h2 = document.createElement('h2');
-        h2.style.color = '#ff0000';
-        h2.textContent = transl('Error');
-        var p = document.createElement('p');
-        p.innerHTML = transl('error-loading-scripts_html');
-        loadingDiv.appendChild(errorImage);
-        loadingDiv.appendChild(h2);
-        loadingDiv.appendChild(p);
-        return;
-    }
 
     window.pauseUnpauseSoundWalkAudio = pauseUnpauseSoundWalkAudio;
     window.showAudioTextModal = showAudioTextModal;
