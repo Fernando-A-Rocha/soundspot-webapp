@@ -9,7 +9,7 @@ import { prepareSoundWalks, loadSoundWalk, unloadSoundWalk, getAvailableSoundWal
 
 // -------- CONSTANTS --------
 
-const VERSION = 'SoundSpot v0.1.47';
+const VERSION = 'SoundSpot v0.1.48';
 const VERSION_DATE = '15/04/2025';
 
 // const DEBUG_DONT_SHOW_INTRO = true;
@@ -213,7 +213,8 @@ function initHandleOrientation() {
     addEventListener('deviceorientation', function(event) {
         let alpha = event.alpha;
         if (alpha) {
-            let corrected = (360 - alpha) % 360;
+            // let corrected = (360 - alpha) % 360;
+            let corrected = (360 - alpha - 90 + 360) % 360;
             rotatePlayerMarker(corrected);
         }
     });
