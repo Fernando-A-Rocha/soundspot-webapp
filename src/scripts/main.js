@@ -9,7 +9,7 @@ import { prepareSoundWalks, loadSoundWalk, unloadSoundWalk, getAvailableSoundWal
 
 // -------- CONSTANTS --------
 
-const VERSION = 'SoundSpot v0.1.55';
+const VERSION = 'SoundSpot v0.1.56';
 const VERSION_DATE = '15/04/2025';
 
 // const DEBUG_DONT_SHOW_INTRO = true;
@@ -223,6 +223,8 @@ function handleOrientation(event) {
 function calculateHeadingFromAlpha(event) {
     const alpha = event.alpha;
     const isPortrait = window.matchMedia("(orientation: portrait)").matches;
+
+    alpha = alpha - 90; // subtract
 
     if (isPortrait) {
         return alpha; // Portrait: No adjustment
