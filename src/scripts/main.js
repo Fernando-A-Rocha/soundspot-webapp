@@ -9,7 +9,7 @@ import { prepareSoundWalks, loadSoundWalk, unloadSoundWalk, getAvailableSoundWal
 
 // -------- CONSTANTS --------
 
-const VERSION = 'SoundSpot v0.1.48';
+const VERSION = 'SoundSpot v0.1.49';
 const VERSION_DATE = '15/04/2025';
 
 // const DEBUG_DONT_SHOW_INTRO = true;
@@ -203,7 +203,6 @@ function rotatePlayerMarker(deg) {
     //     gameInfo.playerMarker.setIcon(MAP_ICONS.user_arrow);
     //     gameInfo.hasPlayerRotated = true;
     // }
-    gameInfo.orientationDeg = deg;
     gameInfo.playerMarker.setRotationAngle(deg);
 }
 
@@ -213,9 +212,13 @@ function initHandleOrientation() {
     addEventListener('deviceorientation', function(event) {
         let alpha = event.alpha;
         if (alpha) {
-            // let corrected = (360 - alpha) % 360;
-            let corrected = (360 - alpha - 90 + 360) % 360;
-            rotatePlayerMarker(corrected);
+            let isPortrait = window.matchMedia("(orientation: portrait)").matches;
+            if (isPortrait) {
+                alpha = (360 - alpha - 90 + 360) % 360;
+            } else {
+                alpha = (360 - alpha) % 360;
+            }
+            rotatePlayerMarker(alpha);
         }
     });
 
@@ -462,11 +465,7 @@ function updateInfoBar() {
             }
         }
         let additionalStr = "";
-        if (gameInfo.orientationDeg) { // TEMP
-            additionalStr = `<span class="text-secondary">${gameInfo.orientationDeg.toFixed(0)}°</span>`;
-        }
-        else if (gameInfo.locationIsOutdated) {
-        // if (gameInfo.locationIsOutdated) {
+        if (gameInfo.locationIsOutdated) {
             additionalStr = `<span class="text-secondary"><strong>${transl('Location outdated')}</strong></span>`;
         } else if (isProcessing()) {
             additionalStr = `<img src="images/loading-circle.gif" width="16" height="16"
