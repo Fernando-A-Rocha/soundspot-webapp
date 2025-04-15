@@ -104,7 +104,7 @@ const ICON_URBAN = `<i class="fa-solid fa-tree-city color-brown fs-medium"></i>`
 
 const GEOLOCATION_OPTIONS = {
     enableHighAccuracy: true,
-    timeout: 20000,
+    timeout: 25000,
     maximumAge: 0
 };
 
@@ -199,6 +199,11 @@ let gameInfo = {
 // -------- FUNCTIONS --------
 
 function rotatePlayerMarker(deg) {
+    // Check if deg is number
+    if (typeof deg !== 'number') {
+        console.error('Invalid rotation angle:', deg);
+        return;
+    }
     // if (!gameInfo.hasPlayerRotated) {
     //     gameInfo.playerMarker.setIcon(MAP_ICONS.user_arrow);
     //     gameInfo.hasPlayerRotated = true;
@@ -211,27 +216,7 @@ function initHandleOrientation() {
     if (gameInfo.orientationHandling) return;
 
     addEventListener('deviceorientation', function(event) {
-        // Handle device orientation events
-        let alpha = event.alpha;
-        let beta = event.beta;
-        let gamma = event.gamma;
-
-        // Do something with the orientation data
-        console.log('Alpha:', alpha);
-        console.log('Beta:', beta);
-        console.log('Gamma:', gamma);
-
-        // Degrees to rotate the player icon
-        let deg = 0;
-        if (alpha !== null) {
-            deg = alpha;
-        } else if (beta !== null) {
-            deg = beta;
-        } else if (gamma !== null) {
-            deg = gamma;
-        }
-
-        rotatePlayerMarker(deg);
+        rotatePlayerMarker(event.alpha);
     });
 
     gameInfo.orientationHandling = true;

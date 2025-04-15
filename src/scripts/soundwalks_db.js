@@ -483,7 +483,7 @@ const SOUND_WALKS_DB = [
         name: 'Dynamic Demo',
         type: 'dynamic',
 
-        public: true,
+        public: false,
         creationDate: '15/04/2025',
         durationMin: 5,
         audios: {
