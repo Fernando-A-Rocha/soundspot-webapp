@@ -9,7 +9,7 @@ import { prepareSoundWalks, loadSoundWalk, unloadSoundWalk, getAvailableSoundWal
 
 // -------- CONSTANTS --------
 
-const VERSION = 'SoundSpot v0.1.58';
+const VERSION = 'SoundSpot v0.1.59';
 const VERSION_DATE = '15/04/2025';
 
 // const DEBUG_DONT_SHOW_INTRO = true;
@@ -209,6 +209,7 @@ function handleOrientation(event) {
 
     // On first run, detect if rotation is inverted
     if (lastRotationAngle === null) {
+        createPlayerMarker(MAP_ICONS.user_arrow);
         isRotationInverted = shouldInvertRotation(event);
     }
 
@@ -251,7 +252,6 @@ function shouldInvertRotation(event) {
 
 function updateMarkerRotation(angle) {
     if (lastRotationAngle === null || Math.abs(angle - lastRotationAngle) > 2) {
-        createPlayerMarker(MAP_ICONS.user_arrow);
         gameInfo.playerMarker.setRotationAngle(angle);
         lastRotationAngle = angle;
     }
