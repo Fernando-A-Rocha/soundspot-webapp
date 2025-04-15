@@ -199,17 +199,12 @@ let gameInfo = {
 // -------- FUNCTIONS --------
 
 function rotatePlayerMarker(deg) {
-    // Check if deg is number
-    if (typeof deg !== 'number') {
-        console.error('Invalid rotation angle:', deg);
-        return;
-    }
     // if (!gameInfo.hasPlayerRotated) {
     //     gameInfo.playerMarker.setIcon(MAP_ICONS.user_arrow);
     //     gameInfo.hasPlayerRotated = true;
-    // }        
+    // }
+    gameInfo.orientationDeg = deg;
     gameInfo.playerMarker.setRotationAngle(deg);
-    console.log("Rotated player marker", deg);
 }
 
 function initHandleOrientation() {
@@ -218,13 +213,7 @@ function initHandleOrientation() {
     addEventListener('deviceorientation', function(event) {
         let alpha = event.alpha;
         if (alpha) {
-            let correctedAngle = alpha + 90;
-
-            // Normalize to [0, 360] if needed
-            if (correctedAngle < 0) {
-                correctedAngle += 360;
-            }
-            rotatePlayerMarker(correctedAngle);
+            rotatePlayerMarker(alpha);
         }
     });
 
@@ -471,7 +460,11 @@ function updateInfoBar() {
             }
         }
         let additionalStr = "";
-        if (gameInfo.locationIsOutdated) {
+        if (gameInfo.orientationDeg) { // TEMP
+            additionalStr = `<span class="text-secondary">${gameInfo.orientationDeg.toFixed(0)}°</span>`;
+        }
+        else if (gameInfo.locationIsOutdated) {
+        // if (gameInfo.locationIsOutdated) {
             additionalStr = `<span class="text-secondary"><strong>${transl('Location outdated')}</strong></span>`;
         } else if (isProcessing()) {
             additionalStr = `<img src="images/loading-circle.gif" width="16" height="16"
