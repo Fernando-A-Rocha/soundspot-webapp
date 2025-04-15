@@ -556,7 +556,7 @@ function loadOneAudio(pointId, special, fileExt, volume) {
         swAudioPath += pointId;
     }
     swAudioPath += fileExt;
-    swAudioPath = "audio/test123.mp3"; // TEMP Testing
+    // swAudioPath = "audio/test123.mp3"; // TEMP Testing
 
     // Get current audio playing time if any
     let wasPlaying = false;
