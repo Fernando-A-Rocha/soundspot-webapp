@@ -136,6 +136,18 @@ function isEnvironmentOK() {
     return window.L;
 }
 
+function rotatePlayerMarker(deg) {
+    document.querySelectorAll('.' + MAP_PLAYER_ICON_CLASS).forEach(function (el) {
+        var rotate = 'rotate(' + deg + 'deg) scale(0.5,0.5)';
+        el.style.webkitTransform = rotate;
+        el.style.mozTransform = rotate;
+        el.style.oTransform = rotate;
+        el.style.msTransform = rotate;
+        el.style.transform = rotate;
+        console.log('Rotating icon:', el, 'by', deg, 'degrees');
+    });
+}
+
 function initHandleOrientation() {
     if (gameInfo.orientationHandling) return;
 
@@ -160,15 +172,7 @@ function initHandleOrientation() {
             deg = gamma;
         }
 
-        document.querySelectorAll('.' + MAP_PLAYER_ICON_CLASS).forEach(function (el) {
-            var rotate = 'rotate(' + deg + 'deg) scale(0.5,0.5)';
-            el.style.webkitTransform = rotate;
-            el.style.mozTransform = rotate;
-            el.style.oTransform = rotate;
-            el.style.msTransform = rotate;
-            el.style.transform = rotate;
-            console.log('Rotating icon:', el, 'by', deg, 'degrees');
-        });
+        rotatePlayerMarker(deg);
     });
 
     gameInfo.orientationHandling = true;
@@ -493,6 +497,8 @@ function initMap() {
     gameInfo.mainFGroup.addTo(gameInfo.map);;
 
     gameInfo.map.on('click', onMapClick);
+
+    rotatePlayerMarker(0);
 }
 
 function createToastNotif(type, title, content,
