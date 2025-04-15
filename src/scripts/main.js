@@ -68,8 +68,8 @@ import { prepareSoundWalks, loadSoundWalk, unloadSoundWalk, getAvailableSoundWal
 
 // -------- CONSTANTS --------
 
-const VERSION = 'SoundSpot v0.1.44';
-const VERSION_DATE = '14/04/2025';
+const VERSION = 'SoundSpot v0.1.45';
+const VERSION_DATE = '15/04/2025';
 
 // const DEBUG_DONT_SHOW_INTRO = true;
 // const DEBUG_IGNORE_CLOSE_PAGE_WRN = true;
