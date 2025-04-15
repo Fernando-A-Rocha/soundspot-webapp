@@ -9,7 +9,7 @@ import { prepareSoundWalks, loadSoundWalk, unloadSoundWalk, getAvailableSoundWal
 
 // -------- CONSTANTS --------
 
-const VERSION = 'SoundSpot v0.1.57';
+const VERSION = 'SoundSpot v0.1.58';
 const VERSION_DATE = '15/04/2025';
 
 // const DEBUG_DONT_SHOW_INTRO = true;
@@ -251,11 +251,7 @@ function shouldInvertRotation(event) {
 
 function updateMarkerRotation(angle) {
     if (lastRotationAngle === null || Math.abs(angle - lastRotationAngle) > 2) {
-        if (!gameInfo.playerMarker) {
-            gameInfo.playerMarker = L.marker(DEFAULT_FAKE_LOCATION, {
-                icon: MAP_ICONS.user_arrow
-            }).addTo(gameInfo.mainFGroup);
-        }
+        createPlayerMarker(MAP_ICONS.user_arrow);
         gameInfo.playerMarker.setRotationAngle(angle);
         lastRotationAngle = angle;
     }
@@ -546,6 +542,20 @@ function onMapClick(e) {
     onPlayerPositionUpdated();
 }
 
+function createPlayerMarker(icon) {
+    if (!gameInfo.playerMarker) {
+        let coords;
+        if (gameInfo.currentLocation) {
+            coords = [gameInfo.currentLocation.coords.latitude, gameInfo.currentLocation.coords.longitude];
+        } else {
+            coords = DEFAULT_FAKE_LOCATION;
+        }
+        gameInfo.playerMarker = L.marker(coords, {
+            icon: icon
+        }).addTo(gameInfo.mainFGroup);
+    }
+}
+
 function initMap() {
     gameInfo.map = L.map('map').setView(DEFAULT_FAKE_LOCATION, ZOOM_OPTIONS.min);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -571,15 +581,6 @@ function initMap() {
     gameInfo.mainFGroup.addTo(gameInfo.map);;
 
     gameInfo.map.on('click', onMapClick);
-
-    // Check in 5s if playerMarker not initialized, create it with user_pin icon
-    setTimeout(() => {
-        if (!gameInfo.playerMarker) {
-            gameInfo.playerMarker = L.marker(DEFAULT_FAKE_LOCATION, {
-                icon: MAP_ICONS.user_pin
-            }).addTo(gameInfo.mainFGroup);
-        }
-    }, 5000);
 }
 
 function createToastNotif(type, title, content,
@@ -894,6 +895,9 @@ function initSoundWalk(data) {
     dlStatsListItem.style.display = 'none';
 
     updateNavButtons();
+
+    // Create pin player marker if not already created
+    createPlayerMarker(MAP_ICONS.user_pin);
 
     if (!gameInfo.warnedAboutBadAccuracy && gameInfo.currentLocation.coords.accuracy > ACCURACY_TOO_HIGH) {
         let warnText = transl('location-not-accurate');
