@@ -218,7 +218,7 @@ function initHandleOrientation() {
     addEventListener('deviceorientation', function(event) {
         let alpha = event.alpha;
         if (alpha) {
-            let correctedAngle = alpha - 90;
+            let correctedAngle = alpha + 90;
 
             // Normalize to [0, 360] if needed
             if (correctedAngle < 0) {
