@@ -1205,7 +1205,7 @@ function showChangelogPopupIfNewVersion() {
     if (lastVersionSaved && lastVersionSaved !== VERSION) {
         let contentHtml = transl('HasBeenUpdated_html');
         contentHtml = contentHtml.replace('{VERSION}', VERSION + ' (' + VERSION_DATE + ')');
-        createModalPopup('primary', transl('New Version'), contentHtml);
+        createModalPopup('primary', transl('New Version'), contentHtml, [], false, true, 'changelogPopup', 'OK');
     }
     localStorage.setItem('SoundSpot-lastVersion', VERSION);
 }
@@ -1275,6 +1275,8 @@ function showIntroModal() {
     pushPageToHistory('intro', {
         preventCloseButton: true
     });
+
+    showChangelogPopupIfNewVersion();
 }
 
 function resetLastKnownLocation() {
@@ -1956,6 +1958,4 @@ document.addEventListener('DOMContentLoaded', function() {
     setInterval(updateWeatherInfo, COOLDOWN_UPDATE_WEATHER_MS / 2);
 
     setInterval(startWatchingPosition, 1000);
-
-    showChangelogPopupIfNewVersion();
 });
