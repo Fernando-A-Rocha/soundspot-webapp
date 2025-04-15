@@ -68,7 +68,7 @@ import { prepareSoundWalks, loadSoundWalk, unloadSoundWalk, getAvailableSoundWal
 
 // -------- CONSTANTS --------
 
-const VERSION = 'SoundSpot v0.1.45';
+const VERSION = 'SoundSpot v0.1.46';
 const VERSION_DATE = '15/04/2025';
 
 // const DEBUG_DONT_SHOW_INTRO = true;
@@ -216,7 +216,16 @@ function initHandleOrientation() {
     if (gameInfo.orientationHandling) return;
 
     addEventListener('deviceorientation', function(event) {
-        rotatePlayerMarker(event.alpha);
+        let alpha = event.alpha;
+        if (alpha) {
+            let correctedAngle = alpha - 90;
+
+            // Normalize to [0, 360] if needed
+            if (correctedAngle < 0) {
+                correctedAngle += 360;
+            }
+            rotatePlayerMarker(correctedAngle);
+        }
     });
 
     gameInfo.orientationHandling = true;
@@ -1266,8 +1275,6 @@ function showIntroModal() {
     pushPageToHistory('intro', {
         preventCloseButton: true
     });
-
-    showChangelogPopupIfNewVersion();
 }
 
 function resetLastKnownLocation() {
@@ -1949,4 +1956,6 @@ document.addEventListener('DOMContentLoaded', function() {
     setInterval(updateWeatherInfo, COOLDOWN_UPDATE_WEATHER_MS / 2);
 
     setInterval(startWatchingPosition, 1000);
+
+    showChangelogPopupIfNewVersion();
 });
