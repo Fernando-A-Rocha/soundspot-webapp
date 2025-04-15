@@ -212,7 +212,7 @@ function initHandleOrientation() {
 
             let isPortrait = window.matchMedia("(orientation: portrait)").matches;
             if (isPortrait) {
-                alpha = (360 - alpha - 90 + 360) % 360;
+                alpha = (360 - alpha + 360) % 360;
             } else {
                 alpha = (360 - alpha) % 360;
             }
