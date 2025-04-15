@@ -151,7 +151,7 @@ const SOUND_WALKS_DB = [
                 id: '3',
                 radius: 40,
                 icon: 'number-3',
-                coords: [41.1764, -8.5964],
+                coords: [41.176413, -8.596727],
                 content: {
                     pt: {
                         name: 'AE FEUP',
@@ -483,8 +483,8 @@ const SOUND_WALKS_DB = [
         name: 'Dynamic Demo',
         type: 'dynamic',
 
-        public: false,
-        creationDate: '26/03/2025',
+        public: true,
+        creationDate: '15/04/2025',
         durationMin: 5,
         audios: {
             pt: {

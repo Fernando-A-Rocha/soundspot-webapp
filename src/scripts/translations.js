@@ -315,7 +315,7 @@ const translations = {
             <p>Os dados meteorológicos atuais estão a ser obtidos de {WEATHER_API} sobre a sua localização geográfica ({CURRENT_COORDS}).</p>
         `,
         'error-loading-scripts_html': "Ocorreu um erro ao carregar o sistema SoundSpot. Por favor contacte-nos para assistência.",
-        'Loading...': "A Carregar...",
+        'Loading...': "A carregar...",
         'Back': "Voltar",
         'TutorialTitle_html': "<strong>Tutorial</strong> Ativo",
         'Finish Tutorial': "Finalizar Tutorial",

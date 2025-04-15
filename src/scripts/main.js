@@ -8,13 +8,17 @@ import { prepareSoundWalks, loadSoundWalk, unloadSoundWalk, getAvailableSoundWal
 
 // -------- CONSTANTS --------
 
-const VERSION = 'SoundSpot v0.1.43';
-const VERSION_DATE = '09/04/2025';
+const VERSION = 'SoundSpot v0.1.44';
+const VERSION_DATE = '14/04/2025';
 
-// const DEBUG_ALLOW_CONTROL_LOCATION = true;
+const DEBUG_DONT_SHOW_INTRO = true;
+const DEBUG_IGNORE_CLOSE_PAGE_WRN = true;
+const DEBUG_ALLOW_CONTROL_LOCATION = true;
 // const DEBUG_AUTO_START = 'test1';
 
-const DEBUG_ALLOW_CONTROL_LOCATION = false;
+// const DEBUG_DONT_SHOW_INTRO = false;
+// const DEBUG_IGNORE_CLOSE_PAGE_WRN = false;
+// const DEBUG_ALLOW_CONTROL_LOCATION = false;
 const DEBUG_AUTO_START = false;
 
 // FEUP Parque de estacionamento para visitas junto à secretaria
@@ -52,11 +56,13 @@ const MAP_ATTRIBUTION = '&copy; <a href="http://www.openstreetmap.org/copyright"
 
 const ACCURACY_TOO_HIGH = 100; // meters
 
+const MAP_PLAYER_ICON_CLASS = 'leaflet-customIcon_player';
 const MAP_ICONS = {
     'player': L.icon({
         iconUrl: 'images/mapicons/player.png',
         iconSize: [40, 40],
         iconAnchor: [20, 35],
+        className: MAP_PLAYER_ICON_CLASS
     }),
 }
 
@@ -117,6 +123,9 @@ let gameInfo = {
 
     // Session data
     userPreferences: null,
+
+    // Device Orientation
+    orientationHandling: false,
 };
 
 
@@ -125,6 +134,76 @@ let gameInfo = {
 // Checks if dependencies loaded
 function isEnvironmentOK() {
     return window.L;
+}
+
+function initHandleOrientation() {
+    if (gameInfo.orientationHandling) return;
+
+    addEventListener('deviceorientation', function(event) {
+        // Handle device orientation events
+        let alpha = event.alpha;
+        let beta = event.beta;
+        let gamma = event.gamma;
+
+        // Do something with the orientation data
+        console.log('Alpha:', alpha);
+        console.log('Beta:', beta);
+        console.log('Gamma:', gamma);
+
+        // Degrees to rotate the player icon
+        let deg = 0;
+        if (alpha !== null) {
+            deg = alpha;
+        } else if (beta !== null) {
+            deg = beta;
+        } else if (gamma !== null) {
+            deg = gamma;
+        }
+
+        document.querySelectorAll('.' + MAP_PLAYER_ICON_CLASS).forEach(function (el) {
+            var rotate = 'rotate(' + deg + 'deg) scale(0.5,0.5)';
+            el.style.webkitTransform = rotate;
+            el.style.mozTransform = rotate;
+            el.style.oTransform = rotate;
+            el.style.msTransform = rotate;
+            el.style.transform = rotate;
+            console.log('Rotating icon:', el, 'by', deg, 'degrees');
+        });
+    });
+
+    gameInfo.orientationHandling = true;
+}
+
+// https://developer.mozilla.org/en-US/docs/Web/API/Device_orientation_events/Orientation_and_motion_data_explained
+function initOrientation() {
+    if (gameInfo.orientationHandling) return;
+
+    // Check if deviceorientation available
+    if (!window.DeviceOrientationEvent) {
+        console.error('Device orientation not supported');
+        return;
+    }
+
+    // Check if permission is granted
+    if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+        DeviceOrientationEvent.requestPermission()
+            .then(response => {
+                if (response === 'granted') {
+                    console.log('Device orientation permission granted');
+
+                    initHandleOrientation();
+                } else {
+                    console.error('Device orientation permission denied');
+                }
+            })
+            .catch(error => {
+                console.error('Error requesting device orientation permission:', error);
+            });
+    } else {
+        // No permission required
+        console.log('Device orientation permission not required');
+        initHandleOrientation();
+    }
 }
 
 function isViewingTutorial() {
@@ -339,7 +418,7 @@ function updateInfoBar() {
             additionalStr = `<span class="text-secondary"><strong>${transl('Location outdated')}</strong></span>`;
         } else if (isProcessing()) {
             additionalStr = `<img src="images/loading-circle.gif" width="16" height="16"
-            alt="Loading..."><span class="text-secondary"><strong>${transl('Loading...')}</strong></span>`;
+            alt="Loading..."><span class="ms-2 text-secondary"><strong>${transl('Loading...')}</strong></span>`;
         } else if (hasPointsToGo()) {
             // Check if too far from the next point
             let isFar = isFarFromNextPoints();
@@ -411,9 +490,9 @@ function initMap() {
 
     // Fit the markers in the map view
     // so the user sees even if far away
-    gameInfo.mainFGroup.addTo(gameInfo.map);
+    gameInfo.mainFGroup.addTo(gameInfo.map);;
 
-    gameInfo.map.on('click', onMapClick)
+    gameInfo.map.on('click', onMapClick);
 }
 
 function createToastNotif(type, title, content,
@@ -676,7 +755,7 @@ function showGuidelinesBeforeBegin(data) {
 }
 
 function warnOnUnloadPage(event) {
-    if (DEBUG_ALLOW_CONTROL_LOCATION) return;
+    if (DEBUG_IGNORE_CLOSE_PAGE_WRN) return;
     event.preventDefault(); // Some browsers require this
     event.returnValue = ''; // This triggers the confirmation dialog
 }
@@ -813,18 +892,20 @@ function stopWatchingPosition() {
 }
 
 function userPositionError(err) {
+    if (controllableLocation) return;
+
     console.error('Geolocation error:', err);
     const errorCode = err.code;
 
     // Mark the location as outdated if loaded and not controllable
-    if (gameInfo.currentLocation && !controllableLocation) {
+    if (gameInfo.currentLocation) {
         gameInfo.locationIsOutdated = true;
         console.log('Location cached is outdated');
 
         if (errorCode === 1) {
             // Geolocation Permission denied
             createToastNotif('danger', transl('Error'),
-                transl('location-permission-blocked') + `<br><br><strong>` + transl('location-permission-blocked') + `</strong>`
+                transl('unable-to-get-location') + `<br><br><strong>` + transl('location-permission-blocked') + `</strong>`
             );
         }
         return;
@@ -865,6 +946,8 @@ function hideLoadingScreen() {
         
         loadingDiv.innerHTML = '';
         loadingDiv.style.display = 'none';
+
+        if (DEBUG_DONT_SHOW_INTRO) return;
 
         if (!restorePageFromURL())
             showIntroModal();
@@ -1815,6 +1898,7 @@ document.addEventListener('DOMContentLoaded', function() {
     window.createTutorialStep = createTutorialStep;
 
     initMap();
+    initOrientation();
 
     setInterval(updateInfoBar, 500);
     
