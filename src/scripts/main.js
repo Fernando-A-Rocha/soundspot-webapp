@@ -9,7 +9,7 @@ import { prepareSoundWalks, loadSoundWalk, unloadSoundWalk, getAvailableSoundWal
 
 // -------- CONSTANTS --------
 
-const VERSION = 'SoundSpot v0.1.56';
+const VERSION = 'SoundSpot v0.1.57';
 const VERSION_DATE = '15/04/2025';
 
 // const DEBUG_DONT_SHOW_INTRO = true;
@@ -261,7 +261,8 @@ function updateMarkerRotation(angle) {
     }
 }
 
-function initHandleOrientation() {
+// https://developer.mozilla.org/en-US/docs/Web/API/Device_orientation_events/Orientation_and_motion_data_explained
+function initOrientation() {
     if (gameInfo.orientationHandling) return;
 
     // Start listening (with iOS permission)
@@ -280,40 +281,7 @@ function initHandleOrientation() {
             window.addEventListener('deviceorientation', handleOrientation);
         }
     }
-
     gameInfo.orientationHandling = true;
-}
-
-// https://developer.mozilla.org/en-US/docs/Web/API/Device_orientation_events/Orientation_and_motion_data_explained
-function initOrientation() {
-    if (gameInfo.orientationHandling) return;
-
-    // Check if deviceorientation available
-    if (!window.DeviceOrientationEvent) {
-        console.error('Device orientation not supported');
-        return;
-    }
-
-    // Check if permission is granted
-    if (typeof DeviceOrientationEvent.requestPermission === 'function') {
-        DeviceOrientationEvent.requestPermission()
-            .then(response => {
-                if (response === 'granted') {
-                    console.log('Device orientation permission granted');
-
-                    initHandleOrientation();
-                } else {
-                    console.error('Device orientation permission denied');
-                }
-            })
-            .catch(error => {
-                console.error('Error requesting device orientation permission:', error);
-            });
-    } else {
-        // No permission required
-        console.log('Device orientation permission not required');
-        initHandleOrientation();
-    }
 }
 
 function isViewingTutorial() {
