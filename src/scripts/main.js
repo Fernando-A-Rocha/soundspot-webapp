@@ -9,7 +9,7 @@ import { prepareSoundWalks, loadSoundWalk, unloadSoundWalk, getAvailableSoundWal
 
 // -------- CONSTANTS --------
 
-const VERSION = 'SoundSpot v0.1.49';
+const VERSION = 'SoundSpot v0.1.50';
 const VERSION_DATE = '15/04/2025';
 
 // const DEBUG_DONT_SHOW_INTRO = true;
@@ -198,27 +198,25 @@ let gameInfo = {
     });
 })();
 
-function rotatePlayerMarker(deg) {
-    // if (!gameInfo.hasPlayerRotated) {
-    //     gameInfo.playerMarker.setIcon(MAP_ICONS.user_arrow);
-    //     gameInfo.hasPlayerRotated = true;
-    // }
-    gameInfo.playerMarker.setRotationAngle(deg);
-}
-
 function initHandleOrientation() {
     if (gameInfo.orientationHandling) return;
 
     addEventListener('deviceorientation', function(event) {
         let alpha = event.alpha;
         if (alpha) {
+            if (!gameInfo.playerMarker) {
+                gameInfo.playerMarker = L.marker(DEFAULT_FAKE_LOCATION, {
+                    icon: MAP_ICONS.user_arrow
+                }).addTo(gameInfo.mainFGroup);
+            }
+
             let isPortrait = window.matchMedia("(orientation: portrait)").matches;
             if (isPortrait) {
                 alpha = (360 - alpha - 90 + 360) % 360;
             } else {
                 alpha = (360 - alpha) % 360;
             }
-            rotatePlayerMarker(alpha);
+            gameInfo.playerMarker.setRotationAngle(alpha);
         }
     });
 
@@ -345,7 +343,8 @@ function onPlayerPositionUpdated() {
     }
 
     const userCoords = [gameInfo.currentLocation.coords.latitude, gameInfo.currentLocation.coords.longitude];
-    gameInfo.playerMarker.setLatLng(userCoords);
+    if (gameInfo.playerMarker)
+        gameInfo.playerMarker.setLatLng(userCoords);
     gameInfo.playerCircle.setLatLng(userCoords);
     gameInfo.playerCircle.setRadius(gameInfo.currentLocation.coords.accuracy);
     gameInfo.playerCircle.setPopupContent(transl('Location accuracy: ')
@@ -526,15 +525,14 @@ function initMap() {
     }).addTo(gameInfo.map);
     gameInfo.map.attributionControl.setPrefix(''); // Remove 'Leaflet' from attribution
 
+    // Player marker gets auto created in device orientation event.
+
     // Used for other markers
     gameInfo.secondFGroup = L.featureGroup();
     gameInfo.secondFGroup.addTo(gameInfo.map);
 
     gameInfo.mainFGroup = L.featureGroup();
 
-    gameInfo.playerMarker = L.marker(DEFAULT_FAKE_LOCATION, {
-        icon: MAP_ICONS.user_arrow
-    }).addTo(gameInfo.mainFGroup);
     gameInfo.playerCircle = L.circle(DEFAULT_FAKE_LOCATION, {
         opacity: 0.1,
     }).bindPopup(' ').addTo(gameInfo.mainFGroup);
@@ -544,6 +542,15 @@ function initMap() {
     gameInfo.mainFGroup.addTo(gameInfo.map);;
 
     gameInfo.map.on('click', onMapClick);
+
+    // Check in 5s if playerMarker not initialized, create it with user_pin icon
+    setTimeout(() => {
+        if (!gameInfo.playerMarker) {
+            gameInfo.playerMarker = L.marker(DEFAULT_FAKE_LOCATION, {
+                icon: MAP_ICONS.user_pin
+            }).addTo(gameInfo.mainFGroup);
+        }
+    }, 5000);
 }
 
 function createToastNotif(type, title, content,
@@ -1002,8 +1009,7 @@ function hideLoadingScreen() {
 
         if (DEBUG_DONT_SHOW_INTRO) return;
 
-        if (!restorePageFromURL())
-            showIntroModal();
+        showIntroModal();
     }
 }
 
@@ -1890,17 +1896,6 @@ function gotoPage(page, options = {}) {
         return gotoPage('intro', {
             preventCloseButton: true
         });
-    }
-}
-
-function restorePageFromURL() {
-    const urlParams = new URLSearchParams(window.location.search);
-    const page = urlParams.get('page');
-    if (page) {
-        if (gotoPage(page)) {
-            console.log('Restored page from URL:', page);
-            return true;
-        }
     }
 }
 
