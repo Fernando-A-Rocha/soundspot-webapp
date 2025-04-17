@@ -9,7 +9,7 @@ import { prepareSoundWalks, loadSoundWalk, unloadSoundWalk, getAvailableSoundWal
 
 // -------- CONSTANTS --------
 
-const VERSION = 'SoundSpot v0.1.59';
+const VERSION = 'SoundSpot v0.1.60';
 const VERSION_DATE = '15/04/2025';
 
 // const DEBUG_DONT_SHOW_INTRO = true;
@@ -222,7 +222,7 @@ function handleOrientation(event) {
 }
 
 function calculateHeadingFromAlpha(event) {
-    const alpha = event.alpha;
+    let alpha = event.alpha;
     const isPortrait = window.matchMedia("(orientation: portrait)").matches;
 
     alpha = alpha - 90; // subtract
@@ -1240,7 +1240,7 @@ function showChangelogPopupIfNewVersion() {
     if (lastVersionSaved && lastVersionSaved !== VERSION) {
         let contentHtml = transl('HasBeenUpdated_html');
         contentHtml = contentHtml.replace('{VERSION}', VERSION + ' (' + VERSION_DATE + ')');
-        createModalPopup('primary', transl('New Version'), contentHtml, [], false, true, 'changelogPopup', 'OK');
+        createModalPopup('primary', transl('New Version'), contentHtml, [], false, false, 'changelogPopup', 'OK');
     }
     localStorage.setItem('SoundSpot-lastVersion', VERSION);
 }
