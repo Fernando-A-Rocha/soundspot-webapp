@@ -45,9 +45,9 @@ const translations = {
         'Stop Playing': "Stop Playing",
         'stop_playing_confirm_html': `
             <h5>Confirmation</h5>
-            <p>You are about to cancel the current game. Are you sure you want to stop playing?</p>
+            <p>You are about to cancel the current sound walk. Are you sure you want to stop playing?</p>
         `,
-        'FailedToLoad': "An error occured while loading the game. Please try again later.",
+        'FailedToLoad': "An error occured while loading the sound walk. Please try again later.",
         'Continue': "Continue",
         'Welcome to SoundSpot!': "Welcome to SoundSpot!",
         'IntroNotif_html': `
@@ -64,12 +64,11 @@ const translations = {
             <p>Let's begin this adventure?</p>
         `,
         'Audio': "Audio",
-        'Not Playing': "Not Playing",
         'Back to Menu': "Back to Menu",
         'Location outdated': "Your geolocation may be outdated...",
         'Too far from next point': "You are {DISTANCE} away from the next point(s)!",
         'Proceed to a point': "Go to a point to proceed!",
-        'GameOver': "Game Over!",
+        'GameOver': "End of Sound Walk!",
         'GameOver_html': `
             <h5>Thank you for playing SoundSpot!</h5>
             <p>If you enjoyed this experience, please consider sharing it with your friends and family.</p>
@@ -222,9 +221,9 @@ const translations = {
         
         'stop_playing_confirm_html': `
             <h5>Confirmação</h5>
-            <p>Está prestes a cancelar o jogo atual. Tem a certeza de que deseja parar de jogar?</p>
+            <p>Está prestes a cancelar o sound walk atual. Tem a certeza de que deseja parar de jogar?</p>
         `,
-        'FailedToLoad': "Ocorreu um erro ao carregar o jogo. Por favor tente novamente mais tarde.",
+        'FailedToLoad': "Ocorreu um erro ao carregar o sound walk. Por favor tente novamente mais tarde.",
         'Continue': "Continuar",
         'Welcome to SoundSpot!': "Bem-vindo ao SoundSpot!",
         'IntroNotif_html': `
@@ -241,12 +240,11 @@ const translations = {
             <p>Vamos começar esta aventura?</p>
         `,
         'Audio': "Áudio",
-        'Not Playing': "Fora de Jogo",
         'Back to Menu': "Voltar ao Menu",
         'Location outdated': "A sua geolocalização pode estar desatualizada...",
         'Too far from next point': "Está a {DISTANCE} do(s) próximo(s) ponto(s)!",
         'Proceed to a point': "Dirija-se a um ponto para prosseguir!",
-        'GameOver': "Fim do Jogo!",
+        'GameOver': "Fim do Sound Walk",
         'GameOver_html': `
             <h5>Obrigado por jogar SoundSpot!</h5>
             <p>Se gostou desta experiência, considere partilhá-la com os seus amigos e familiares.</p>

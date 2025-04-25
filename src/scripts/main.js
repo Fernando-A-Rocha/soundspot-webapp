@@ -12,15 +12,17 @@ import { prepareSoundWalks, loadSoundWalk, unloadSoundWalk, getAvailableSoundWal
 const VERSION = 'SoundSpot v0.1.61';
 const VERSION_DATE = '15/04/2025';
 
-// const DEBUG_DONT_SHOW_INTRO = true;
-// const DEBUG_IGNORE_CLOSE_PAGE_WRN = true;
-// const DEBUG_ALLOW_CONTROL_LOCATION = true;
-// const DEBUG_AUTO_START = 'test1';
+// Debug modes:
+const DEBUG_DONT_SHOW_INTRO = true;
+const DEBUG_IGNORE_CLOSE_PAGE_WRN = true;
+const DEBUG_ALLOW_CONTROL_LOCATION = true;
+const DEBUG_AUTO_START = 'playtheodds1';
 
-const DEBUG_DONT_SHOW_INTRO = false;
-const DEBUG_IGNORE_CLOSE_PAGE_WRN = false;
-const DEBUG_ALLOW_CONTROL_LOCATION = false;
-const DEBUG_AUTO_START = false;
+// Normal:
+// const DEBUG_DONT_SHOW_INTRO = false;
+// const DEBUG_IGNORE_CLOSE_PAGE_WRN = false;
+// const DEBUG_ALLOW_CONTROL_LOCATION = false;
+// const DEBUG_AUTO_START = false;
 
 // FEUP Parque de estacionamento para visitas junto à secretaria
 const DEFAULT_FAKE_LOCATION = [41.177848, -8.598588];
@@ -1038,8 +1040,6 @@ function hideLoadingScreen() {
         loadingDiv.innerHTML = '';
         loadingDiv.style.display = 'none';
 
-        if (DEBUG_DONT_SHOW_INTRO) return;
-
         showIntroModal();
     }
 }
@@ -1245,12 +1245,22 @@ function showChangelogPopupIfNewVersion() {
 
 function showIntroModal() {
     if (DEBUG_AUTO_START) {
-        setTimeout(() => {
-            if (initSoundWalk({swID: DEBUG_AUTO_START, chosenLang: 'pt'}));
-                beginSoundWalk();
-        }, 500);
+        createModalPopup('primary', 'Debug', 'Auto-Start: ' + DEBUG_AUTO_START, [
+            {
+                type: 'success',
+                key: 'Start',
+                id: 'btn_start',
+                onclick_func: () => {
+                    return initSoundWalk({swID: DEBUG_AUTO_START, chosenLang: 'pt'})
+                },
+                closeOnFuncSuccess: true,
+            },
+        ], false, true, 'debugAutoStart', 'Cancel');
         return;
     }
+
+    if (DEBUG_DONT_SHOW_INTRO) return;
+
     let btns = [
 
         {

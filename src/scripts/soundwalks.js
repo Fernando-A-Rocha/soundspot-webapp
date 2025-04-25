@@ -1,5 +1,10 @@
 import {SOUND_WALKS_DB} from './soundwalks_db.js';
 
+import {
+    buildOverpassQuery,
+    getPositionedPoints
+} from './procgen.js';
+
 
 const DISTANCE_TOO_FAR_WARNING = 250; // meters
 const RADIUS_POINT_DEFAULT = 30; // meteres
@@ -395,12 +400,9 @@ function updateLinesToNextPonts() {
     }
 }
 
-function dynamicCheckFunction() {
+function updateState() {
     if (gameInfoRef.isViewingTutorial()) return;
-}
-
-function fixedCheckFunction() {
-    if (gameInfoRef.isViewingTutorial()) return;
+    if (soundWalkInfo.processing) return;
 
     let playerPosition = gameInfoRef.currentLocation.coords;
     let playerCoords = [playerPosition.latitude, playerPosition.longitude];
@@ -556,6 +558,7 @@ function loadOneAudio(pointId, special, fileExt, volume) {
         swAudioPath += pointId;
     }
     swAudioPath += fileExt;
+    
     // swAudioPath = "audio/test123.mp3"; // TEMP Testing
 
     // Get current audio playing time if any
@@ -659,11 +662,7 @@ function startSoundWalk() {
     }
     
     const sw = soundWalkInfo.sw;
-    if (sw.type === 'fixed') {
-        checkLocationTimer = setInterval(fixedCheckFunction, CHECK_UPDATE_INTERVAL_MS);
-    } else {
-        checkLocationTimer = setInterval(dynamicCheckFunction, CHECK_UPDATE_INTERVAL_MS);
-    }
+    checkLocationTimer = setInterval(updateState, CHECK_UPDATE_INTERVAL_MS);
 
     // Play start audio
     if (sw.startAudio) {
@@ -679,116 +678,20 @@ function startSoundWalk() {
     });
 }
 
-function testShortestPath() {
+async function autoLocateSoundWalkPoints() {
+    if (!soundWalkInfo) return;
+    if (soundWalkInfo.processing) return;
 
-    // Create a new graph instance
-    const graph = new graphology.Graph();
+    soundWalkInfo.processing = {
+        startedAt: new Date(),
+    }
 
-    // Add nodes to the graph
-    graph.addNode('A');
-    graph.addNode('B');
-    graph.addNode('C');
-    graph.addNode('D');
-
-    // Add weighted edges between nodes
-    graph.addEdge('A', 'B', { weight: 1 });
-    graph.addEdge('B', 'C', { weight: 2 });
-    graph.addEdge('A', 'C', { weight: 4 });
-    graph.addEdge('C', 'D', { weight: 1 });
-
-    // Compute the shortest path from node 'A' to node 'D' using Dijkstra's algorithm
-    const path = graphologyLibrary.shortestPath.dijkstra.bidirectional(graph, 'A', 'D', 'weight');
-
-    console.log('Shortest path from A to D:', path);
-}   
-
-
-function findNearestNode(userCoords, graph) {
-    let nearestNode = null;
-    let minDistance = Infinity;
-  
-    graph.forEachNode((node, attributes) => {
-      const distance = turf.distance(
-        turf.point(userCoords),
-        turf.point(attributes.coordinates)
-      );
-      if (distance < minDistance) {
-        minDistance = distance;
-        nearestNode = node;
-      }
-    });
-    return nearestNode;
-}
-
-function findShortestPath(graph, startNode, endNode) {
-    const path = dijkstra.bidirectional(graph, startNode, endNode, 'weight');
-    return path ? path.map((node) => graph.getNodeAttribute(node, 'coordinates')) : null;
-}
-
-function buildGraph(geojson) {
-    const graph = new graphology.UndirectedGraph();
-  
-    geojson.features.forEach((feature) => {
-      if (feature.geometry.type === 'LineString') {
-        const coords = feature.geometry.coordinates;
-        for (let i = 0; i < coords.length - 1; i++) {
-          const nodeA = coords[i].join(',');
-          const nodeB = coords[i + 1].join(',');
-  
-          const distance = turf.distance(
-            turf.point(coords[i]),
-            turf.point(coords[i + 1])
-          );
-  
-          if (!graph.hasNode(nodeA)) graph.addNode(nodeA, { coordinates: coords[i] });
-          if (!graph.hasNode(nodeB)) graph.addNode(nodeB, { coordinates: coords[i + 1] });
-  
-          if (!graph.hasEdge(nodeA, nodeB)) {
-            graph.addEdge(nodeA, nodeB, { weight: distance });
-          }
-        }
-      }
-    });
-  
-    return graph;
-}
-
-
-/**
- * highway footway = caminhos exclusivos pessoas em parques/jardins (leisure park)
- *  tipo parque da cidade ou parque da Asprela
- * highway pedestrian/path = outras zonas a pé
- *  tipo passeio frente praia Matosinhos
- * highway cycleway foot = passadiços / ciclovias
- *  tipo corredor verde do leça e Rio Tinto
- * highway track = caminhos rurais
- *  tipo serra Valongo
- */
-function buildOverpassQuery(lat, lon, radius, preferences = {}) {
-    let query = `
-    [out:json];
-    (
-        way(around:${radius}, ${lat}, ${lon}) ["leisure"="park"];
-        map_to_area -> .park;
-        way(area.park) ["highway"="footway"];
-    `;
+    // Get user location
+    let userPosition = gameInfoRef.currentLocation.coords;
+    const lat = userPosition.latitude;
+    const lon = userPosition.longitude;
+    const radius = 5000; // meters
     
-    if (!preferences.onlyParks) query += `
-        way(around:${radius}, ${lat}, ${lon}) ["highway"="pedestrian"];
-        way(around:${radius}, ${lat}, ${lon}) ["highway"="path"]["foot"~"yes|designated"];
-        way(around:${radius}, ${lat}, ${lon}) ["highway"="cycleway"]["foot"~"yes|designated"];
-        way(around:${radius}, ${lat}, ${lon}) ["highway"="track"]["foot"~"yes|designated"];
-    `;
-
-    query += `
-    );
-    (._;>;);
-    out skel;
-    `;
-    return query;
-}
-
-async function fetchWalkablePaths(lat, lon, radius) {
     const query = buildOverpassQuery(lat, lon, radius, {
         onlyParks: true,
     });
@@ -815,49 +718,36 @@ async function fetchWalkablePaths(lat, lon, radius) {
             throw new Error(`Error: ${response.status} ${response.statusText}`);
         }
 
-        const data = await response.json();
-        console.log("Fetched data:", data);
+        const mapData = await response.json();
+        console.log("Fetched map data:", mapData);
 
         // Convert to GeoJSON
-        const geoJsonData = osmtogeojson(data);
-        console.log("Geo JSON data", geoJsonData);
+        const geoJsonMapData = osmtogeojson(mapData);
+        console.log("Geo JSON map data", geoJsonMapData);
 
-        // Visualize on map
-        L.geoJSON(geoJsonData).addTo(gameInfoRef.map);
+        const positionedPoints = getPositionedPoints(
+            lat, lon, soundWalkInfo.sw.points, geoJsonMapData
+        );
 
-        // Convert to graph
-        const graph = buildGraph(geoJsonData);
-        console.log('graph', graph);
+        // Assign coordinates to each point from that array
+        for (let i = 0; i < positionedPoints.length; i++) {
+            let positionedPoint = positionedPoints[i];
+            const pointId = positionedPoint.id;
+            const point = soundWalkInfo.sw.points.find(p => p.id === pointId);
+            if (point) {
+                point.coords = [positionedPoint.position[1], positionedPoint.position[0]];
+            }
+        }
 
-        testShortestPath();
+        createSoundWalkPoints();
 
-        console.log("Took", new Date() - (soundWalkInfo.processing.startedAt), "ms");
+        console.log("Finished processing after", new Date() - (soundWalkInfo.processing.startedAt), "ms");
         soundWalkInfo.processing = null;
 
     } catch (error) {
         console.error("Failed to fetch/parse Overpass data:", error);
         soundWalkInfo.processing = null;
     }
-}
-
-function autoLocateSoundWalkPoints() {
-    if (!soundWalkInfo) return;
-    if (soundWalkInfo.processing) return;
-    
-
-    soundWalkInfo.processing = {
-        startedAt: new Date(),
-    }
-
-    // Get user location
-    let userPosition = gameInfoRef.currentLocation.coords;
-    let userLat = userPosition.latitude;
-    let userLon = userPosition.longitude;
-    
-    console.log("Fetching walkable paths...");
-    
-    fetchWalkablePaths(userLat, userLon, 30000);
-
 }
 
 function isProcessing() {
