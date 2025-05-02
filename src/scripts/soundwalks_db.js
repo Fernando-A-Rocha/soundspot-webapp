@@ -328,9 +328,9 @@ const SOUND_WALKS_DB = [
     {
         id: 'playtheodds1',
         name: 'PlayTheOdds Asprela',
-        type: 'dynamic',
+        type: 'fixed',
 
-        public: true,
+        public: false,
         location: 'Paranhos, Porto',
         attributes: {
             wheelchairFriendly: true,
@@ -476,6 +476,91 @@ const SOUND_WALKS_DB = [
             },
         ],
     },
+
+
+    {
+        id: 'dyn1',
+        name: 'Dynamic Demo',
+        type: 'dynamic',
+
+        public: true,
+        creationDate: '15/04/2025',
+        durationMin: 5,
+        audios: {
+            pt: {
+                fileExt: '.mp3',
+                volume: 1.0,
+            },
+        },
+        previewImageFilename: 'dyn1.jpg',
+        shortDescHtml: {
+            en: 'WIP',
+        },
+        introHtml: {
+            en: 'WIP',
+        },
+        points: [
+            {
+                id: '1',
+                content: {
+                    pt: {
+                        name: 'Início',
+                        transcript: `Bla bla bla bla`,
+                    },
+                },
+                next: '2',
+            },
+            {
+                id: '2',
+                content: {
+                    pt: {
+                        name: 'Segundo ponto',
+                        transcript: `Bla bla bla bla`,
+                    },
+                },
+                next: '3',
+            },
+            {
+                id: '3',
+                content: {
+                    pt: {
+                        name: '3o ponto',
+                        transcript: `Bla bla bla bla`,
+                    },
+                },
+                next: '4',
+            },
+            {
+                id: '4',
+                content: {
+                    pt: {
+                        name: '4o ponto',
+                        transcript: `Bla bla bla bla`,
+                    },
+                },
+                next: '5',
+            },
+            {
+                id: '5',
+                content: {
+                    pt: {
+                        name: '5o ponto',
+                        transcript: `Bla bla bla bla`,
+                    },
+                },
+                next: '6',
+            },
+            {
+                id: '6',
+                content: {
+                    pt: {
+                        name: 'Ultimo ponto',
+                        transcript: `Bla bla bla bla`,
+                    },
+                },
+            },
+        ],
+    }
 ];
 
 export { SOUND_WALKS_DB };

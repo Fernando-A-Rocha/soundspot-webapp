@@ -9,14 +9,14 @@ import { prepareSoundWalks, loadSoundWalk, unloadSoundWalk, getAvailableSoundWal
 
 // -------- CONSTANTS --------
 
-const VERSION = 'SoundSpot v0.1.61';
-const VERSION_DATE = '15/04/2025';
+const VERSION = 'SoundSpot v0.1.63';
+const VERSION_DATE = '02/05/2025';
 
 // Debug modes:
 const DEBUG_DONT_SHOW_INTRO = true;
 const DEBUG_IGNORE_CLOSE_PAGE_WRN = true;
 const DEBUG_ALLOW_CONTROL_LOCATION = true;
-const DEBUG_AUTO_START = 'playtheodds1';
+const DEBUG_AUTO_START = 'dyn1';
 
 // Normal:
 // const DEBUG_DONT_SHOW_INTRO = false;
@@ -1577,10 +1577,8 @@ document.getElementById('nav_logo').addEventListener('click', function() {
 });
 
 function updateNavButtons() {
-    if (gameInfo.playing) {
-        startStopBtn.setAttribute('data-key', 'Stop Playing');
-        startStopBtn.classList.remove('btn-success');
-        startStopBtn.classList.add('btn-danger');
+
+    if (gameInfo.playing && !isProcessing()) {
         if (gameInfo.viewingRoute) {
             btnTogRoute.classList.add('tog_route_activated');
         } else {
@@ -1588,10 +1586,17 @@ function updateNavButtons() {
         }
         btnTogRoute.style.display = 'block';
     } else {
+        btnTogRoute.style.display = 'none';
+    }
+
+    if (gameInfo.playing) {
+        startStopBtn.setAttribute('data-key', 'Stop Playing');
+        startStopBtn.classList.remove('btn-success');
+        startStopBtn.classList.add('btn-danger');
+    } else {
         startStopBtn.setAttribute('data-key', 'Start');
         startStopBtn.classList.remove('btn-danger');
         startStopBtn.classList.add('btn-success');
-        btnTogRoute.style.display = 'none';
     }
     applyTranslations(null, startStopBtn);
 }
@@ -1980,6 +1985,7 @@ document.addEventListener('DOMContentLoaded', function() {
     gameInfo.makeRoutePreviewMarkers = makeRoutePreviewMarkers;
     gameInfo.destroyAudioTextModalIfExists = destroyAudioTextModalIfExists;
     gameInfo.isViewingTutorial = isViewingTutorial;
+    gameInfo.updateNavButtons = updateNavButtons;
     prepareSoundWalks(gameInfo);
 
     if (localStorage.getItem('TEST_controllableLocation') === 'enabled') {
