@@ -2,7 +2,9 @@ import {SOUND_WALKS_DB} from './soundwalks_db.js';
 
 import {
     buildOverpassQuery,
-    generatePointPositions
+    generatePointPositions,
+    filterConnectedWays,
+    findNearestPointOnNetwork
 } from './procgen.js';
 
 
@@ -60,6 +62,15 @@ let mapIcons = {
         iconSize: [40, 40],
         iconAnchor: [20, 20],
     }),
+}
+
+const letters = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P'];
+for (let i = 0; i < letters.length; i++) {
+    mapIcons['letter-' + letters[i]] = L.icon({
+        iconUrl: 'images/mapicons/letters/' + letters[i] + '.512.png',
+        iconSize: [30, 30],
+        iconAnchor: [15, 15],
+    });
 }
 
 function updateSound(audio, action, isUserAction = false) {
@@ -436,38 +447,39 @@ function updateState() {
         const distance = L.latLng(point.coords).distanceTo(playerCoords);
 
         if (distance <= (point.radius || RADIUS_POINT_DEFAULT)) {
+            // Is inside one of the points
+
             const withinPointId = pointId;
             let nextPointIds = [];
 
             if (Array.isArray(point.next)) {
                 nextPointIds.push(...point.next);
-            } else {
-                if (point.next) {
-                    nextPointIds.push(point.next);
-                }
-                else {
-                    // No next point, try to end the sound walk
-                    if (!anyAudioPlaying) {
-                        // Proceed only if audio is not playing
-                        if (!soundWalkInfo.listeningLastPoint) {
-                            soundWalkInfo.visitedPointIds.push(withinPointId);
-                            // Clear points and update the map
-                            soundWalkInfo.currentPointIds = [];
-                            createSoundWalkPoints();
-                            // Start listening to last point's audio
-                            soundWalkInfo.listeningLastPoint = true;
-                            playSoundWalkAudio(withinPointId);
-                            gameInfoRef.logGameAction({
-                                action: 'begin_listening_audio_point',
-                                pointId: withinPointId,
-                            });
-                        }
+            } else if (point.next) {
+                nextPointIds.push(point.next);
+            }
+            else {
+                // No next point, try to end the sound walk
+                if (!anyAudioPlaying) {
+                    // Proceed only if audio is not playing
+                    if (!soundWalkInfo.listeningLastPoint) {
+                        soundWalkInfo.visitedPointIds.push(withinPointId);
+                        // Clear points and update the map
+                        soundWalkInfo.currentPointIds = [];
+                        createSoundWalkPoints();
+                        // Start listening to last point's audio
+                        soundWalkInfo.listeningLastPoint = true;
+                        playSoundWalkAudio(withinPointId);
+                        gameInfoRef.logGameAction({
+                            action: 'begin_listening_audio_point',
+                            pointId: withinPointId,
+                        });
                     }
-                    return;
                 }
+                return;
             }
 
             if (nextPointIds.length > 0) {
+                // This point has next points
                 if (anyAudioPlaying) {
                     // Do not advance if audio is still playing
                     return;
@@ -678,6 +690,53 @@ function startSoundWalk() {
     });
 }
 
+async function queryOverpassAPI(query, ) {
+    const response = await fetch("https://overpass-api.de/api/interpreter", {
+        method: "POST",
+        body: query,
+        headers: { "Content-Type": "application/x-www-form-urlencoded" }
+    });
+
+    if (!response.ok) {
+        throw new Error(`Error: ${response.status} ${response.statusText}`);
+    }
+
+    const mapData = await response.json();
+    console.log("Fetched map data:", mapData);
+
+    return mapData;
+}
+
+function generateSoundWalk(mapData, lat, lon) {
+    // Convert to GeoJSON
+    const geoJsonMapData = osmtogeojson(mapData);
+    console.log("Geo JSON map data", geoJsonMapData);
+
+    // Find starting position (nearest point on any path to user location)
+    const userPoint = turf.point([lon, lat]);
+    const startingPoint = findNearestPointOnNetwork(userPoint, geoJsonMapData);
+
+    // Filter connected ways
+    const connectedWays = filterConnectedWays(geoJsonMapData, startingPoint);
+    console.log("Connected ways:", connectedWays);
+
+    // Visualize on leafletjs map
+    // L.geoJSON(connectedWays, {
+    //     style: function (feature) {
+    //         return {color: "#ff0000", opacity: 0.5};
+    //     }
+    // }).addTo(gameInfoRef.map);
+
+    generatePointPositions(soundWalkInfo.sw.points, connectedWays, startingPoint);
+
+    createSoundWalkPoints();
+
+    console.log("Finished processing after", new Date() - (soundWalkInfo.processing.startedAt), "ms");
+    soundWalkInfo.processing = null;
+
+    gameInfoRef.updateNavButtons();
+}
+
 async function autoLocateSoundWalkPoints() {
     if (!soundWalkInfo) return;
     if (soundWalkInfo.processing) return;
@@ -695,153 +754,39 @@ async function autoLocateSoundWalkPoints() {
     let userPosition = gameInfoRef.currentLocation.coords;
     const lat = userPosition.latitude;
     const lon = userPosition.longitude;
-    const radiusMeters = 500;
+    const radiusMeters = 2000;
     
     const query = buildOverpassQuery(lat, lon, radiusMeters, {
         onlyParks: true,
     });
     console.log("Overpass query:", query);
 
-    const url = "https://overpass-api.de/api/interpreter";
     try {
-        const response = await fetch(url, {
-            method: "POST",
-            body: query,
-            headers: { "Content-Type": "application/x-www-form-urlencoded" }
-        });
+        // Fetch map data from Overpass API
+        const mapData = await queryOverpassAPI(query);
 
-        if (!response.ok) {
-            throw new Error(`Error: ${response.status} ${response.statusText}`);
-        }
-
-        const mapData = await response.json();
-        console.log("Fetched map data:", mapData);
-
-        // Convert to GeoJSON
-        const geoJsonMapData = osmtogeojson(mapData);
-        console.log("Geo JSON map data", geoJsonMapData);
-
-        // Find starting position (nearest point on any path to user location)
-        const userPoint = turf.point([lon, lat]);
-        const nearestPoint = findNearestPointOnNetwork(userPoint, geoJsonMapData);
-
-        // Filter connected ways
-        const connectedWays = filterConnectedWays(geoJsonMapData, nearestPoint);
-        console.log("Connected ways:", connectedWays);
-
-        // Visualize on leafletjs map
-        L.geoJSON(connectedWays, {
-            style: function (feature) {
-                return {color: "#00eaff", opacity: 0.5};
-            }
-        }).addTo(gameInfoRef.map);
-
-        generatePointPositions(soundWalkInfo.sw.points, connectedWays, nearestPoint);
-
-        createSoundWalkPoints();
-
-        console.log("Finished processing after", new Date() - (soundWalkInfo.processing.startedAt), "ms");
-        soundWalkInfo.processing = null;
-
-        gameInfoRef.updateNavButtons();
-
+        generateSoundWalk(mapData, lat, lon);
     } catch (error) {
         console.error("Failed to fetch/parse Overpass data:", error);
-        soundWalkInfo.processing = null;
-    }
-}
-
-function findNearestPointOnNetwork(point, geoJsonMapData) {
-    let nearestPoint = null;
-    let minDistance = Infinity;
-    
-    geoJsonMapData.features.forEach(feature => {
-        if (feature.geometry.type === 'LineString') {
-            const line = turf.lineString(feature.geometry.coordinates);
-            const distance = turf.pointToLineDistance(point, line, { units: 'meters' });
-            if (distance < minDistance) {
-                minDistance = distance;
-                nearestPoint = turf.nearestPointOnLine(line, point, { units: 'meters' });
-            }
-        }
-    });
-    if (nearestPoint === null) {
-        throw new Error("No nearest point found on the network!");
-    }
-    
-    return nearestPoint;
-}
-
-function filterConnectedWays(geoJsonMapData, nearestPoint) {
-    // 1. Extract all the coordinates and create a graph of nodes
-    const nodeGraph = {};  // Key: [lat, lon] => Value: list of connected nodes
-    const nodeSet = new Set();  // To keep track of all unique coordinates
-
-    turf.flattenEach(geoJsonMapData, feature => {
-        if (feature.geometry.type === 'LineString') {
-            const coords = feature.geometry.coordinates;
-            for (let i = 0; i < coords.length - 1; i++) {
-                const node1 = coords[i].join(',');
-                const node2 = coords[i + 1].join(',');
-
-                if (!nodeGraph[node1]) nodeGraph[node1] = [];
-                if (!nodeGraph[node2]) nodeGraph[node2] = [];
-                nodeGraph[node1].push(node2);
-                nodeGraph[node2].push(node1);
-
-                nodeSet.add(node1);
-                nodeSet.add(node2);
-            }
-        }
-    });
-
-    // 2. Perform BFS (or DFS) from the nearest point to find all connected nodes
-    // Ajustar nearestNode para o ponto da network mais próximo (não no meio da linha!)
-    let minDist = Infinity;
-    let adjustedNearestNode = null;
-
-    for (const nodeStr of nodeSet) {
-        const [lon, lat] = nodeStr.split(',').map(Number);
-        const dist = turf.distance(turf.point([lon, lat]), turf.point(nearestPoint.geometry.coordinates));
-        if (dist < minDist) {
-            minDist = dist;
-            adjustedNearestNode = nodeStr;
-        }
-    }
-    const visited = new Set();
-    const toVisit = [adjustedNearestNode];
-
-    while (toVisit.length > 0) {
-        const currentNode = toVisit.pop();
-        if (visited.has(currentNode)) continue;
-        visited.add(currentNode);
-
-        const neighbors = nodeGraph[currentNode] || [];
-        neighbors.forEach(neighbor => {
-            if (!visited.has(neighbor)) {
-                toVisit.push(neighbor);
-            }
+        // Try without onlyParks
+        const queryWithoutParks = buildOverpassQuery(lat, lon, radiusMeters, {
+            onlyParks: false,
         });
-    }
-
-    // 3. Filter the GeoJSON to keep only the ways connected to the visited nodes
-    const connectedWays = [];
-    turf.flattenEach(geoJsonMapData, feature => {
-        if (feature.geometry.type === 'LineString') {
-            const coords = feature.geometry.coordinates;
-            const isConnected = coords.some(coord => {
-                return visited.has(coord.join(','));
-            });
-
-            if (isConnected) {
-                connectedWays.push(feature);
-            }
+        console.log("Retrying Overpass query without onlyParks:", queryWithoutParks);
+        try {
+            const mapData = await queryOverpassAPI(queryWithoutParks);
+            generateSoundWalk(mapData, lat, lon);
+        } catch (error) {
+            console.error("Failed to fetch/parse Overpass data without onlyParks:", error);
+            alert("Failed to generate sound walk.\n" 
+                + "Please try again later.\n\n"
+                + "Error: " + error.message);
+            finishedSoundWalk();
+            soundWalkInfo.processing = null;
         }
-    });
-
-    // 4. Return the filtered GeoJSON with only the connected ways
-    return turf.featureCollection(connectedWays);
+    }
 }
+
 
 function isProcessing() {
     if (!soundWalkInfo) return;

@@ -10,17 +10,6 @@
  *  tipo serra Valongo
  */
 function buildOverpassQuery(lat, lon, radiusMeters, preferences = {}) {
-    
-//     const query = `
-//     [out:json];
-// (
-//     way(around:${radiusMeters}, ${lat}, ${lon}) ["leisure"="park"];
-//     map_to_area -> .park;
-//     way(area.park) ["highway"="footway"];
-// );
-// (._;>;);
-// out skel;`;
-
     let query = `
     [out:json];
     (
@@ -44,143 +33,334 @@ function buildOverpassQuery(lat, lon, radiusMeters, preferences = {}) {
     return query;
 }
 
-function generatePointPositions(points, geoJsonMapData, nearestPoint) {
 
-    // 1. Create the graph structure
-    const narrativeGraph = new graphology.UndirectedGraph();
-    points.forEach((point) => {
-        narrativeGraph.addNode(point.id);
-    });
-    // Add edges between points
-    points.forEach((point) => {
-        if (point.next) {
-            const nextPoints = Array.isArray(point.next) ? point.next : [point.next];
-            nextPoints.forEach(nextId => {
-                if (narrativeGraph.hasNode(nextId)) narrativeGraph.addEdge(point.id, nextId);
-            });
+function findNearestPointOnNetwork(point, geoJsonMapData) {
+    let nearestPoint = null;
+    let minDistance = Infinity;
+    
+    geoJsonMapData.features.forEach(feature => {
+        if (feature.geometry.type === 'LineString') {
+            const line = turf.lineString(feature.geometry.coordinates);
+            const distance = turf.pointToLineDistance(point, line, { units: 'meters' });
+            if (distance < minDistance) {
+                minDistance = distance;
+                nearestPoint = turf.nearestPointOnLine(line, point, { units: 'meters' });
+            }
         }
     });
+    if (nearestPoint === null) {
+        throw new Error("No nearest point found on the network!");
+    }
     
-    // Place all points
-    const newNarrativeGraph = placePointsOnNetwork(narrativeGraph, geoJsonMapData, nearestPoint);
-
-    // Apply coords attribute to the points
-    newNarrativeGraph.forEachNode((node, attributes) => {
-        const coords = attributes.coords;
-        points.forEach(point => {
-            if (point.id === node) {
-                point.coords = coords;
-            }
-        });
-    });
+    return nearestPoint;
 }
-function placePointsOnNetwork(narrativeGraph, geoJsonMapData, nearestPoint, maxRadius = 0.5) {
-    const nodeSet = new Set();
-    
+
+function filterConnectedWays(geoJsonMapData, nearestPoint) {
+    // 1. Extract all the coordinates and create a graph of nodes
+    const nodeGraph = {};  // Key: [lat, lon] => Value: list of connected nodes
+    const nodeSet = new Set();  // To keep track of all unique coordinates
+
     turf.flattenEach(geoJsonMapData, feature => {
         if (feature.geometry.type === 'LineString') {
             const coords = feature.geometry.coordinates;
-            coords.forEach(coord => {
-                nodeSet.add(coord.join(','));
+            for (let i = 0; i < coords.length - 1; i++) {
+                const node1 = coords[i].join(',');
+                const node2 = coords[i + 1].join(',');
+
+                if (!nodeGraph[node1]) nodeGraph[node1] = [];
+                if (!nodeGraph[node2]) nodeGraph[node2] = [];
+                nodeGraph[node1].push(node2);
+                nodeGraph[node2].push(node1);
+
+                nodeSet.add(node1);
+                nodeSet.add(node2);
+            }
+        }
+    });
+
+    // 2. Perform BFS (or DFS) from the nearest point to find all connected nodes
+    // Ajustar nearestNode para o ponto da network mais próximo (não no meio da linha!)
+    let minDist = Infinity;
+    let adjustedNearestNode = null;
+
+    for (const nodeStr of nodeSet) {
+        const [lon, lat] = nodeStr.split(',').map(Number);
+        const dist = turf.distance(turf.point([lon, lat]), turf.point(nearestPoint.geometry.coordinates));
+        if (dist < minDist) {
+            minDist = dist;
+            adjustedNearestNode = nodeStr;
+        }
+    }
+    const visited = new Set();
+    const toVisit = [adjustedNearestNode];
+
+    while (toVisit.length > 0) {
+        const currentNode = toVisit.pop();
+        if (visited.has(currentNode)) continue;
+        visited.add(currentNode);
+
+        const neighbors = nodeGraph[currentNode] || [];
+        neighbors.forEach(neighbor => {
+            if (!visited.has(neighbor)) {
+                toVisit.push(neighbor);
+            }
+        });
+    }
+
+    // 3. Filter the GeoJSON to keep only the ways connected to the visited nodes
+    const connectedWays = [];
+    turf.flattenEach(geoJsonMapData, feature => {
+        if (feature.geometry.type === 'LineString') {
+            const coords = feature.geometry.coordinates;
+            const isConnected = coords.some(coord => {
+                return visited.has(coord.join(','));
             });
+
+            if (isConnected) {
+                connectedWays.push(feature);
+            }
         }
     });
 
-    const startCoords = nearestPoint.geometry.coordinates;
-    const nearestPointTurf = turf.point(startCoords);
-
-    // FILTRAR nós que estejam dentro do raio permitido
-    const pathNodes = Array.from(nodeSet)
-        .map(str => str.split(',').map(Number))
-        .filter(coord => {
-            const dist = turf.distance(turf.point(coord), nearestPointTurf);
-            return dist <= maxRadius;
-        });
-
-    const narrativeNodes = narrativeGraph.nodes();
-
-    if (narrativeNodes.length > pathNodes.length) {
-        throw new Error("Not enough path nodes within the given radius to assign all narrative nodes!");
-    }
-
-    function computeCost(mapping) {
-        let totalDist = 0;
-        let distVariance = 0;
-        let numPairs = 0;
-
-        narrativeGraph.forEachEdge((edge, attributes, source, target) => {
-            const pos1 = mapping[source];
-            const pos2 = mapping[target];
-            const dist = turf.distance(turf.point(pos1), turf.point(pos2));
-            totalDist += dist;
-            numPairs++;
-        });
-
-        const avgDist = totalDist / numPairs;
-
-        narrativeGraph.forEachEdge((edge, attributes, source, target) => {
-            const pos1 = mapping[source];
-            const pos2 = mapping[target];
-            const dist = turf.distance(turf.point(pos1), turf.point(pos2));
-            distVariance += Math.pow(dist - avgDist, 2);
-        });
-
-        const distPenalty = distVariance;
-        return totalDist + distPenalty;
-    }
-
-    let availableNodes = [...pathNodes];
-    let mapping = {};
-
-    mapping[narrativeNodes[0]] = startCoords;
-    availableNodes = availableNodes.filter(p => !(p[0] === startCoords[0] && p[1] === startCoords[1]));
-
-    for (let i = 1; i < narrativeNodes.length; i++) {
-        const idx = Math.floor(Math.random() * availableNodes.length);
-        mapping[narrativeNodes[i]] = availableNodes[idx];
-        availableNodes.splice(idx, 1);
-    }
-
-    let bestMapping = {...mapping};
-    let bestCost = computeCost(bestMapping);
-
-    const ITERATIONS = 500;
-    const TEMPERATURE = 1.0;
-    const COOLING_RATE = 0.003;
-
-    let temp = TEMPERATURE;
-
-    for (let iter = 0; iter < ITERATIONS; iter++) {
-        const keys = narrativeNodes.slice(1);
-        const idx1 = Math.floor(Math.random() * keys.length);
-        const idx2 = Math.floor(Math.random() * keys.length);
-        const nodeA = keys[idx1];
-        const nodeB = keys[idx2];
-
-        const newMapping = {...mapping};
-        const tempPos = newMapping[nodeA];
-        newMapping[nodeA] = newMapping[nodeB];
-        newMapping[nodeB] = tempPos;
-
-        const newCost = computeCost(newMapping);
-
-        if (newCost < bestCost || Math.random() < Math.exp((bestCost - newCost) / temp)) {
-            mapping = newMapping;
-            bestCost = newCost;
-            bestMapping = {...mapping};
-        }
-
-        temp *= (1 - COOLING_RATE);
-    }
-
-    narrativeGraph.forEachNode((node) => {
-        const [lon, lat] = bestMapping[node];
-        narrativeGraph.setNodeAttribute(node, 'coords', [lat, lon]);
-    });
-
-    return narrativeGraph;
+    // 4. Return the filtered GeoJSON with only the connected ways
+    return turf.featureCollection(connectedWays);
 }
 
+function generatePointPositions(
+  points,
+  geoJsonMapData,
+  startingPoint,
+  {
+    minDistance = 100, // metres
+    maxDistancePerBranch = 1000, // metres; initial radius cap
+  } = {}
+) {
+  // 1) Build narrative graph --------------------------------------------------
+  const narrativeGraph = new graphology.UndirectedGraph();
+  points.forEach((p) => narrativeGraph.addNode(p.id));
+  points.forEach((p) => {
+    if (!p.next) return;
+    (Array.isArray(p.next) ? p.next : [p.next]).forEach((id) => {
+      if (narrativeGraph.hasNode(id)) narrativeGraph.addEdge(p.id, id);
+    });
+  });
+
+  // 2) Place POIs -------------------------------------------------------------
+  const coordsMap = placePointsOnMap(
+    narrativeGraph,
+    geoJsonMapData,
+    startingPoint,
+    minDistance,
+    maxDistancePerBranch
+  );
+
+  // 3) Copy coords back into caller's array ----------------------------------
+    //   save as lat,lon
+    points.forEach((p) => {
+    if (coordsMap[p.id]) {
+      p.coords = [ coordsMap[p.id][1], coordsMap[p.id][0] ];
+    }
+    });
+
+  return coordsMap; // might be handy to the caller
+}
+
+
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Core mapping logic
+// ─────────────────────────────────────────────────────────────────────────────
+
+function placePointsOnMap(
+  narrativeGraph,
+  geoJsonMapData,
+  startingPoint,
+  baseMinDist,
+  baseMaxRadius
+) {
+  // Build the walk network ----------------------------------------------------
+  const walkGraph = buildWalkableGraph(geoJsonMapData);
+
+  // Normalise & snap the starting point --------------------------------------
+  const startCoord = Array.isArray(startingPoint)
+    ? startingPoint
+    : startingPoint.geometry.coordinates;
+  const startKey = nearestWalkableNode(walkGraph, startCoord);
+  if (!startKey)
+    throw new Error("No walkable path found near the provided starting point.");
+
+  const assigned = /** @type {Record<string, GeoJSON.Position>} */ ({});
+  const usedWalkKeys = new Set([startKey]);
+
+  const startNarrativeId = narrativeGraph.nodes()[0];
+  assigned[startNarrativeId] = walkGraph.getNodeAttribute(startKey, "coord");
+
+  // BFS across the narrative graph ------------------------------------------
+  const q = [startNarrativeId];
+  while (q.length) {
+    const curId = q.shift();
+    const originKey = coordToKey(assigned[curId]);
+
+    narrativeGraph.neighbors(curId).forEach((nextId) => {
+      if (assigned[nextId]) return; // already done
+
+      const nextKey = findWalkableNodeWithFallback(
+        walkGraph,
+        originKey,
+        usedWalkKeys,
+        Object.values(assigned),
+        baseMinDist,
+        baseMaxRadius
+      );
+
+      assigned[nextId] = walkGraph.getNodeAttribute(nextKey, "coord");
+      usedWalkKeys.add(nextKey); // even if fallback reused a key, Set ignores dup
+      q.push(nextId);
+    });
+  }
+
+  return assigned;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Fallback search strategy
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Tries increasingly lenient settings until a walk‑node is found.
+ * Order of relaxations:
+ *   1. Strict   – minDist, maxRadius, unique nodes.
+ *   2. Wider     – minDist, ∞ radius, unique.
+ *   3. Closer    – (minDist/2), ∞ radius, unique.
+ *   4. Any gap   – 0 m, ∞ radius, unique.
+ *   5. Re‑use    – 0 m, ∞ radius, **allow reuse**.
+ */
+function findWalkableNodeWithFallback(
+  g,
+  originKey,
+  usedKeys,
+  placedCoords,
+  baseMinDist,
+  baseMaxRadius
+) {
+  const stages = [
+    {min: baseMinDist, max: baseMaxRadius, reuse: false},
+    {min: baseMinDist, max: Infinity, reuse: false},
+    {min: baseMinDist / 2, max: Infinity, reuse: false},
+    {min: 0, max: Infinity, reuse: false},
+    {min: 0, max: Infinity, reuse: true},
+  ];
+
+  for (const st of stages) {
+    const key = bfsFindCandidate(
+      g,
+      originKey,
+      usedKeys,
+      placedCoords,
+      st.min,
+      st.max,
+      st.reuse
+    );
+    if (key) return key;
+  }
+
+  // Extreme edge‑case: still nothing ⇒ return originKey itself (guaranteed).
+  return originKey;
+}
+
+function bfsFindCandidate(
+  g,
+  originKey,
+  usedKeys,
+  placedCoords,
+  minDist,
+  maxRadius,
+  allowReuse
+) {
+  const kmLimit = maxRadius / 1000;
+  const visited = new Set([originKey]);
+  const q = [{key: originKey, dist: 0}];
+
+  while (q.length) {
+    const {key, dist} = q.shift();
+
+    if ((allowReuse || !usedKeys.has(key)) && key !== originKey) {
+      const c = g.getNodeAttribute(key, "coord");
+      const ok = placedCoords.every(
+        (p) => turf.distance(turf.point(p), turf.point(c)) * 1000 >= minDist
+      );
+      if (ok) return key;
+    }
+
+    if (dist >= kmLimit) continue; // radius cap reached
+
+    g.neighbors(key).forEach((n) => {
+      if (visited.has(n)) return;
+      const step = turf.distance(
+        turf.point(g.getNodeAttribute(key, "coord")),
+        turf.point(g.getNodeAttribute(n, "coord"))
+      );
+      visited.add(n);
+      q.push({key: n, dist: dist + step});
+    });
+  }
+
+  return null;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Walk‑graph construction helpers
+// ─────────────────────────────────────────────────────────────────────────────
+
+function buildWalkableGraph(fc) {
+  const g = new graphology.UndirectedGraph();
+
+  const addNode = (c) => {
+    const k = coordToKey(c);
+    if (!g.hasNode(k)) g.addNode(k, {coord: c});
+    return k;
+  };
+
+  const addLine = (coords) => {
+    let prev = addNode(coords[0]);
+    for (let i = 1; i < coords.length; ++i) {
+      const cur = addNode(coords[i]);
+      if (!g.hasEdge(prev, cur)) g.addEdge(prev, cur);
+      prev = cur;
+    }
+  };
+
+  fc.features.forEach((f) => {
+    const {type} = f.geometry;
+    if (type === "LineString") addLine(f.geometry.coordinates);
+    else if (type === "MultiLineString")
+      f.geometry.coordinates.forEach(addLine);
+  });
+
+  return g;
+}
+
+function nearestWalkableNode(g, coord) {
+  let bestKey = null;
+  let bestD = Infinity;
+  const p = turf.point(coord);
+  g.forEachNode((k, a) => {
+    const d = turf.distance(p, turf.point(a.coord));
+    if (d < bestD) {
+      bestD = d;
+      bestKey = k;
+    }
+  });
+  return bestKey;
+}
+
+function coordToKey([lon, lat]) {
+  // Full precision key to avoid accidental collisions
+  return `${lon},${lat}`;
+}
+
+
 export {
-    buildOverpassQuery, generatePointPositions
+    buildOverpassQuery, generatePointPositions,
+    filterConnectedWays, findNearestPointOnNetwork,
 }

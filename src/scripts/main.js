@@ -9,20 +9,20 @@ import { prepareSoundWalks, loadSoundWalk, unloadSoundWalk, getAvailableSoundWal
 
 // -------- CONSTANTS --------
 
-const VERSION = 'SoundSpot v0.1.63';
-const VERSION_DATE = '02/05/2025';
+const VERSION = 'SoundSpot v0.1.69';
+const VERSION_DATE = '14/06/2025';
 
 // Debug modes:
-const DEBUG_DONT_SHOW_INTRO = true;
-const DEBUG_IGNORE_CLOSE_PAGE_WRN = true;
-const DEBUG_ALLOW_CONTROL_LOCATION = true;
-const DEBUG_AUTO_START = 'dyn1';
+// const DEBUG_DONT_SHOW_INTRO = true;
+// const DEBUG_IGNORE_CLOSE_PAGE_WRN = true;
+// const DEBUG_ALLOW_CONTROL_LOCATION = true;
+// const DEBUG_AUTO_START = 'dyn2';
 
 // Normal:
-// const DEBUG_DONT_SHOW_INTRO = false;
-// const DEBUG_IGNORE_CLOSE_PAGE_WRN = false;
-// const DEBUG_ALLOW_CONTROL_LOCATION = false;
-// const DEBUG_AUTO_START = false;
+const DEBUG_DONT_SHOW_INTRO = false;
+const DEBUG_IGNORE_CLOSE_PAGE_WRN = false;
+const DEBUG_ALLOW_CONTROL_LOCATION = false;
+const DEBUG_AUTO_START = false;
 
 // FEUP Parque de estacionamento para visitas junto à secretaria
 const DEFAULT_FAKE_LOCATION = [41.177848, -8.598588];
@@ -1003,6 +1003,7 @@ function userPositionError(err) {
         }
         return;
     }
+    console.log('No location cached, showing error screen');
 
     loadingDiv.innerHTML = '';
     var errorImage = document.createElement('img');
@@ -1026,11 +1027,6 @@ function userPositionError(err) {
     loadingDiv.appendChild(errorImage);
     loadingDiv.appendChild(h2);
     loadingDiv.appendChild(p);
-
-    // Try obtain location anyway as this may fix the unable to get issue
-    obtainLocation();
-
-    stopWatchingPosition();
 }
 
 function hideLoadingScreen() {
@@ -1101,7 +1097,8 @@ function onSelectSoundWalk(data) {
         contentHtml += `<img class="img-fluid mb-3" src="images/soundwalks/${swID}/${swInfo.previewImageFilename}" alt="${swInfo.name}">`;
     contentHtml += audioSelector;
     contentHtml += `<p data-key="${swID}_intro_html"></p>`;
-    contentHtml += `<p><i class="color-red fa-solid fa-map-pin me-2"></i>${swInfo.location}</p>`;
+    if (swInfo.location)
+        contentHtml += `<p><i class="color-red fa-solid fa-map-pin me-2"></i>${swInfo.location}</p>`;
 
     if (swInfo.attributes.greenArea) {
         contentHtml += `<p>${ICON_NATURE}<span class="ms-2">${transl('Green area')}</span></p>`;
@@ -1179,8 +1176,11 @@ function showSelectionMenu(data) {
                 <p class="card-text" data-key="${sw.id}_shortDesc_html"></p>
 
                 <div class="d-flex justify-content-between">
-                    <span><i class="fa-solid fa-clock me-2"></i><strong>${sw.durationMin} min</strong></span>
-                    <span><i class="color-red fa-solid fa-map-pin me-2"></i>${sw.location}</span>
+                    <span><i class="fa-solid fa-clock me-2"></i><strong>${sw.durationMin} min</strong></span>`;
+        if (sw.location)
+            contentHtml += `
+                    <span><i class="color-red fa-solid fa-map-pin me-2"></i>${sw.location}</span>`;
+        contentHtml += `
                 </div>
             </div>
             <div class="card-footer">

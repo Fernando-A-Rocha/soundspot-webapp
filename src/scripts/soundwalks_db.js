@@ -327,11 +327,10 @@ const SOUND_WALKS_DB = [
 
     {
         id: 'playtheodds1',
-        name: 'PlayTheOdds Asprela',
-        type: 'fixed',
+        name: 'PlayTheOdds',
+        type: 'dynamic',
 
-        public: false,
-        location: 'Paranhos, Porto',
+        public: true,
         attributes: {
             wheelchairFriendly: true,
             greenArea: true,
@@ -483,7 +482,7 @@ const SOUND_WALKS_DB = [
         name: 'Dynamic Demo',
         type: 'dynamic',
 
-        public: true,
+        public: false,
         creationDate: '15/04/2025',
         durationMin: 5,
         audios: {
@@ -502,6 +501,7 @@ const SOUND_WALKS_DB = [
         points: [
             {
                 id: '1',
+                icon: 'number-1',
                 content: {
                     pt: {
                         name: 'Início',
@@ -512,6 +512,7 @@ const SOUND_WALKS_DB = [
             },
             {
                 id: '2',
+                icon: 'number-2',
                 content: {
                     pt: {
                         name: 'Segundo ponto',
@@ -522,6 +523,7 @@ const SOUND_WALKS_DB = [
             },
             {
                 id: '3',
+                icon: 'number-3',
                 content: {
                     pt: {
                         name: '3o ponto',
@@ -532,6 +534,7 @@ const SOUND_WALKS_DB = [
             },
             {
                 id: '4',
+                icon: 'number-4',
                 content: {
                     pt: {
                         name: '4o ponto',
@@ -558,6 +561,92 @@ const SOUND_WALKS_DB = [
                         transcript: `Bla bla bla bla`,
                     },
                 },
+            },
+        ],
+    },
+
+    
+    {
+        id: 'dyn2',
+        name: 'Dynamic Demo 2',
+        type: 'dynamic',
+
+        public: false,
+        creationDate: '13/06/2025',
+        durationMin: 5,
+        audios: {
+            pt: {
+                fileExt: '.mp3',
+                volume: 1.0,
+            },
+        },
+        previewImageFilename: 'dyn2.jpg',
+        shortDescHtml: {
+            en: 'WIP',
+        },
+        introHtml: {
+            en: 'WIP',
+        },
+        points: [
+            {
+                id: 'A', icon: 'letter-A', content: { pt: { name: 'A', transcript: `placeholder text` } },
+                next: 'B',
+            },
+            {
+                id: 'B', icon: 'letter-B', content: { pt: { name: 'B', transcript: `placeholder text` } },
+                next: ['C', 'J'],
+            },
+            {
+                id: 'C', icon: 'letter-C', content: { pt: { name: 'C', transcript: `placeholder text` } },
+                next: ['D', 'G'],
+            },
+            {
+                id: 'J', icon: 'letter-J', content: { pt: { name: 'J', transcript: `placeholder text` } },
+                next: 'K',
+            },
+            {
+                id: 'K', icon: 'letter-K', content: { pt: { name: 'K', transcript: `placeholder text` } },
+                next: 'L',
+            },
+            {
+                id: 'L', icon: 'letter-L', content: { pt: { name: 'L', transcript: `placeholder text` } },
+            },
+            {
+                id: 'D', icon: 'letter-D', content: { pt: { name: 'D', transcript: `placeholder text` } },
+                next: 'E',
+            },
+            {
+                id: 'E', icon: 'letter-E', content: { pt: { name: 'E', transcript: `placeholder text` } },
+                next: 'F',
+            },
+            {
+                id: 'F', icon: 'letter-F', content: { pt: { name: 'F', transcript: `placeholder text` } },
+            },
+            {
+                id: 'G', icon: 'letter-G', content: { pt: { name: 'G', transcript: `placeholder text` } },
+                next: ['H', 'M'],
+            },
+            {
+                id: 'H', icon: 'letter-H', content: { pt: { name: 'H', transcript: `placeholder text` } },
+                next: 'I',
+            },
+            {
+                id: 'I', icon: 'letter-I', content: { pt: { name: 'I', transcript: `placeholder text` } },
+                next: 'P',
+            },
+            {
+                id: 'P', icon: 'letter-P', content: { pt: { name: 'P', transcript: `placeholder text` } },
+            },
+            {
+                id: 'M', icon: 'letter-M', content: { pt: { name: 'M', transcript: `placeholder text` } },
+                next: 'N',
+            },
+            {
+                id: 'N', icon: 'letter-N', content: { pt: { name: 'N', transcript: `placeholder text` } },
+                next: 'O',
+            },
+            {
+                id: 'O', icon: 'letter-O', content: { pt: { name: 'O', transcript: `placeholder text` } },
             },
         ],
     }
