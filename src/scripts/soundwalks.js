@@ -42,26 +42,14 @@ let mapIcons = {
         iconSize: [40, 40],
         iconAnchor: [20, 30],
     }),
-    'number-1': L.icon({
-        iconUrl: 'images/mapicons/1.png',
+}
+const numbers = ['1', '2', '3', '4', '5'];
+for (let i = 0; i < numbers.length; i++) {
+    mapIcons['number-' + numbers[i]] = L.icon({
+        iconUrl: 'images/mapicons/' + numbers[i] + '.png',
         iconSize: [40, 40],
         iconAnchor: [20, 20],
-    }),
-    'number-2': L.icon({
-        iconUrl: 'images/mapicons/2.png',
-        iconSize: [40, 40],
-        iconAnchor: [20, 20],
-    }),
-    'number-3': L.icon({
-        iconUrl: 'images/mapicons/3.png',
-        iconSize: [40, 40],
-        iconAnchor: [20, 20],
-    }),
-    'number-4': L.icon({
-        iconUrl: 'images/mapicons/4.png',
-        iconSize: [40, 40],
-        iconAnchor: [20, 20],
-    }),
+    });
 }
 
 const letters = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P'];
@@ -484,6 +472,9 @@ function updateState() {
                     // Do not advance if audio is still playing
                     return;
                 }
+                if (true) {
+                    return; // TEMP: Do not advance to next point yet
+                }
                 // Advance to next point
                 soundWalkInfo.visitedPointIds.push(withinPointId);
                 // Mark all points of other branches as won't visit
@@ -754,7 +745,7 @@ async function autoLocateSoundWalkPoints() {
     let userPosition = gameInfoRef.currentLocation.coords;
     const lat = userPosition.latitude;
     const lon = userPosition.longitude;
-    const radiusMeters = 2000;
+    const radiusMeters = 500;
     
     const query = buildOverpassQuery(lat, lon, radiusMeters, {
         onlyParks: true,

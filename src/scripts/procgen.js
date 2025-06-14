@@ -16,6 +16,7 @@ function buildOverpassQuery(lat, lon, radiusMeters, preferences = {}) {
         way(around:${radiusMeters}, ${lat}, ${lon}) ["leisure"="park"];
         map_to_area -> .park;
         way(area.park) ["highway"="footway"];
+        way(area.park) ["highway"="path"];
     `;
     
     if (!preferences.onlyParks) query += `
@@ -131,7 +132,7 @@ function generatePointPositions(
   geoJsonMapData,
   startingPoint,
   {
-    minDistance = 100, // metres
+    minDistance = 60, // metres
     maxDistancePerBranch = 1000, // metres; initial radius cap
   } = {}
 ) {

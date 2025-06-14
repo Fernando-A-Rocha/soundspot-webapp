@@ -649,6 +649,40 @@ const SOUND_WALKS_DB = [
                 id: 'O', icon: 'letter-O', content: { pt: { name: 'O', transcript: `placeholder text` } },
             },
         ],
+    },
+
+    
+    {
+        id: 'dyn3',
+        name: 'Dynamic Demo 3',
+        type: 'dynamic',
+
+        public: false,
+        creationDate: '14/06/2025',
+        durationMin: 5,
+        audios: {
+            pt: {
+                fileExt: '.mp3',
+                volume: 1.0,
+            },
+        },
+        previewImageFilename: 'dyn3.jpg',
+        shortDescHtml: {
+            en: 'WIP',
+        },
+        introHtml: {
+            en: 'WIP',
+        },
+        points: [
+            { id: 'A', next: 'B', icon: 'letter-A', content: { pt: { name: 'A', transcript: `placeholder text` } } },
+            { id: 'B', next: 'C', icon: 'letter-B', content: { pt: { name: 'B', transcript: `placeholder text` } } },
+            { id: 'C', next: ['1', '4'], icon: 'letter-C', content: { pt: { name: 'C', transcript: `placeholder text` } } },
+            { id: '1', next: '2', icon: 'number-1', content: { pt: { name: '1', transcript: `placeholder text` } } },
+            { id: '2', next: '3', icon: 'number-2', content: { pt: { name: '2', transcript: `placeholder text` } } },
+            { id: '3', icon: 'number-3', content: { pt: { name: '3', transcript: `placeholder text` } } },
+            { id: '4', icon: 'number-4', next: '5', content: { pt: { name: '4', transcript: `placeholder text` } } },
+            { id: '5', icon: 'number-5', content: { pt: { name: '5', transcript: `placeholder text` } } },
+        ],
     }
 ];
 
