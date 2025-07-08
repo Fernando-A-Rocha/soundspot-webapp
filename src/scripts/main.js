@@ -9,19 +9,19 @@ import { prepareSoundWalks, loadSoundWalk, unloadSoundWalk, getAvailableSoundWal
 
 // -------- CONSTANTS --------
 
-const VERSION = 'SoundSpot v0.1.69';
-const VERSION_DATE = '16/06/2025';
+const VERSION = 'SoundSpot v0.1.70';
+const VERSION_DATE = '08/07/2025';
 
 // Debug modes:
 // const DEBUG_DONT_SHOW_INTRO = true;
 // const DEBUG_IGNORE_CLOSE_PAGE_WRN = true;
-// const DEBUG_ALLOW_CONTROL_LOCATION = true;
+const DEBUG_ALLOW_CONTROL_LOCATION = true;
 // const DEBUG_AUTO_START = 'dyn2';
 
 // Normal:
 const DEBUG_DONT_SHOW_INTRO = false;
 const DEBUG_IGNORE_CLOSE_PAGE_WRN = false;
-const DEBUG_ALLOW_CONTROL_LOCATION = false;
+// const DEBUG_ALLOW_CONTROL_LOCATION = false;
 const DEBUG_AUTO_START = false;
 
 // FEUP Parque de estacionamento para visitas junto à secretaria
